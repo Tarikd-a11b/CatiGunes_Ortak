@@ -23,7 +23,7 @@ import psycopg
 
 KOK = Path(__file__).resolve().parent
 MODEL = "gemini-3.8-flash"
-DENEME_CATILARI = [47, 1493, 1415, 1432, 1230, 33, 816, 647, 988, 1334]
+DENEME_CATILARI = [47, 1493, 1415, 1432, 1230, 33, 816, 647, 988, 871]  # 871: uygun catilarda sondan siralarda
 
 SISTEM = """Sen ÇatıGüneş karar destek sisteminin açıklama katmanısın. Görevin, İzmir Atatürk OSB ve
 Çiğli kamu binalarındaki bir çatının çatı GES (güneş enerjisi santrali) analiz sonuçlarını, teknik

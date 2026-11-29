@@ -2,7 +2,7 @@
 
 Veritabanı (PostgreSQL + PostGIS), REST API (FastAPI) ve web sayfası (Leaflet). Sayfa yukarıdan aşağı: proje tanıtımı, çatı haritası ve öncelik listesi, analiz panosu (bütçe senaryosu, yoğunlaşma, sanayi/kamu karşılaştırması, 10.000 senaryo testi), yapay zekâ asistanı ve yöntem.
 
-Veri `model_verisi/` klasöründen (ara rapor verisi, 1.085 çatı) yüklenmiştir.
+Veri `model_verisi/` klasöründen yüklenmiştir: 1.085 çatı, bunlardan uygunluk modelinin (Extra Trees) panel kurulumuna uygun bulduğu 848 çatı sıralanır. Uygun bulunmayanlar haritada koyu gri gösterilir, getirileri hesaplanmaz.
 
 ## Kurulum (bir kez)
 
@@ -46,7 +46,7 @@ cd uygulama\veritabani
 ..\web\.venv\Scripts\python aciklama_uret.py --hepsi
 ```
 
-Gemini ücretsiz kotasıyla 1.021 çatı yaklaşık 1–1,5 saat sürer. Metindeki her sayı veritabanındaki değerle karşılaştırılır; uyuşmayan yorum sayfada gösterilmez.
+Gemini ücretsiz kotasıyla 848 uygun çatı yaklaşık 1 saat sürer. Metindeki her sayı veritabanındaki değerle karşılaştırılır; uyuşmayan yorum sayfada gösterilmez.
 
 ## Yeni veri yükleme
 
@@ -58,4 +58,6 @@ cd uygulama\veritabani
 docker exec -i catigunes_db psql -U postgres -d catigunes_web -v ON_ERROR_STOP=1 < yukleme.sql
 ```
 
-Eski tarama silinmez; sayfa en yeni taramayı gösterir.
+Eski tarama silinmez; sayfa en yeni taramayı gösterir. `model_verisi/uygunluk/cati_uygunluk.csv` varsa `uygun_et` kararı okunur; uygun olmayan çatılarda ekonomi alanları boş yazılır.
+
+Veritabanını 25 Kasım dökümüyle kurduysanız `kur.bat`'ı yeniden çalıştırıp "yeniden kurulsun mu" sorusuna E deyin (ya da `veritabani/guncelleme_uygunluk.sql` ile şemayı güncelleyip yeni veriyi yükleyin).

@@ -13,6 +13,7 @@ const SINIFLAR = [
 ];
 const SINIF_ETIKET = ["0", "1", "5", "10", "25", "+"];
 const GES_RENK = "#94a3b8";
+const UYGUN_DEGIL_RENK = "#475569"; // uygunluk modeli (Extra Trees) uygun bulmadi
 const SECIM_RENK = "#22d3ee";
 const POLIGON_ESIGI = 15; // bu yakinliktan itibaren cati sekilleri, oncesinde noktalar
 const DETAY_GENISLIK = 340; // detay kartinin haritada kapladigi genislik (kart + bosluk)
@@ -40,7 +41,10 @@ const ORAN_ACIKLAMA = {
 };
 const ORAN_KISA = { "": "ilk 100'de", sanayi: "sanayi ilk 50'sinde", kamu: "kamu ilk 20'sinde" };
 const GRUP_RENK = { sanayi: "#ea580c", kamu: "#0284c7", diger: "#94a3b8" };
-const TARAMA_AD = { "2026-11_ara_rapor": "ara rapor verisi" };
+const TARAMA_AD = { "2026-11_ara_rapor": "ara rapor verisi", "2026-11_uygunluk_et": "ara rapor verisi + uygunluk modeli" };
+// durum: uygun | uygun_degil | mevcut_ges | cati_degil (v_cati.durum). Alan yoksa (eski veri) uygun sayilir.
+const uygunMu = (p) => (p.durum || (p.panel_durumu === "tam_dolu" ? "mevcut_ges" : "uygun")) === "uygun";
+const gesMi = (p) => p.panel_durumu === "tam_dolu";
 
 // ---- sayi bicimleri -------------------------------------------------
 const tr = (x, b = 0) =>
@@ -68,7 +72,8 @@ const kacis = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "
 const telefon = () => window.innerWidth <= 760;
 
 function renk(p) {
-  if (p.panel_durumu === "tam_dolu") return GES_RENK;
+  if (gesMi(p)) return GES_RENK;
+  if (!uygunMu(p)) return UYGUN_DEGIL_RENK;
   return SINIFLAR.find((s) => p.npv_tl < s.ust).renk;
 }
 
@@ -137,7 +142,7 @@ function altlikSec(ad) {
 document.querySelectorAll("#altlik button").forEach((b) => b.addEventListener("click", () => altlikSec(b.dataset.altlik)));
 
 // ---- durum ----------------------------------------------------------
-const durum = { grup: "", gesGoster: true };
+const durum = { grup: "", gesGoster: true, uygunDegilGoster: true };
 let tumVeri = null;
 let ozetVeri = null;
 let seciliId = null;
@@ -151,7 +156,7 @@ const katmanlar = new Map(); // cati_id -> { poligon, nokta, p }
 // ---- cati stilleri --------------------------------------------------
 function poligonStili(p) {
   const id = p.cati_id, secili = id === seciliId;
-  const dolu = p.panel_durumu === "tam_dolu";
+  const dolu = !uygunMu(p);
   const icinde = !vurgu || vurgu.has(id) || secili; // secili cati vurgu disinda olsa da soluklasmaz
   return {
     color: secili ? SECIM_RENK : vurgu && icinde ? SECIM_RENK : "#ffffff",
@@ -162,7 +167,7 @@ function poligonStili(p) {
   };
 }
 
-const yaricap = (p) => (p.panel_durumu === "tam_dolu" ? 3 : 3 + Math.sqrt(p.kwp) / 5.5);
+const yaricap = (p) => (!uygunMu(p) ? 3 : 3 + Math.sqrt(p.kwp) / 5.5);
 
 function noktaStili(p) {
   const id = p.cati_id, secili = id === seciliId;
@@ -173,7 +178,7 @@ function noktaStili(p) {
     weight: secili ? 2.5 : vurgu && icinde ? 1.8 : 0.8,
     opacity: icinde ? 0.95 : 0.25,
     fillColor: renk(p),
-    fillOpacity: !icinde ? 0.12 : p.panel_durumu === "tam_dolu" ? 0.55 : 0.9,
+    fillOpacity: !icinde ? 0.12 : !uygunMu(p) ? 0.55 : 0.9,
   };
 }
 
@@ -189,13 +194,14 @@ function stilleriYenile() {
 
 function gorunur(p) {
   if (durum.grup && p.grup !== durum.grup) return false;
-  if (!durum.gesGoster && p.panel_durumu === "tam_dolu") return false;
+  if (!durum.gesGoster && gesMi(p)) return false;
+  if (!durum.uygunDegilGoster && !gesMi(p) && !uygunMu(p)) return false;
   return true;
 }
 
 function ipucu(p) {
   const ad = p.kurum_ad || `${TUR_AD[p.tur]} ${p.cati_id}`;
-  const deger = p.panel_durumu === "tam_dolu" ? "Mevcut GES" : tl(p.npv_tl);
+  const deger = gesMi(p) ? "Mevcut GES" : !uygunMu(p) ? "Uygun bulunmadı" : tl(p.npv_tl);
   return `${kacis(ad)} · <b>${deger}</b>`;
 }
 
@@ -331,7 +337,9 @@ function kartHtml(c) {
   const tamDolu = c.panel_durumu === "tam_dolu";
 
   let cipler = `<span class="cip">${TUR_AD[c.tur]}</span>`;
+  const uygunDegil = !tamDolu && !uygunMu(c);
   if (tamDolu) cipler += `<span class="cip ges">Mevcut GES</span>`;
+  else if (uygunDegil) cipler += `<span class="cip uygun-degil">${c.durum === "cati_degil" ? "Çatı değil" : "Uygun bulunmadı"}</span>`;
   else if (c.sira_grup) cipler += `<span class="cip sira">${GRUP_AD[c.grup]} ${c.sira_grup}. / ${c.grup_cati_sayisi}</span>`;
   else cipler += `<span class="cip sira">Genel ${c.sira_npv}. sırada</span>`;
 
@@ -342,6 +350,18 @@ function kartHtml(c) {
     h += `<dl class="d-izgara">
         <div><dt>Çatı alanı</dt><dd>${tr(c.cati_alan_m2)} m²</dd></div>
         <div><dt>Ek potansiyel</dt><dd>Yok<small>Çatı panelle dolu</small></dd></div>
+      </dl>`;
+    return h + notlar(c);
+  }
+
+  if (uygunDegil) {
+    const neden = c.durum === "cati_degil"
+      ? "Etiketleme sırasında bu kaydın bir çatı olmadığı görüldü. Bu yüzden getiri hesaplanmadı ve sıralamaya alınmadı."
+      : "Uygunluk modeli (Extra Trees) bu çatıyı panel kurulumuna uygun bulmadı. Bu yüzden getiri hesaplanmadı ve sıralamaya alınmadı.";
+    h += `<p class="d-uygun-degil">${neden}</p>
+      <dl class="d-izgara">
+        <div><dt>Çatı alanı</dt><dd>${tr(c.cati_alan_m2)} m²</dd></div>
+        ${c.durum === "cati_degil" || c.p_uygun == null ? "" : `<div><dt>Uygunluk olasılığı</dt><dd>%${tr(c.p_uygun * 100)}<small>Extra Trees modeli</small></dd></div>`}
       </dl>`;
     return h + notlar(c);
   }
@@ -360,6 +380,7 @@ function kartHtml(c) {
       <div><dt>Kullanılabilir alan</dt><dd>${tr(c.uygun_alan_m2)} m²${
         c.panel_durumu === "kismi_panel_dusuldu" ? "<small>Mevcut paneller düşüldü</small>" : ""}</dd></div>
       <div><dt>Kârlı senaryo</dt><dd>100'de ${Math.round(c.p_npv_poz * 100)}<small>10.000 senaryodan</small></dd></div>
+      ${c.p_uygun != null ? `<div><dt>Uygunluk olasılığı</dt><dd>%${tr(c.p_uygun * 100)}<small>Extra Trees modeli</small></dd></div>` : ""}
     </dl>`;
 
   if (c.aciklama) {
@@ -396,7 +417,7 @@ function aralikHtml(c) {
 
 function notlar(c) {
   let n = `<div class="d-not">Çatı sınırı ${KAYNAK_AD[c.geometri_kaynagi]}.`;
-  if (c.panel_durumu !== "tam_dolu") n += ` Elektrik fiyatı ${tr(c.tarife_kr_kwh, 1)} kr/kWh.`;
+  if (uygunMu(c)) n += ` Elektrik fiyatı ${tr(c.tarife_kr_kwh, 1)} kr/kWh.`;
   if (c.supheli) n += `<span class="uyari">Otomatik çıkarım (SAM) şüpheli bulunduğu için kullanılmadı.</span>`;
   return n + "</div>";
 }
@@ -406,13 +427,13 @@ function ozetToplam(grup) {
   const turler = grup ? GRUP_TURLER[grup] || [] : null;
   const satirlar = ozetVeri.satirlar.filter((s) => !turler || turler.includes(s.tur));
   const top = (a) => satirlar.reduce((t, s) => t + Number(s[a] || 0), 0);
-  return { cati: top("cati"), mwp: top("mwp"), gwh: top("gwh_yil"), npv: top("npv_milyon_tl") * 1e6 };
+  return { cati: top("cati"), uygun: top("uygun_cati"), mwp: top("mwp"), gwh: top("gwh_yil"), npv: top("npv_milyon_tl") * 1e6 };
 }
 
 function girisGostergeleri() {
   const t = ozetToplam("");
   const [npvS, npvB] = para(t.npv);
-  document.getElementById("h-cati").textContent = tr(t.cati);
+  document.getElementById("h-cati").innerHTML = `${tr(t.uygun)}<small>/ ${tr(t.cati)}</small>`;
   document.getElementById("h-mwp").innerHTML = `${tr(t.mwp, 1)}<small>MWp</small>`;
   document.getElementById("h-gwh").innerHTML = `${tr(t.gwh, 1)}<small>GWh/yıl</small>`;
   document.getElementById("h-npv").innerHTML = `${npvS}<small>${npvB}</small>`;
@@ -421,7 +442,7 @@ function girisGostergeleri() {
 function aracOzeti() {
   const t = ozetToplam(durum.grup);
   document.getElementById("arac-ozet").innerHTML =
-    `<span><b>${tr(t.cati)}</b>çatı</span><span><b>${tr(t.mwp, 1)}</b>MWp</span><span><b>${para(t.npv)[0]}</b>${para(t.npv)[1]}</span>`;
+    `<span><b>${tr(t.uygun)}</b>uygun çatı</span><span><b>${tr(t.mwp, 1)}</b>MWp</span><span><b>${para(t.npv)[0]}</b>${para(t.npv)[1]}</span>`;
 }
 
 function lejantCiz() {
@@ -465,9 +486,11 @@ async function listeCiz() {
   ol.querySelectorAll("li").forEach((li) => li.addEventListener("click", () => catiSec(Number(li.dataset.id), true)));
 }
 
-function filtreUygula(grup, gesGoster = durum.gesGoster) {
+function filtreUygula(grup, gesGoster = durum.gesGoster, uygunDegilGoster = durum.uygunDegilGoster) {
   durum.grup = grup;
   durum.gesGoster = gesGoster;
+  durum.uygunDegilGoster = uygunDegilGoster;
+  document.getElementById("uygun-degil-goster").checked = uygunDegilGoster;
   document.querySelectorAll("#grup-secim button").forEach((x) => x.classList.toggle("secili", x.dataset.grup === grup));
   document.getElementById("ges-goster").checked = gesGoster;
   catilariCiz();
@@ -485,12 +508,13 @@ document.querySelectorAll("#grup-secim button").forEach((b) =>
   })
 );
 document.getElementById("ges-goster").addEventListener("change", (e) => filtreUygula(durum.grup, e.target.checked));
+document.getElementById("uygun-degil-goster").addEventListener("change", (e) => filtreUygula(durum.grup, durum.gesGoster, e.target.checked));
 
 // ---- vurgu ----------------------------------------------------------
 // haritada bir grup catiyi vurgular; etiket ustteki bilgi cipinde gosterilir
 function vurguAyarla(idler, etiket = "") {
   vurgu = idler && idler.length ? new Set(idler) : null;
-  if (vurgu && (durum.grup || !durum.gesGoster)) filtreUygula("", true); // vurgulananlarin hepsi gorunsun
+  if (vurgu && (durum.grup || !durum.gesGoster || !durum.uygunDegilGoster)) filtreUygula("", true, true); // vurgulananlarin hepsi gorunsun
   stilleriYenile();
   const cip = document.getElementById("vurgu-cip");
   cip.hidden = !vurgu;
@@ -957,7 +981,7 @@ async function soruGonder(soru) {
     // ana haritada da sessizce vurgulanir
     if (d.cati_idler.length) {
       vurgu = new Set(d.cati_idler);
-      if (durum.grup || !durum.gesGoster) filtreUygula("", true);
+      if (durum.grup || !durum.gesGoster || !durum.uygunDegilGoster) filtreUygula("", true, true);
       stilleriYenile();
       document.getElementById("vurgu-cip").hidden = false;
       document.getElementById("vurgu-yazi").innerHTML = `Asistan · <b>${tr(d.cati_idler.length)}</b> çatı`;
@@ -1029,7 +1053,7 @@ async function baslat() {
   sorguHaritasiKur();
   const t = ozet.toplam;
   document.getElementById("veri-etiket").textContent =
-    `Veri: ${tr(t.cati)} çatı · ${tr(t.potansiyelli_cati)} çatıda potansiyel · ${tr(t.mevcut_ges_cati)} çatıda mevcut GES · ${TARAMA_AD[t.tarama] || t.tarama}`;
+    `Veri: ${tr(t.cati)} çatı · ${tr(t.uygun_cati ?? t.potansiyelli_cati)} çatı panel kurulumuna uygun · ${tr(t.mevcut_ges_cati)} çatıda mevcut GES · ${TARAMA_AD[t.tarama] || t.tarama}`;
   await enAz;
   acilisiKapat();
 }

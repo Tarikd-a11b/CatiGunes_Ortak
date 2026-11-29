@@ -71,8 +71,23 @@ Kurulum ve çalıştırma `uygulama/README.md`'de. API veritabanındaki `v_cati`
 | `GET /api/catilar/{cati_id}` | Tek çatının tüm alanları; `aciklama` alanında LLM yorumu (yoksa `null`) |
 | `GET /api/siralama?olcut=npv\|npv_kwp\|uretim&grup=sanayi\|kamu&limit=` | Sıralı liste (grup verilirse grup içi sıra) |
 | `GET /api/ozet` | Bölge ve tür toplamları |
-| `GET /api/analiz` | Analiz panosu için potansiyeli olan 1.021 çatının özet satırları |
+| `GET /api/analiz` | Analiz panosu için sıralamaya giren (uygun) 848 çatının özet satırları |
 | `GET /api/bolgeler` | Bölge sınırları (GeoJSON) |
 | `POST /api/sohbet` | Asistan: soru Gemini'ye gider, Gemini gerekirse salt okunur kullanıcıyla SQL çalıştırır |
 
-LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve metindeki sayılar kayıtla eşleşmelidir (`uygulama/veritabani/aciklama_uret.py` bunu denetler; uyuşmayan yorum gösterilmez). Uygunluk alanları henüz veritabanına ve arayüze eklenmedi.
+LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve metindeki sayılar kayıtla eşleşmelidir (`uygulama/veritabani/aciklama_uret.py` bunu denetler; uyuşmayan yorum gösterilmez).
+
+### Uygunluk alanları veritabanında (29 Kasım 2026)
+`v_cati` ve API'de `uygun_et` → `uygun`, `p_uygun_et` → `p_uygun`, `karar_kaynagi` → `uygunluk_kaynagi`, `cati_degil` → `cati_degil` olarak durur. Bunlardan türetilen `durum` alanı:
+
+| `durum` | Sayı | Anlamı |
+|---|---|---|
+| `uygun` | 848 | Extra Trees uygun buldu, çatı gerçek. Ekonomi, Monte Carlo ve sıralar yalnız bunlarda dolu |
+| `uygun_degil` | 171 | Extra Trees uygun bulmadı. NPV, yatırım, geri ödeme ve Monte Carlo alanları `null`, sırası yok |
+| `mevcut_ges` | 64 | Tam dolu GES (kural). Önceki gibi |
+| `cati_degil` | 2 | 1076 ve 1391. Model kararı ne olursa olsun ekonomisi yok |
+
+- `kwp` ve `kwh_yil` uygun olmayan çatılarda fiziksel potansiyel olarak durur ama toplamlara (`/api/ozet`, `v_ozet`) girmez.
+- `GET /api/catilar` özelliklerine `durum` ve `p_uygun` eklendi. `GET /api/ozet` toplamına `uygun_cati` ve `uygun_degil_cati` eklendi; `mwp` ve `gwh_yil` yalnız uygun çatılardan.
+- Toplamlar (uygun 848 çatı): 174,5 MWp, 258,3 GWh/yıl, yatırım 4.315 milyon TL, NPV 4.097 milyon TL.
+- `ilk100_orani` ve `grup_ilk_orani` hâlâ 1.021 çatılık eski Monte Carlo sıralamasından geliyor; `ekonomi/mc_cati.csv` uygun çatılarla yeniden hesaplanınca `yukle.py` ile yeni tarama olarak yüklenecek. Çatı başına NPV, p10/p50/p90 ve `p_npv_poz` çatıya özgü olduğu için değişmez.

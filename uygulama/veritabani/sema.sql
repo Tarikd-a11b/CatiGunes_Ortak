@@ -1,12 +1,12 @@
 -- =====================================================================
--- CatiGunes web veritabani  v4 (2026-11-23)
+-- CatiGunes web veritabani  v4 (2026-11-23; uygunluk sutunlari 2026-11-29)
 -- PostgreSQL + PostGIS. Web haritasi ve REST API bu veritabanini okur.
 --
 -- Tablolar
 --   bolge          : Atatürk OSB ve Çiğli kamu (sinir + 1 kWp yillik uretim)
 --   tarama         : bir veri yuklemesi (ayni bolge tekrar taranirsa yeni satir)
 --   cati           : catinin degismeyen kimligi
---   cati_sonuc     : catinin bir taramadaki geometrisi, uretimi ve ekonomisi
+--   cati_sonuc     : catinin bir taramadaki geometrisi, uygunlugu, uretimi ve ekonomisi
 --   cati_aciklama  : LLM'in cati icin yazdigi dort baslikli metin
 -- Gorunumler
 --   v_cati         : her catinin en guncel taramadaki hali + siralar (API/harita)
@@ -64,6 +64,9 @@ CREATE INDEX cati_bolge_tur_idx ON cati (bolge_kod, tur);
 -- CATI_SONUC: catinin bir taramadaki hali
 -- Tamamen panelli (tam_dolu) catilarda potansiyel yoktur: kwp ve kwh 0,
 -- ekonomi alanlari NULL. Harita bunlari "mevcut GES" diye gostermeli.
+-- Uygunluk (KARARLAR 27 Kasim 2026): Extra Trees karari (uygun_et).
+-- Uygun bulunmayan ve cati olmadigi anlasilan kayitlarda ekonomi ve
+-- Monte Carlo alanlari hesaplanmaz (NULL); siralamaya girmezler.
 -- ---------------------------------------------------------------------
 CREATE TABLE cati_sonuc (
     cati_id           INTEGER NOT NULL REFERENCES cati (cati_id),
@@ -98,14 +101,23 @@ CREATE TABLE cati_sonuc (
     ilk100_orani      NUMERIC(5,4) CHECK (ilk100_orani BETWEEN 0 AND 1),    -- tum catilarda ilk 100'de kalma payi
     grup_ilk_orani    NUMERIC(5,4) CHECK (grup_ilk_orani BETWEEN 0 AND 1),  -- sanayi: ilk 50, kamu: ilk 20
 
+    -- uygunluk modeli
+    uygun             BOOLEAN,                 -- Extra Trees karari (uygun_et); eski taramalarda NULL
+    p_uygun           NUMERIC(4,3) CHECK (p_uygun BETWEEN 0 AND 1),   -- p_uygun_et; tam_dolu'da NULL
+    uygunluk_kaynagi  TEXT CHECK (uygunluk_kaynagi IN ('model', 'kural_tam_dolu_GES')),
+    cati_degil        BOOLEAN NOT NULL DEFAULT false,  -- etiketlemede cati olmadigi gorulen kayit
+
     PRIMARY KEY (cati_id, tarama_id),
     CHECK (kwh_alt <= kwh_yil AND kwh_yil <= kwh_ust),
     CHECK (uygun_alan_m2 <= cati_alan_m2),
     CHECK (panel_durumu <> 'tam_dolu'
            OR (uygun_alan_m2 = 0 AND kwp = 0 AND kwh_yil = 0 AND npv_tl IS NULL AND geom_uygun IS NULL)),
-    CHECK (panel_durumu = 'tam_dolu'
-           OR (geom_uygun IS NOT NULL AND yatirim_tl IS NOT NULL AND npv_tl IS NOT NULL
-               AND geri_odeme_yil IS NOT NULL AND npv_p50 IS NOT NULL)),
+    CONSTRAINT cati_sonuc_ekonomi_zorunlu CHECK (
+        panel_durumu = 'tam_dolu' OR uygun IS FALSE OR cati_degil
+        OR (geom_uygun IS NOT NULL AND yatirim_tl IS NOT NULL AND npv_tl IS NOT NULL
+            AND geri_odeme_yil IS NOT NULL AND npv_p50 IS NOT NULL)),
+    CONSTRAINT cati_sonuc_uygun_degilse_ekonomi_yok CHECK (
+        (uygun IS NOT FALSE AND NOT cati_degil) OR (npv_tl IS NULL AND yatirim_tl IS NULL)),
     CHECK (npv_p10 IS NULL OR (npv_p10 <= npv_p50 AND npv_p50 <= npv_p90))
 );
 CREATE INDEX cati_sonuc_tarama_idx ON cati_sonuc (tarama_id);
@@ -134,11 +146,14 @@ CREATE TABLE cati_aciklama (
 -- GORUNUMLER
 -- ---------------------------------------------------------------------
 
--- Her catinin en guncel hali + siralar. Siralar yalniz potansiyeli olan
--- (tam_dolu olmayan) catilar arasinda, en guncel veriye gore hesaplanir.
+-- Her catinin en guncel hali + durum + siralar. Siralar yalniz durum = 'uygun' catilar arasinda.
 CREATE VIEW v_cati AS
 WITH guncel AS (
-    SELECT DISTINCT ON (s.cati_id) s.*
+    SELECT DISTINCT ON (s.cati_id) s.*,
+           CASE WHEN s.panel_durumu = 'tam_dolu' THEN 'mevcut_ges'
+                WHEN s.cati_degil               THEN 'cati_degil'
+                WHEN s.uygun IS FALSE           THEN 'uygun_degil'
+                ELSE 'uygun' END AS durum
     FROM cati_sonuc s
     ORDER BY s.cati_id, s.tarama_id DESC
 ),
@@ -150,10 +165,11 @@ siralar AS (
            CASE WHEN c.grup <> 'diger' THEN
                row_number() OVER (PARTITION BY c.grup ORDER BY g.npv_tl DESC, g.cati_id) END AS sira_grup
     FROM guncel g JOIN cati c USING (cati_id)
-    WHERE g.panel_durumu <> 'tam_dolu'
+    WHERE g.durum = 'uygun'
 )
 SELECT c.cati_id, c.osm, c.bolge_kod, c.tur, c.grup, c.kurum_ad,
        t.kod AS tarama, g.tarama_id,
+       g.durum, g.uygun, g.p_uygun, g.uygunluk_kaynagi, g.cati_degil,
        g.geometri_kaynagi, g.supheli, g.panel_durumu,
        g.cati_alan_m2, g.uygun_alan_m2,
        g.kwp, g.kwh_yil, g.kwh_alt, g.kwh_ust,
@@ -171,17 +187,18 @@ JOIN tarama t ON t.tarama_id = g.tarama_id
 LEFT JOIN siralar r USING (cati_id)
 LEFT JOIN cati_aciklama a ON a.cati_id = g.cati_id AND a.tarama_id = g.tarama_id;
 
--- Bolge x tur toplamlari (en guncel veriye gore)
+-- Bolge x tur toplamlari. Guc, uretim, yatirim ve NPV yalniz uygun catilardan.
 CREATE VIEW v_ozet AS
 SELECT bolge_kod, tur,
-       count(*)                                          AS cati,
-       count(*) FILTER (WHERE panel_durumu <> 'tam_dolu') AS potansiyelli_cati,
+       count(*)                                            AS cati,
+       count(*) FILTER (WHERE durum = 'uygun')             AS uygun_cati,
+       count(*) FILTER (WHERE durum = 'uygun_degil')       AS uygun_degil_cati,
        count(*) FILTER (WHERE panel_durumu <> 'panel_yok') AS mevcut_ges_cati,
-       round(sum(cati_alan_m2))                          AS cati_alan_m2,
-       round(sum(uygun_alan_m2))                         AS uygun_alan_m2,
-       round(sum(kwp) / 1000, 2)                         AS mwp,
-       round(sum(kwh_yil) / 1e6, 2)                      AS gwh_yil,
-       round(sum(yatirim_tl) / 1e6, 1)                   AS yatirim_milyon_tl,
-       round(sum(npv_tl) / 1e6, 1)                       AS npv_milyon_tl
+       round(sum(cati_alan_m2))                            AS cati_alan_m2,
+       round(sum(uygun_alan_m2) FILTER (WHERE durum = 'uygun'))     AS uygun_alan_m2,
+       round(sum(kwp) FILTER (WHERE durum = 'uygun') / 1000, 2)     AS mwp,
+       round(sum(kwh_yil) FILTER (WHERE durum = 'uygun') / 1e6, 2)  AS gwh_yil,
+       round(sum(yatirim_tl) / 1e6, 1)                     AS yatirim_milyon_tl,
+       round(sum(npv_tl) / 1e6, 1)                         AS npv_milyon_tl
 FROM v_cati
 GROUP BY bolge_kod, tur;

@@ -78,7 +78,8 @@ def catilar(grup: str | None = Query(None, description="sanayi, kamu veya diger"
             'geometry', ST_AsGeoJSON(geom, 6)::json,
             'properties', json_build_object(
                 'cati_id', cati_id, 'tur', tur, 'grup', grup, 'kurum_ad', kurum_ad,
-                'panel_durumu', panel_durumu, 'kwp', kwp, 'npv_tl', npv_tl,
+                'panel_durumu', panel_durumu, 'durum', durum, 'p_uygun', p_uygun,
+                'kwp', kwp, 'npv_tl', npv_tl,
                 'sira_npv', sira_npv, 'sira_grup', sira_grup)
         ) ORDER BY cati_id), '[]'))::text
         FROM v_cati
@@ -146,9 +147,11 @@ def ozet():
             'toplam', (SELECT json_build_object(
                 'cati', count(*),
                 'potansiyelli_cati', count(*) FILTER (WHERE panel_durumu <> 'tam_dolu'),
+                'uygun_cati', count(*) FILTER (WHERE durum = 'uygun'),
+                'uygun_degil_cati', count(*) FILTER (WHERE durum IN ('uygun_degil', 'cati_degil')),
                 'mevcut_ges_cati', count(*) FILTER (WHERE panel_durumu <> 'panel_yok'),
-                'mwp', round(sum(kwp) / 1000, 1),
-                'gwh_yil', round(sum(kwh_yil) / 1e6, 1),
+                'mwp', round(sum(kwp) FILTER (WHERE durum = 'uygun') / 1000, 1),
+                'gwh_yil', round(sum(kwh_yil) FILTER (WHERE durum = 'uygun') / 1e6, 1),
                 'yatirim_tl', sum(yatirim_tl),
                 'npv_tl', sum(npv_tl),
                 'tarama', max(tarama))
@@ -209,6 +212,10 @@ VERİTABANI (salt okunur; yalnızca SELECT)
 v_cati: her çatının güncel hali, bir satır = bir çatı.
   cati_id (int), tur ('sanayi','sanayi_disi','okul','hastane','universite'), grup ('sanayi','kamu','diger'),
   bolge_kod ('ataturk_osb','cigli_kamu'), kurum_ad (yalnız kamu binalarında; sanayi çatılarında NULL, firma adı yok),
+  durum ('uygun','uygun_degil','mevcut_ges','cati_degil'): uygun = uygunluk modeli (Extra Trees) panel kurulumuna
+  uygun buldu; uygun_degil = model uygun bulmadı; mevcut_ges = çatı zaten tamamen panelli; cati_degil = kayıt
+  aslında çatı değil. uygun (bool), p_uygun (modelin uygunluk olasılığı, 0–1), uygunluk_kaynagi ('model',
+  'kural_tam_dolu_GES'), cati_degil (bool).
   panel_durumu ('panel_yok','kismi_panel_dusuldu','tam_dolu'), geometri_kaynagi ('sam','insan','ayak_izi'),
   supheli (bool), cati_alan_m2, uygun_alan_m2 (panel konabilir alan), kwp (kurulabilir güç),
   kwh_yil, kwh_alt, kwh_ust (yıllık üretim ve aralığı), tarife_kr_kwh (elektrik fiyatı, kuruş),
@@ -217,9 +224,11 @@ v_cati: her çatının güncel hali, bir satır = bir çatı.
   p_npv_poz (kârlı senaryo payı, 0–1), ilk100_orani (genel ilk 100'de kalma payı),
   grup_ilk_orani (sanayi: ilk 50, kamu: ilk 20'de kalma payı),
   sira_npv (genel NPV sırası), sira_uretim, sira_npv_kwp, sira_grup (sanayi/kamu içi sıra).
-  Tamamen panelli (tam_dolu) çatılarda kwp=0, ekonomi alanları ve sıralar NULL.
-v_ozet: bolge_kod, tur, cati, potansiyelli_cati, mevcut_ges_cati, cati_alan_m2, uygun_alan_m2, mwp, gwh_yil,
-  yatirim_milyon_tl, npv_milyon_tl.
+  Yalnız durum='uygun' çatılarda ekonomi alanları (yatirim_tl, npv_tl, geri_odeme_yil, npv_p10/p50/p90,
+  p_npv_poz, ilk100_orani, grup_ilk_orani) ve sıralar dolu; diğerlerinde NULL. uygun_degil çatılarda kwp ve
+  kwh_yil fiziksel potansiyel olarak durur ama toplam güç/üretim hesabına katılmaz.
+v_ozet: bolge_kod, tur, cati, uygun_cati, uygun_degil_cati, mevcut_ges_cati, cati_alan_m2, uygun_alan_m2, mwp,
+  gwh_yil, yatirim_milyon_tl, npv_milyon_tl (alan, güç, üretim ve ekonomi yalnız uygun çatılardan).
 bolge: bolge_kod, ad, ozgul_uretim_kwh_kwp, sinir (PostGIS geometri).
 cati_aciklama: cati_id, tarama_id, ozet, sira_nedeni, belirsizlik, veri_guvenilirligi, sayilar_tutarli
   (yapay zekâ yorumları; şimdilik yalnızca birkaç çatıda var).
@@ -238,11 +247,15 @@ KURALLAR
 6. Veritabanında olmayan bir bilgi sorulursa (firma adları, kurulum maliyeti varsayımları, hava durumu vb.)
    bunun veritabanında olmadığını söyle. Sorulmadıkça eksik bilgilerden (örneğin firma adı olmadığından) söz etme.
    Proje dışı sorulara kibarca proje kapsamında yardımcı olabileceğini söyle.
-7. Yatırım tavsiyesi verme; sıralamayı ve sayıları aktar. Tüm çatılarda temel NPV pozitiftir. NPV'nin üretimin
+7. Yatırım tavsiyesi verme; sıralamayı ve sayıları aktar. Uygun çatıların hepsinde temel NPV pozitiftir. NPV'nin üretimin
    tamamının binada kullanıldığı varsayımına dayalı bir üst değer olduğunu yalnızca kullanıcı NPV'nin
    güvenilirliğini ya da varsayımları sorarsa söyle; her cevaba ekleme.
 8. Cevaptaki her sayı bir sorgu sonucundan gelmeli; sorgu sonucunda olmayan bir oranı ya da ortalamayı kafadan
-   hesaplama, gerekirse yeni bir sorgu çalıştır."""
+   hesaplama, gerekirse yeni bir sorgu çalıştır.
+9. Öncelik, NPV, yatırım, bütçe, toplam güç ve üretim sorularında yalnız durum='uygun' çatıları kullan
+   (WHERE durum = 'uygun'). "Kaç çatı var" gibi sorularda toplamı ve uygun olanların sayısını birlikte ver.
+   Uygun bulunmayan bir çatı sorulursa uygunluk modelinin onu panel kurulumuna uygun bulmadığını ve bu yüzden
+   getirisinin hesaplanmadığını söyle."""
 
 ARACLAR = [{"functionDeclarations": [{
     "name": "sql_calistir",

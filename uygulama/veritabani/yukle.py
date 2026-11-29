@@ -15,7 +15,9 @@ Davranis:
 - Bolge sinirlari ve 1 kWp uretim degerleri her yuklemede klasordeki hale getirilir.
 Kaynak dosyalara dokunmaz. Okunan dosyalar:
     catilar.gpkg (sinirlar, cati_son, uygun_alan), master_veriseti.csv,
-    ekonomi/cati_npv.csv, ekonomi/mc_cati.csv, uretim/yillik_ozet.csv
+    ekonomi/cati_npv.csv, ekonomi/mc_cati.csv, uretim/yillik_ozet.csv,
+    uygunluk/cati_uygunluk.csv (varsa; Extra Trees karari. Uygun olmayan ve cati
+    olmayan kayitlarda ekonomi ve Monte Carlo alanlari bos yazilir)
 """
 import csv
 import os
@@ -82,6 +84,11 @@ master = oku("master_veriseti.csv")
 npv = oku("ekonomi/cati_npv.csv")
 mc = oku("ekonomi/mc_cati.csv")
 yillik = {(r["bolge"], r["senaryo"]): r["E_y_kWh_per_kWp"] for r in oku("uretim/yillik_ozet.csv").values()}
+# uygunluk (Extra Trees, KARARLAR.md 27 Kasim 2026): dosya yoksa eski davranis (tum catilar uygun sayilir)
+UYGUNLUK = os.path.join(KLASOR, "uygunluk", "cati_uygunluk.csv")
+uyg = oku("uygunluk/cati_uygunluk.csv") if os.path.exists(UYGUNLUK) else {}
+if uyg and set(uyg) != set(master):
+    sys.exit("cati_uygunluk.csv ile master_veriseti.csv cati_id kumeleri farkli")
 
 idler = sorted(master)
 for ad, d in [("cati_son", cati_son), ("cati_npv.csv", npv)]:
@@ -123,11 +130,22 @@ w("\n-- sonuclar\n")
 kolonlar = ("cati_id, tarama_id, geom, geom_uygun, geometri_kaynagi, supheli, panel_durumu, "
             "cati_alan_m2, uygun_alan_m2, kwp, kwh_yil, kwh_alt, kwh_ust, tarife_kr_kwh, "
             "yatirim_tl, npv_tl, geri_odeme_yil, npv_p10, npv_p50, npv_p90, p_npv_poz, "
-            "ilk100_orani, grup_ilk_orani")
+            "ilk100_orani, grup_ilk_orani, uygun, p_uygun, uygunluk_kaynagi, cati_degil")
+sayac = {"uygun": 0, "uygun_degil": 0, "cati_degil": 0}
 for i in idler:
     m, n, r = master[i], npv[i], mc.get(i, {})
     kaynak, cati_alan, panel, uygun_alan = son_bilgi[i]
     grup_ilk = r.get("ilk50_sanayi") or r.get("ilk20_kamu")
+    u = uyg.get(i)
+    uygun_mu = (u["uygun_et"] == "1") if u else None
+    cati_degil = bool(u) and u["cati_degil"].strip().lower() == "true"
+    if uygun_mu is False or cati_degil:
+        # uygun olmayan ve cati olmayan kayitlarda ekonomi hesaplanmaz (Yigit, 27 Kasim)
+        n = {**n, "yatirim_TL": None, "npv_TL": None, "geri_odeme_yil": None}
+        r = {}
+        grup_ilk = None
+    if panel != "tam_dolu":
+        sayac["cati_degil" if cati_degil else "uygun" if uygun_mu is not False else "uygun_degil"] += 1
     degerler = [
         str(i), f"(SELECT tarama_id FROM tarama WHERE kod = {q(TARAMA)})",
         geom(cati_son[i]), geom(uygun.get(i)),
@@ -137,8 +155,11 @@ for i in idler:
         sayi(n["tarife_kr_kWh"]), sayi(n["yatirim_TL"], True), sayi(n["npv_TL"], True), sayi(n["geri_odeme_yil"], True),
         sayi(r.get("npv_p10"), True), sayi(r.get("npv_p50"), True), sayi(r.get("npv_p90"), True),
         sayi(r.get("p_npv_poz")), sayi(r.get("ilk100_hepsi")), sayi(grup_ilk),
+        ("NULL" if uygun_mu is None else "true" if uygun_mu else "false"),
+        sayi(u.get("p_uygun_et")) if u else "NULL", q(u["karar_kaynagi"]) if u else "NULL",
+        "true" if cati_degil else "false",
     ]
     w(f"INSERT INTO cati_sonuc ({kolonlar}) VALUES ({', '.join(degerler)});\n")
 
 w("\nCOMMIT;\n")
-print(f"{len(idler)} cati, tarama {TARAMA}", file=sys.stderr)
+print(f"{len(idler)} cati, tarama {TARAMA}; tam_dolu disi: {sayac}", file=sys.stderr)

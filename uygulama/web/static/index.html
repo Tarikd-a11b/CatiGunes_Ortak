@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="style.css?v=20261125n">
+  <link rel="stylesheet" href="style.css?v=20261129b">
 </head>
 <body>
   <!-- logo tanimi: sayfada birkac yerde kullanilir -->
@@ -65,8 +65,9 @@
           <h1>Hangi çatıdan başlamalı?</h1>
           <p>
             ÇatıGüneş, İzmir Atatürk Organize Sanayi Bölgesi ile Çiğli'deki okul, hastane ve üniversite binalarının
-            çatılarını tek tek inceleyen bir karar destek sistemi. Her çatı için kurulabilir güç, yıllık üretim ve
-            yatırımın net bugünkü değeri hesaplandı, çatılar bu değere göre sıralandı. Sonuçlar 10.000 senaryoluk
+            çatılarını tek tek inceleyen bir karar destek sistemi. Önce bir uygunluk modeli panel kurulumuna uygun
+            çatıları ayırdı. Bu çatılar için kurulabilir güç, yıllık üretim ve yatırımın net bugünkü değeri
+            hesaplandı, çatılar bu değere göre sıralandı. Sonuçlar 10.000 senaryoluk
             bir Monte Carlo testiyle sınandı.
           </p>
           <div class="giris-dugmeler">
@@ -76,7 +77,7 @@
           <div class="giris-not" id="veri-etiket">Veriler yükleniyor…</div>
         </div>
         <div class="giris-gostergeler">
-          <div class="g-kart"><span class="g-etiket">İncelenen çatı</span><span class="g-deger" id="h-cati">–</span></div>
+          <div class="g-kart"><span class="g-etiket">Uygun çatı</span><span class="g-deger" id="h-cati">–</span></div>
           <div class="g-kart"><span class="g-etiket">Kurulabilir güç</span><span class="g-deger" id="h-mwp">–</span></div>
           <div class="g-kart"><span class="g-etiket">Yıllık üretim</span><span class="g-deger" id="h-gwh">–</span></div>
           <div class="g-kart vurgulu"><span class="g-etiket">Net bugünkü değer</span><span class="g-deger" id="h-npv">–</span></div>
@@ -103,6 +104,9 @@
           </div>
           <label class="anahtar">
             <input type="checkbox" id="ges-goster" checked><span class="anahtar-kutu"></span>Mevcut GES'li çatılar
+          </label>
+          <label class="anahtar">
+            <input type="checkbox" id="uygun-degil-goster" checked><span class="anahtar-kutu"></span>Uygun bulunmayanlar
           </label>
           <div class="arac-ozet" id="arac-ozet"></div>
           <div class="segment altlik" id="altlik" role="group" aria-label="Harita altlığı">
@@ -146,6 +150,7 @@
               <span class="lejant-birim">milyon TL</span>
               <span class="lejant-ayrac"></span>
               <span class="lejant-ges"><i></i>Mevcut GES</span>
+              <span class="lejant-ges lejant-uygun-degil"><i></i>Uygun değil</span>
             </div>
 
             <aside class="detay" id="detay" hidden>
@@ -275,16 +280,16 @@
           <div>
             <div class="bolum-no">04 · Yöntem</div>
             <h2>Nasıl hesaplandı?</h2>
-            <p>Yalnızca ücretsiz erişilebilen veri ve yeniden eğitilmemiş hazır bir model kullanıldı.</p>
+            <p>Yalnızca ücretsiz erişilebilen veri kullanıldı. Çatılar yeniden eğitilmemiş hazır bir modelle çıkarıldı.</p>
           </div>
         </div>
         <ol class="adimlar">
           <li><b>Bina envanteri</b><span>OpenStreetMap bina ayak izleri, eksikler Microsoft verisiyle tamamlandı</span></li>
           <li><b>Çatı çıkarımı</b><span>Segment Anything (SAM) modeli uydu görüntüsü üzerinde çalıştırıldı</span></li>
           <li><b>Doğrulama</b><span>İnsan çizimiyle karşılaştırıldı, ortanca IoU 0,878</span></li>
-          <li><b>Mevcut GES</b><span>Panelli çatılar elle işaretlendi, potansiyelden düşüldü</span></li>
+          <li><b>Uygunluk</b><span>Panelli çatılar elle işaretlendi. Elle etiketlenmiş çatılarla eğitilen Extra Trees modeli uygun olmayanları ayırdı</span></li>
           <li><b>Üretim</b><span>PVGIS v5.3, güneye 10° eğim, kenar boşluğu ve engel payı düşülerek</span></li>
-          <li><b>Ekonomi</b><span>NPV, geri ödeme ve 10.000 senaryoluk Monte Carlo testi</span></li>
+          <li><b>Ekonomi</b><span>Uygun çatılarda NPV, geri ödeme ve 10.000 senaryoluk Monte Carlo testi</span></li>
         </ol>
         <div class="yontem-alt">
           <div>
@@ -335,6 +340,6 @@
       document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');
     }
   </script>
-  <script src="app.js?v=20261125n"></script>
+  <script src="app.js?v=20261129b"></script>
 </body>
 </html>
