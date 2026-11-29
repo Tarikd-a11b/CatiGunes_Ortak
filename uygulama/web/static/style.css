@@ -59,6 +59,11 @@ code { background: var(--yuzey); padding: 1px 5px; border-radius: 4px; font-size
 }
 .menu-baglanti a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
 .menu-baglanti a.aktif { color: #fde68a; background: rgba(251, 191, 36, .1); }
+.menu-ic .menu-baglanti { margin-left: auto; }
+.dil-sec { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); }
+.dil-sec button { border: 0; background: none; color: #cbd5e1; font-family: inherit; font-size: 11.5px; font-weight: 700; line-height: 1; letter-spacing: .06em; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+.dil-sec button:hover { color: #fff; }
+.dil-sec button.secili { background: #fcd34d; color: #0f172a; }
 
 /* ---------------- dugmeler ---------------- */
 .dugme {
@@ -237,8 +242,8 @@ code { background: var(--yuzey); padding: 1px 5px; border-radius: 4px; font-size
 .lejant-birim { font-size: 11px; color: var(--cok-soluk); }
 .lejant-ayrac { width: 1px; height: 22px; background: var(--cizgi); }
 .lejant-ges { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--soluk); }
-.lejant-ges i { width: 14px; height: 10px; border-radius: 3px; background: #94a3b8; opacity: .7; display: inline-block; }
-.lejant-uygun-degil i { background: #475569; opacity: .8; }
+.lejant-ges i { width: 14px; height: 10px; border-radius: 3px; background: #8e24aa; opacity: .85; display: inline-block; }
+.lejant-uygun-degil i { background: #64748b; opacity: .75; }
 
 /* ---------------- detay karti (haritanin icinde, yuksekligi haritayla sinirli) ---------------- */
 .detay {
@@ -257,9 +262,9 @@ code { background: var(--yuzey); padding: 1px 5px; border-radius: 4px; font-size
 .d-cipler { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; padding-right: 32px; }
 .cip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--yuzey); color: var(--soluk); }
 .cip.sira { background: #fef3c7; color: #b45309; }
-.cip.ges { background: #e2e8f0; color: #334155; }
-.cip.uygun-degil { background: #475569; color: #f8fafc; }
-.d-uygun-degil { margin: 0 18px 12px; padding: 10px 12px; border-radius: 10px; background: #f1f5f9; border-left: 3px solid #475569; font-size: 12.5px; line-height: 1.5; color: #334155; }
+.cip.ges { background: #f3e5f5; color: #6a1b9a; }
+.cip.uygun-degil { background: #64748b; color: #f8fafc; }
+.d-uygun-degil { margin: 0 18px 12px; padding: 10px 12px; border-radius: 10px; background: #f1f5f9; border-left: 3px solid #64748b; font-size: 12.5px; line-height: 1.5; color: #334155; }
 .d-baslik { font-family: var(--baslik-font); font-size: 18px; font-weight: 700; margin: 0; line-height: 1.3; letter-spacing: -0.01em; }
 .d-alt { color: var(--soluk); font-size: 12px; margin-top: 3px; }
 .d-ana { padding: 14px 18px; background: var(--yuzey); }

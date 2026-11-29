@@ -264,9 +264,43 @@ ARACLAR = [{"functionDeclarations": [{
 }]}]
 
 
-def gemini_istek(icerik):
+# Site dili Ingilizce secildiginde sistem talimatina eklenir (KARARLAR: site EN + TR, EN varsayilan)
+INGILIZCE_EK = """
+
+DİL: Kullanıcı sitenin İngilizce sürümünü kullanıyor. Cevabı İngilizce yaz (4. kuraldaki Türkçe biçim yerine).
+Sayıları İngilizce biçimde yuvarla: 60.1 million TL; 852 thousand TL; 2.52 MW; 394 kWp; 3.72 million kWh; 98%.
+Çatılar için "roof 47" yaz. Kurum adlarını veritabanındaki Türkçe halleriyle bırak. Atatürk OSB'yi "Atatürk OIZ"
+(Organized Industrial Zone) olarak yazabilirsin."""
+
+# Kullaniciya giden hata ve uyari metinleri
+METIN = {
+    "tr": {
+        "sinir": "Yapay zekâ servisinin kullanım sınırına ulaşıldı, biraz sonra tekrar deneyin.",
+        "hata": "Yapay zekâ servisi hata verdi ({kod}).",
+        "ulasilamadi": "Yapay zekâ servisine ulaşılamadı. İnternet bağlantısını kontrol edin.",
+        "anahtar": "Yapay zekâ anahtarı tanımlı değil (.env: GEMINI_API_KEY)",
+        "okur": "Sorgu kullanıcısı tanımlı değil (.env: SORGU_DATABASE_URL)",
+        "bos": "Soru boş",
+        "cevapsiz": "Bu soruya cevap üretemedim, farklı bir şekilde sorar mısınız?",
+        "uzun": "Soruyu cevaplamak için çok fazla adım gerekti. Soruyu daha dar sorar mısınız?",
+    },
+    "en": {
+        "sinir": "The AI service usage limit was reached. Please try again shortly.",
+        "hata": "The AI service returned an error ({kod}).",
+        "ulasilamadi": "Could not reach the AI service. Please check your internet connection.",
+        "anahtar": "No AI key is set (.env: GEMINI_API_KEY)",
+        "okur": "No query user is set (.env: SORGU_DATABASE_URL)",
+        "bos": "The question is empty",
+        "cevapsiz": "I could not produce an answer to this question. Could you phrase it differently?",
+        "uzun": "Answering this took too many steps. Could you ask a narrower question?",
+    },
+}
+
+
+def gemini_istek(icerik, dil="tr"):
+    m = METIN[dil]
     istek = {
-        "systemInstruction": {"parts": [{"text": ASISTAN_SISTEM}]},
+        "systemInstruction": {"parts": [{"text": ASISTAN_SISTEM + (INGILIZCE_EK if dil == "en" else "")}]},
         "contents": icerik,
         "tools": ARACLAR,
         "generationConfig": {"temperature": 0.2},
@@ -283,10 +317,10 @@ def gemini_istek(icerik):
                 time.sleep(6 * (deneme + 1))
                 continue
             if e.code == 429:
-                raise HTTPException(429, "Yapay zekâ servisinin kullanım sınırına ulaşıldı, biraz sonra tekrar deneyin.")
-            raise HTTPException(502, f"Yapay zekâ servisi hata verdi ({e.code}).")
+                raise HTTPException(429, m["sinir"])
+            raise HTTPException(502, m["hata"].format(kod=e.code))
         except urllib.error.URLError:
-            raise HTTPException(502, "Yapay zekâ servisine ulaşılamadı. İnternet bağlantısını kontrol edin.")
+            raise HTTPException(502, m["ulasilamadi"])
 
 
 class SohbetMesaji(BaseModel):
@@ -296,6 +330,7 @@ class SohbetMesaji(BaseModel):
 
 class SohbetIstegi(BaseModel):
     mesajlar: list[SohbetMesaji]
+    dil: str = "tr"  # "tr" ya da "en": cevap dili
 
 
 @app.post("/api/sohbet")
@@ -304,24 +339,26 @@ def sohbet(istek: SohbetIstegi):
 
     SQL, salt okunur kullaniciyla calisir. Donus: {cevap, cati_idler, sorgu_sayisi}.
     """
+    dil = "en" if istek.dil == "en" else "tr"
+    m = METIN[dil]
     if not GEMINI_KEY:
-        raise HTTPException(503, "Yapay zekâ anahtarı tanımlı değil (.env: GEMINI_API_KEY)")
+        raise HTTPException(503, m["anahtar"])
     if not SORGU_DB:
-        raise HTTPException(503, "Sorgu kullanıcısı tanımlı değil (.env: SORGU_DATABASE_URL)")
+        raise HTTPException(503, m["okur"])
     gecmis = istek.mesajlar[-10:]  # son 10 mesaj baglam olarak yeter
     if not gecmis or gecmis[-1].rol != "kullanici" or not gecmis[-1].metin.strip():
-        raise HTTPException(400, "Soru boş")
+        raise HTTPException(400, m["bos"])
     icerik = [{"role": "user" if m.rol == "kullanici" else "model", "parts": [{"text": m.metin[:2000]}]} for m in gecmis]
 
     cati_idler, sorgu_sayisi = [], 0
     for _ in range(6):  # en fazla 6 arac turu
-        cevap = gemini_istek(icerik)
+        cevap = gemini_istek(icerik, dil)
         aday = (cevap.get("candidates") or [{}])[0]
         parcalar = aday.get("content", {}).get("parts", [])
         cagrilar = [p["functionCall"] for p in parcalar if "functionCall" in p]
         if not cagrilar:
             metin = "".join(p.get("text", "") for p in parcalar if not p.get("thought")).strip()
-            return {"cevap": metin or "Bu soruya cevap üretemedim, farklı bir şekilde sorar mısınız?",
+            return {"cevap": metin or m["cevapsiz"],
                     "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi}
         icerik.append(aday["content"])  # modelin mesaji oldugu gibi geri gider (dusunce imzalari dahil)
         yanitlar = []
@@ -336,7 +373,7 @@ def sohbet(istek: SohbetIstegi):
             }
             yanitlar.append({"functionResponse": {"name": c["name"], "response": modele}})
         icerik.append({"role": "user", "parts": yanitlar})
-    return {"cevap": "Soruyu cevaplamak için çok fazla adım gerekti. Soruyu daha dar sorar mısınız?",
+    return {"cevap": m["uzun"],
             "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi}
 
 

@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="style.css?v=20261129b">
+  <link rel="stylesheet" href="style.css?v=20261130a">
+  <script src="i18n.js?v=20261130a"></script>
 </head>
 <body>
   <!-- logo tanimi: sayfada birkac yerde kullanilir -->
@@ -33,9 +34,10 @@
   <div class="acilis" id="acilis" aria-hidden="true">
     <svg class="acilis-logo"><use href="#logo"/></svg>
     <div class="acilis-ad">Çatı<span>Güneş</span></div>
-    <div class="acilis-alt">Çatı GES uygunluk ve önceliklendirme karar destek sistemi</div>
+    <div class="acilis-alt" data-i18n="acilis_alt">Çatı GES uygunluk ve önceliklendirme karar destek sistemi</div>
     <div class="acilis-cubuk"><i></i></div>
   </div>
+  <script>sayfayiCevir(document.getElementById("acilis"));</script>
 
   <!-- ust menu -->
   <header class="menu">
@@ -44,16 +46,20 @@
         <svg class="logo"><use href="#logo"/></svg>
         <span>
           <span class="marka-ad">Çatı<span>Güneş</span></span>
-          <span class="marka-alt">Karar Destek Sistemi</span>
+          <span class="marka-alt" data-i18n="marka_alt">Karar Destek Sistemi</span>
         </span>
       </a>
       <nav class="menu-baglanti" id="menu-baglanti">
-        <a href="#proje">Proje</a>
-        <a href="#harita-bolum">Harita</a>
-        <a href="#analiz">Analiz</a>
-        <a href="#asistan">Asistan</a>
-        <a href="#yontem">Yöntem</a>
+        <a href="#proje" data-i18n="m_proje">Proje</a>
+        <a href="#harita-bolum" data-i18n="m_harita">Harita</a>
+        <a href="#analiz" data-i18n="m_analiz">Analiz</a>
+        <a href="#asistan" data-i18n="m_asistan">Asistan</a>
+        <a href="#yontem" data-i18n="m_yontem">Yöntem</a>
       </nav>
+      <div class="dil-sec" id="dil-sec" role="group" data-i18n-aria="dil_secimi">
+        <button type="button" data-dil="en" lang="en">EN</button>
+        <button type="button" data-dil="tr" lang="tr">TR</button>
+      </div>
     </div>
   </header>
 
@@ -62,8 +68,8 @@
     <section class="giris" id="proje">
       <div class="kap giris-ic">
         <div class="giris-metin">
-          <h1>Hangi çatıdan başlamalı?</h1>
-          <p>
+          <h1 data-i18n="g_baslik">Hangi çatıdan başlamalı?</h1>
+          <p data-i18n="g_metin">
             ÇatıGüneş, İzmir Atatürk Organize Sanayi Bölgesi ile Çiğli'deki okul, hastane ve üniversite binalarının
             çatılarını tek tek inceleyen bir karar destek sistemi. Önce bir uygunluk modeli panel kurulumuna uygun
             çatıları ayırdı. Bu çatılar için kurulabilir güç, yıllık üretim ve yatırımın net bugünkü değeri
@@ -71,16 +77,16 @@
             bir Monte Carlo testiyle sınandı.
           </p>
           <div class="giris-dugmeler">
-            <a class="dugme birincil" href="#harita-bolum">Haritayı incele</a>
-            <a class="dugme ikincil" href="#analiz">Analize git</a>
+            <a class="dugme birincil" href="#harita-bolum" data-i18n="g_harita">Haritayı incele</a>
+            <a class="dugme ikincil" href="#analiz" data-i18n="g_analiz">Analize git</a>
           </div>
-          <div class="giris-not" id="veri-etiket">Veriler yükleniyor…</div>
+          <div class="giris-not" id="veri-etiket" data-i18n="yukleniyor_veri">Veriler yükleniyor…</div>
         </div>
         <div class="giris-gostergeler">
-          <div class="g-kart"><span class="g-etiket">Uygun çatı</span><span class="g-deger" id="h-cati">–</span></div>
-          <div class="g-kart"><span class="g-etiket">Kurulabilir güç</span><span class="g-deger" id="h-mwp">–</span></div>
-          <div class="g-kart"><span class="g-etiket">Yıllık üretim</span><span class="g-deger" id="h-gwh">–</span></div>
-          <div class="g-kart vurgulu"><span class="g-etiket">Net bugünkü değer</span><span class="g-deger" id="h-npv">–</span></div>
+          <div class="g-kart"><span class="g-etiket" data-i18n="h_uygun">Uygun çatı</span><span class="g-deger" id="h-cati">–</span></div>
+          <div class="g-kart"><span class="g-etiket" data-i18n="h_guc">Kurulabilir güç</span><span class="g-deger" id="h-mwp">–</span></div>
+          <div class="g-kart"><span class="g-etiket" data-i18n="h_uretim">Yıllık üretim</span><span class="g-deger" id="h-gwh">–</span></div>
+          <div class="g-kart vurgulu"><span class="g-etiket" data-i18n="h_npv">Net bugünkü değer</span><span class="g-deger" id="h-npv">–</span></div>
         </div>
       </div>
     </section>
@@ -90,29 +96,29 @@
       <div class="kap">
         <div class="bolum-bas">
           <div>
-            <div class="bolum-no">01 · Harita</div>
-            <h2>Çatılar ve yatırım önceliği</h2>
-            <p>Bir çatıya ya da listedeki bir satıra tıklayın. Renk, çatının net bugünkü değerini gösterir.</p>
+            <div class="bolum-no" data-i18n="hb_no">01 · Harita</div>
+            <h2 data-i18n="hb_baslik">Çatılar ve yatırım önceliği</h2>
+            <p data-i18n="hb_metin">Bir çatıya ya da listedeki bir satıra tıklayın. Renk, çatının net bugünkü değerini gösterir.</p>
           </div>
         </div>
 
         <div class="arac-cubugu">
-          <div class="segment" id="grup-secim" role="group" aria-label="Bina grubu">
-            <button data-grup="" class="secili">Tümü</button>
-            <button data-grup="sanayi">Sanayi</button>
-            <button data-grup="kamu">Kamu</button>
+          <div class="segment" id="grup-secim" role="group" aria-label="Bina grubu" data-i18n-aria="bina_grubu">
+            <button data-grup="" class="secili" data-i18n="tumu">Tümü</button>
+            <button data-grup="sanayi" data-i18n="sanayi">Sanayi</button>
+            <button data-grup="kamu" data-i18n="kamu">Kamu</button>
           </div>
           <label class="anahtar">
-            <input type="checkbox" id="ges-goster" checked><span class="anahtar-kutu"></span>Mevcut GES'li çatılar
+            <input type="checkbox" id="ges-goster" checked><span class="anahtar-kutu"></span><span data-i18n="ges_anahtar">Mevcut GES'li çatılar</span>
           </label>
           <label class="anahtar">
-            <input type="checkbox" id="uygun-degil-goster" checked><span class="anahtar-kutu"></span>Uygun bulunmayanlar
+            <input type="checkbox" id="uygun-degil-goster" checked><span class="anahtar-kutu"></span><span data-i18n="uygun_degil_anahtar">Uygun bulunmayanlar</span>
           </label>
           <div class="arac-ozet" id="arac-ozet"></div>
-          <div class="segment altlik" id="altlik" role="group" aria-label="Harita altlığı">
-            <button data-altlik="uydu" class="secili">Uydu</button>
-            <button data-altlik="acik">Açık</button>
-            <button data-altlik="koyu">Koyu</button>
+          <div class="segment altlik" id="altlik" role="group" aria-label="Harita altlığı" data-i18n-aria="altlik">
+            <button data-altlik="uydu" class="secili" data-i18n="uydu">Uydu</button>
+            <button data-altlik="acik" data-i18n="acik">Açık</button>
+            <button data-altlik="koyu" data-i18n="koyu">Koyu</button>
           </div>
         </div>
 
@@ -121,8 +127,8 @@
             <div class="liste-bas">
               <div class="liste-baslik" id="liste-baslik">Öncelik sıralaması</div>
               <div class="liste-aciklama">
-                <span><i class="ak-cubuk"></i>olası NPV aralığı</span>
-                <span><i class="ak-cizgi"></i>hesaplanan değer</span>
+                <span><i class="ak-cubuk"></i><span data-i18n="liste_ak_aralik">olası NPV aralığı</span></span>
+                <span><i class="ak-cizgi"></i><span data-i18n="liste_ak_deger">hesaplanan değer</span></span>
                 <span><b class="ak-rozet">%</b><span id="liste-rozet-aciklama">senaryolarda ilk 100'de kalma</span></span>
               </div>
             </div>
@@ -134,27 +140,27 @@
 
             <div class="vurgu-cip" id="vurgu-cip" hidden>
               <i></i><span id="vurgu-yazi"></span>
-              <button id="vurgu-kaldir" aria-label="Vurguyu kaldır">
+              <button id="vurgu-kaldir" aria-label="Vurguyu kaldır" data-i18n-aria="vurgu_kaldir">
                 <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
               </button>
             </div>
 
-            <div class="tekerlek-ipucu" id="tekerlek-ipucu" hidden>Yakınlaştırmak için haritaya tıklayın</div>
+            <div class="tekerlek-ipucu" id="tekerlek-ipucu" hidden data-i18n="tekerlek">Yakınlaştırmak için haritaya tıklayın</div>
 
-            <div class="lejant" aria-label="Renk açıklaması">
+            <div class="lejant" aria-label="Renk açıklaması" data-i18n-aria="renk_aciklama">
               <span class="lejant-baslik">NPV</span>
               <div class="lejant-olcek">
                 <div class="lejant-serit" id="lejant-serit"></div>
                 <div class="lejant-etiket" id="lejant-etiket"></div>
               </div>
-              <span class="lejant-birim">milyon TL</span>
+              <span class="lejant-birim" data-i18n="milyon_tl">milyon TL</span>
               <span class="lejant-ayrac"></span>
-              <span class="lejant-ges"><i></i>Mevcut GES</span>
-              <span class="lejant-ges lejant-uygun-degil"><i></i>Uygun değil</span>
+              <span class="lejant-ges"><i></i><span data-i18n="mevcut_ges">Mevcut GES</span></span>
+              <span class="lejant-ges lejant-uygun-degil"><i></i><span data-i18n="uygun_degil_kisa">Uygun değil</span></span>
             </div>
 
             <aside class="detay" id="detay" hidden>
-              <button class="kapat" id="detay-kapat" aria-label="Kapat">
+              <button class="kapat" id="detay-kapat" aria-label="Kapat" data-i18n-aria="kapat">
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
               </button>
               <div id="detay-icerik"></div>
@@ -169,14 +175,14 @@
       <div class="kap">
         <div class="bolum-bas">
           <div>
-            <div class="bolum-no">02 · Analiz</div>
-            <h2>Potansiyel nerede, hangi çatılar öncelikli?</h2>
-            <p>Potansiyeli olan çatıların NPV'si ve 10.000 senaryoluk Monte Carlo sonuçları.</p>
+            <div class="bolum-no" data-i18n="an_no">02 · Analiz</div>
+            <h2 data-i18n="an_baslik">Potansiyel nerede, hangi çatılar öncelikli?</h2>
+            <p data-i18n="an_metin">Uygun çatıların NPV'si ve 10.000 senaryoluk Monte Carlo sonuçları.</p>
           </div>
-          <div class="segment" id="analiz-grup" role="group" aria-label="Analiz kapsamı">
-            <button data-grup="" class="secili">Tümü</button>
-            <button data-grup="sanayi">Sanayi</button>
-            <button data-grup="kamu">Kamu</button>
+          <div class="segment" id="analiz-grup" role="group" aria-label="Analiz kapsamı" data-i18n-aria="an_kapsam">
+            <button data-grup="" class="secili" data-i18n="tumu">Tümü</button>
+            <button data-grup="sanayi" data-i18n="sanayi">Sanayi</button>
+            <button data-grup="kamu" data-i18n="kamu">Kamu</button>
           </div>
         </div>
 
@@ -185,43 +191,43 @@
         <div class="a-izgara">
           <section class="a-kart">
             <div class="a-kart-bas">
-              <h3>Bütçe senaryosu</h3>
-              <p>Seçilen bütçeyle hangi çatılar yapılabilir? Çatılar sıraya göre eklenir, bütçeye sığmayan atlanır.</p>
+              <h3 data-i18n="bt_baslik">Bütçe senaryosu</h3>
+              <p data-i18n="bt_metin">Seçilen bütçeyle hangi çatılar yapılabilir? Çatılar sıraya göre eklenir, bütçeye sığmayan atlanır.</p>
             </div>
             <div class="butce-ust">
-              <div class="butce-deger"><span id="butce-yazi">500</span><small>milyon TL</small></div>
-              <div class="segment kucuk" id="butce-olcut" role="group" aria-label="Sıralama ölçütü">
-                <button data-olcut="npv" class="secili" title="En yüksek toplam net bugünkü değer">Toplam getiri</button>
-                <button data-olcut="verim" title="Yatırılan her lira başına en yüksek NPV">Lira başına getiri</button>
+              <div class="butce-deger"><span id="butce-yazi">500</span><small data-i18n="milyon_tl">milyon TL</small></div>
+              <div class="segment kucuk" id="butce-olcut" role="group" aria-label="Sıralama ölçütü" data-i18n-aria="bt_olcut">
+                <button data-olcut="npv" class="secili" title="En yüksek toplam net bugünkü değer" data-i18n-title="bt_toplam_t" data-i18n="bt_toplam">Toplam getiri</button>
+                <button data-olcut="verim" title="Yatırılan her lira başına en yüksek NPV" data-i18n-title="bt_verim_t" data-i18n="bt_verim">Lira başına getiri</button>
               </div>
             </div>
-            <input type="range" id="butce" min="25" max="4500" step="25" value="500" aria-label="Bütçe (milyon TL)">
-            <div class="butce-olcek"><span>25 milyon</span><span id="butce-max">4,5 milyar TL</span></div>
+            <input type="range" id="butce" min="25" max="4500" step="25" value="500" aria-label="Bütçe (milyon TL)" data-i18n-aria="bt_aria">
+            <div class="butce-olcek"><span data-i18n="bt_min">25 milyon</span><span id="butce-max">4,5 milyar TL</span></div>
             <dl class="butce-sonuc" id="butce-sonuc"></dl>
             <div class="butce-grup" id="butce-grup"></div>
-            <button class="dugme birincil tam" id="butce-goster">Bu çatıları haritada göster</button>
+            <button class="dugme birincil tam" id="butce-goster" data-i18n="bt_goster">Bu çatıları haritada göster</button>
           </section>
 
           <section class="a-kart">
             <div class="a-kart-bas">
-              <h3>Potansiyel nerede yoğunlaşıyor?</h3>
-              <p>Çatılar NPV'ye göre sıralandığında toplam NPV'nin birikimli payı.</p>
+              <h3 data-i18n="pr_baslik">Potansiyel nerede yoğunlaşıyor?</h3>
+              <p data-i18n="pr_metin">Çatılar NPV'ye göre sıralandığında toplam NPV'nin birikimli payı.</p>
             </div>
             <div class="grafik" id="pareto"></div>
           </section>
 
           <section class="a-kart">
             <div class="a-kart-bas">
-              <h3>Sanayi ve kamu karşılaştırması</h3>
-              <p>Potansiyeli olan çatıların ortalaması.</p>
+              <h3 data-i18n="ks_baslik">Sanayi ve kamu karşılaştırması</h3>
+              <p data-i18n="ks_metin">Uygun çatıların ortalaması.</p>
             </div>
-            <div class="a-lejant"><span><i style="background:var(--sanayi)"></i>Sanayi</span><span><i style="background:var(--kamu)"></i>Kamu</span></div>
+            <div class="a-lejant"><span><i style="background:var(--sanayi)"></i><span data-i18n="sanayi">Sanayi</span></span><span><i style="background:var(--kamu)"></i><span data-i18n="kamu">Kamu</span></span></div>
             <div id="karsilastirma"></div>
           </section>
 
           <section class="a-kart">
             <div class="a-kart-bas">
-              <h3>Hangi çatılar her koşulda öncelikli?</h3>
+              <h3 data-i18n="sg_baslik">Hangi çatılar her koşulda öncelikli?</h3>
               <p id="saglam-aciklama">İlk 15 çatının olası NPV aralığı ve 10.000 senaryoda üst sıralarda kalma oranı.</p>
             </div>
             <div class="grafik" id="saglamlik"></div>
@@ -235,35 +241,35 @@
       <div class="kap">
         <div class="bolum-bas">
           <div>
-            <div class="bolum-no">03 · Asistan</div>
-            <h2>Veriye sorun</h2>
-            <p>Sorunuzu yazın ya da hazır sorulardan birini seçin. Asistan cevabı projenin veritabanından bulur; cevaptaki çatılar yandaki haritada gösterilir.</p>
+            <div class="bolum-no" data-i18n="as_no">03 · Asistan</div>
+            <h2 data-i18n="as_baslik">Veriye sorun</h2>
+            <p data-i18n="as_metin">Sorunuzu yazın ya da hazır sorulardan birini seçin. Asistan cevabı projenin veritabanından bulur; cevaptaki çatılar yandaki haritada gösterilir.</p>
           </div>
         </div>
         <div class="asistan-kart">
           <div class="sohbet">
             <div class="sohbet-ust">
               <div class="sohbet-kimlik">
-                <span class="sohbet-baslik">ÇatıGüneş asistanı</span>
-                <span class="sohbet-alt"><i></i>Veritabanından cevaplar · genelde birkaç saniye</span>
+                <span class="sohbet-baslik" data-i18n="as_ad">ÇatıGüneş asistanı</span>
+                <span class="sohbet-alt"><i></i><span data-i18n="as_alt">Veritabanından cevaplar · genelde birkaç saniye</span></span>
               </div>
-              <button type="button" class="sohbet-temizle" id="sohbet-temizle">Yeni sohbet</button>
+              <button type="button" class="sohbet-temizle" id="sohbet-temizle" data-i18n="as_yeni">Yeni sohbet</button>
             </div>
             <div class="sohbet-mesajlar" id="sohbet-mesajlar"></div>
             <div class="hazir-sorular" id="hazir-sorular"></div>
             <form class="sohbet-form" id="sohbet-form">
-              <textarea id="sohbet-girdi" rows="1" placeholder="Örneğin: Geri ödemesi 5 yıldan kısa olan sanayi çatıları hangileri?" aria-label="Soru"></textarea>
-              <button type="submit" class="dugme birincil" id="sohbet-gonder" aria-label="Gönder">
+              <textarea id="sohbet-girdi" rows="1" placeholder="Örneğin: Geri ödemesi 5 yıldan kısa olan sanayi çatıları hangileri?" aria-label="Soru" data-i18n-ph="as_ornek" data-i18n-aria="as_soru"></textarea>
+              <button type="submit" class="dugme birincil" id="sohbet-gonder" aria-label="Gönder" data-i18n-aria="as_gonder">
                 <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
             </form>
-            <div class="sohbet-not">Cevaplar yapay zekâ (Gemini) ile üretilir; sayılar veritabanından alınır.</div>
+            <div class="sohbet-not" data-i18n="as_not">Cevaplar yapay zekâ (Gemini) ile üretilir; sayılar veritabanından alınır.</div>
           </div>
           <div class="sorgu-harita-kap">
             <div id="sorgu-harita"></div>
-            <div class="sorgu-harita-bos" id="sorgu-harita-bos">Cevapta adı geçen çatılar burada vurgulanır.</div>
+            <div class="sorgu-harita-bos" id="sorgu-harita-bos" data-i18n="as_bos">Cevapta adı geçen çatılar burada vurgulanır.</div>
             <aside class="detay" id="a-detay" hidden>
-              <button class="kapat" id="a-detay-kapat" aria-label="Kapat">
+              <button class="kapat" id="a-detay-kapat" aria-label="Kapat" data-i18n-aria="kapat">
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
               </button>
               <div id="a-detay-icerik"></div>
@@ -278,32 +284,32 @@
       <div class="kap">
         <div class="bolum-bas">
           <div>
-            <div class="bolum-no">04 · Yöntem</div>
-            <h2>Nasıl hesaplandı?</h2>
-            <p>Yalnızca ücretsiz erişilebilen veri kullanıldı. Çatılar yeniden eğitilmemiş hazır bir modelle çıkarıldı.</p>
+            <div class="bolum-no" data-i18n="yt_no">04 · Yöntem</div>
+            <h2 data-i18n="yt_baslik">Nasıl hesaplandı?</h2>
+            <p data-i18n="yt_metin">Yalnızca ücretsiz erişilebilen veri kullanıldı. Çatılar yeniden eğitilmemiş hazır bir modelle çıkarıldı.</p>
           </div>
         </div>
         <ol class="adimlar">
-          <li><b>Bina envanteri</b><span>OpenStreetMap bina ayak izleri, eksikler Microsoft verisiyle tamamlandı</span></li>
-          <li><b>Çatı çıkarımı</b><span>Segment Anything (SAM) modeli uydu görüntüsü üzerinde çalıştırıldı</span></li>
-          <li><b>Doğrulama</b><span>İnsan çizimiyle karşılaştırıldı, ortanca IoU 0,878</span></li>
-          <li><b>Uygunluk</b><span>Panelli çatılar elle işaretlendi. Elle etiketlenmiş çatılarla eğitilen Extra Trees modeli uygun olmayanları ayırdı</span></li>
-          <li><b>Üretim</b><span>PVGIS v5.3, güneye 10° eğim, kenar boşluğu ve engel payı düşülerek</span></li>
-          <li><b>Ekonomi</b><span>Uygun çatılarda NPV, geri ödeme ve 10.000 senaryoluk Monte Carlo testi</span></li>
+          <li><b data-i18n="ad_envanter">Bina envanteri</b><span data-i18n="ad_envanter_m">OpenStreetMap bina ayak izleri, eksikler Microsoft verisiyle tamamlandı</span></li>
+          <li><b data-i18n="ad_cikarim">Çatı çıkarımı</b><span data-i18n="ad_cikarim_m">Segment Anything (SAM) modeli uydu görüntüsü üzerinde çalıştırıldı</span></li>
+          <li><b data-i18n="ad_dogrulama">Doğrulama</b><span data-i18n="ad_dogrulama_m">İnsan çizimiyle karşılaştırıldı, ortanca IoU 0,878</span></li>
+          <li><b data-i18n="ad_uygunluk">Uygunluk</b><span data-i18n="ad_uygunluk_m">Panelli çatılar elle işaretlendi. Elle etiketlenmiş çatılarla eğitilen Extra Trees modeli uygun olmayanları ayırdı</span></li>
+          <li><b data-i18n="ad_uretim">Üretim</b><span data-i18n="ad_uretim_m">PVGIS v5.3, güneye 10° eğim, kenar boşluğu ve engel payı düşülerek</span></li>
+          <li><b data-i18n="ad_ekonomi">Ekonomi</b><span data-i18n="ad_ekonomi_m">Uygun çatılarda NPV, geri ödeme ve 10.000 senaryoluk Monte Carlo testi</span></li>
         </ol>
         <div class="yontem-alt">
           <div>
-            <h3>Veri kaynakları</h3>
+            <h3 data-i18n="yt_kaynak">Veri kaynakları</h3>
             <div class="cipler">
               <span>OpenStreetMap</span><span>Microsoft Building Footprints</span><span>Esri World Imagery</span>
-              <span>PVGIS v5.3</span><span>EPDK tarifeleri</span><span>TCMB kurları</span>
+              <span>PVGIS v5.3</span><span data-i18n="yt_epdk">EPDK tarifeleri</span><span data-i18n="yt_tcmb">TCMB kurları</span>
             </div>
           </div>
           <div>
-            <h3>Proje ekibi</h3>
+            <h3 data-i18n="yt_ekip">Proje ekibi</h3>
             <p class="kisiler">Bilal Tarık Demir · Yiğit Eren Yıldırım · Yavuz Acer · Dorukhan Turhan</p>
-            <h3>Danışman</h3>
-            <p class="kisiler">Doç. Dr. Emine Uçar</p>
+            <h3 data-i18n="yt_danisman">Danışman</h3>
+            <p class="kisiler" data-i18n="yt_unvan">Doç. Dr. Emine Uçar</p>
           </div>
         </div>
       </div>
@@ -313,7 +319,7 @@
   <footer class="alt">
     <div class="kap alt-ic">
       <span class="alt-marka"><svg class="logo kucuk"><use href="#logo"/></svg><span class="marka-ad">Çatı<span>Güneş</span></span></span>
-      <span>İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri · MIS412 Bitirme Projesi · 2026</span>
+      <span data-i18n="alt_bilgi">İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri · MIS412 Bitirme Projesi · 2026</span>
     </div>
   </footer>
 
@@ -328,8 +334,8 @@
         a.querySelector(".acilis-alt").textContent = m;
         var c = a.querySelector(".acilis-cubuk"); if (c) c.remove();
       }
-      window.addEventListener("error", function (e) { goster("Sayfa yüklenemedi: " + (e.message || "bir dosya alınamadı") + " · Ctrl+F5 ile yenileyin."); });
-      setTimeout(function () { goster("Sayfa açılamadı. İnternet bağlantısını kontrol edip Ctrl+F5 ile yenileyin."); }, 20000);
+      window.addEventListener("error", function (e) { goster(t("sayfa_hata") + (e.message || t("dosya_yok")) + t("sayfa_hata_son")); });
+      setTimeout(function () { goster(t("sayfa_zaman")); }, 20000);
     })();
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -340,6 +346,6 @@
       document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');
     }
   </script>
-  <script src="app.js?v=20261129b"></script>
+  <script src="app.js?v=20261130a"></script>
 </body>
 </html>
