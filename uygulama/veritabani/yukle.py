@@ -94,7 +94,14 @@ idler = sorted(master)
 for ad, d in [("cati_son", cati_son), ("cati_npv.csv", npv)]:
     if set(d) != set(idler):
         sys.exit(f"{ad} ile master_veriseti.csv cati_id kumeleri farkli")
-eksik_mc = [i for i in idler if npv[i]["panel_durumu"] != "tam_dolu" and i not in mc]
+def mc_gerekli(i):
+    # 30 Kasim'dan beri mc_cati.csv yalniz uygun catilari icerir (monte_carlo.py, uygun_et = 1)
+    if uyg:
+        return uyg[i]["uygun_et"] == "1" and uyg[i]["cati_degil"].strip().lower() != "true"
+    return npv[i]["panel_durumu"] != "tam_dolu"
+
+
+eksik_mc = [i for i in idler if mc_gerekli(i) and i not in mc]
 if eksik_mc:
     sys.exit(f"mc_cati.csv'de olmayan potansiyelli cati: {eksik_mc[:10]}")
 
