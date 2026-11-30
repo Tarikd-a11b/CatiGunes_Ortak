@@ -9,12 +9,10 @@ Baglanti adresi .env dosyasindaki DATABASE_URL'den okunur.
 """
 import json
 import os
-import time
-import urllib.error
-import urllib.request
 from decimal import Decimal
 from pathlib import Path
 
+import anthropic
 import psycopg
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import Response
@@ -200,8 +198,8 @@ def sql_calistir(sql):
 
 
 # ---- asistan (chatbot) -----------------------------------------------
-GEMINI_KEY = baglanti_adresi("GEMINI_API_KEY", zorunlu=False)
-GEMINI_MODEL = "gemini-3.8-flash"
+CLAUDE_KEY = baglanti_adresi("ANTHROPIC_API_KEY", zorunlu=False)
+CLAUDE_MODEL = "claude-opus-5-5"
 MODELE_SATIR = 60  # modele gonderilen en fazla satir (token tasarrufu)
 
 ASISTAN_SISTEM = """Sen ÇatıGüneş karar destek sisteminin asistanısın. Kullanıcı, İzmir Atatürk OSB ve Çiğli kamu
@@ -257,13 +255,6 @@ KURALLAR
    Uygun bulunmayan bir çatı sorulursa uygunluk modelinin onu panel kurulumuna uygun bulmadığını ve bu yüzden
    getirisinin hesaplanmadığını söyle."""
 
-ARACLAR = [{"functionDeclarations": [{
-    "name": "sql_calistir",
-    "description": "Veritabanında salt okunur bir SELECT sorgusu çalıştırır ve sonuç satırlarını döndürür.",
-    "parameters": {"type": "OBJECT", "properties": {"sql": {"type": "STRING", "description": "Çalıştırılacak PostgreSQL SELECT sorgusu"}}, "required": ["sql"]},
-}]}]
-
-
 # Site dili Ingilizce secildiginde sistem talimatina eklenir (KARARLAR: site EN + TR, EN varsayilan)
 INGILIZCE_EK = """
 
@@ -278,7 +269,7 @@ METIN = {
         "sinir": "Yapay zekâ servisinin kullanım sınırına ulaşıldı, biraz sonra tekrar deneyin.",
         "hata": "Yapay zekâ servisi hata verdi ({kod}).",
         "ulasilamadi": "Yapay zekâ servisine ulaşılamadı. İnternet bağlantısını kontrol edin.",
-        "anahtar": "Yapay zekâ anahtarı tanımlı değil (.env: GEMINI_API_KEY)",
+        "anahtar": "Yapay zekâ anahtarı tanımlı değil (.env: ANTHROPIC_API_KEY)",
         "okur": "Sorgu kullanıcısı tanımlı değil (.env: SORGU_DATABASE_URL)",
         "bos": "Soru boş",
         "cevapsiz": "Bu soruya cevap üretemedim, farklı bir şekilde sorar mısınız?",
@@ -288,7 +279,7 @@ METIN = {
         "sinir": "The AI service usage limit was reached. Please try again shortly.",
         "hata": "The AI service returned an error ({kod}).",
         "ulasilamadi": "Could not reach the AI service. Please check your internet connection.",
-        "anahtar": "No AI key is set (.env: GEMINI_API_KEY)",
+        "anahtar": "No AI key is set (.env: ANTHROPIC_API_KEY)",
         "okur": "No query user is set (.env: SORGU_DATABASE_URL)",
         "bos": "The question is empty",
         "cevapsiz": "I could not produce an answer to this question. Could you phrase it differently?",
@@ -297,30 +288,59 @@ METIN = {
 }
 
 
-def gemini_istek(icerik, dil="tr"):
+CLAUDE_ARACLAR = [{
+    "name": "sql_calistir",
+    "description": "Veritabanında salt okunur bir SELECT sorgusu çalıştırır ve sonuç satırlarını döndürür.",
+    "input_schema": {"type": "object", "properties": {"sql": {"type": "string", "description": "Çalıştırılacak PostgreSQL SELECT sorgusu"}},
+                     "required": ["sql"], "additionalProperties": False},
+    "strict": True,
+}]
+
+
+def claude_sohbet(gecmis, dil):
+    """Asistan: soruyu Claude'a iletir; Claude gerekirse sql_calistir aracini kullanir (en fazla 6 arac turu)."""
     m = METIN[dil]
-    istek = {
-        "systemInstruction": {"parts": [{"text": ASISTAN_SISTEM + (INGILIZCE_EK if dil == "en" else "")}]},
-        "contents": icerik,
-        "tools": ARACLAR,
-        "generationConfig": {"temperature": 0.2},
-    }
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    for deneme in range(3):
-        req = urllib.request.Request(url, data=json.dumps(istek).encode(), method="POST",
-                                     headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY})
+    istemci = anthropic.Anthropic(api_key=CLAUDE_KEY, max_retries=3, timeout=120)
+    mesajlar = [{"role": "user" if x.rol == "kullanici" else "assistant", "content": x.metin[:2000]} for x in gecmis]
+    while mesajlar and mesajlar[0]["role"] != "user":  # konusma kullaniciyla baslamali
+        mesajlar.pop(0)
+    cati_idler, sorgu_sayisi = [], 0
+    for _ in range(6):  # en fazla 6 arac turu
         try:
-            with urllib.request.urlopen(req, timeout=90) as r:
-                return json.load(r)
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 503) and deneme < 2:
-                time.sleep(6 * (deneme + 1))
-                continue
-            if e.code == 429:
-                raise HTTPException(429, m["sinir"])
-            raise HTTPException(502, m["hata"].format(kod=e.code))
-        except urllib.error.URLError:
+            cevap = istemci.beta.messages.create(
+                model=CLAUDE_MODEL, max_tokens=16000,
+                system=ASISTAN_SISTEM + (INGILIZCE_EK if dil == "en" else ""),
+                tools=CLAUDE_ARACLAR, messages=mesajlar,
+                output_config={"effort": "medium"},
+                betas=["server-side-fallback-2026-07-01"], fallbacks="default",  # guvenlik reddinde onerilen modele gecer
+            )
+        except anthropic.RateLimitError:
+            raise HTTPException(429, m["sinir"])
+        except anthropic.APIStatusError as e:
+            raise HTTPException(502, m["hata"].format(kod=e.status_code))
+        except anthropic.APIConnectionError:
             raise HTTPException(502, m["ulasilamadi"])
+        if cevap.stop_reason == "refusal":
+            return {"cevap": m["cevapsiz"], "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi}
+        cagrilar = [b for b in cevap.content if b.type == "tool_use"]
+        if cevap.stop_reason != "tool_use" or not cagrilar:
+            metin = "".join(b.text for b in cevap.content if b.type == "text").strip()
+            return {"cevap": metin or m["cevapsiz"], "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi}
+        mesajlar.append({"role": "assistant", "content": cevap.content})  # dusunce bloklari dahil oldugu gibi geri gider
+        yanitlar = []
+        for c in cagrilar:
+            sonuc = sql_calistir((c.input or {}).get("sql", ""))
+            sorgu_sayisi += 1
+            if sonuc.get("cati_idler"):
+                cati_idler = sonuc["cati_idler"]  # haritada son listelenen catilar gosterilir
+            modele = sonuc if "hata" in sonuc else {
+                "kolonlar": sonuc["kolonlar"], "satirlar": sonuc["satirlar"][:MODELE_SATIR],
+                "toplam_satir": len(sonuc["satirlar"]), "kesildi": sonuc["kesildi"] or len(sonuc["satirlar"]) > MODELE_SATIR,
+            }
+            yanitlar.append({"type": "tool_result", "tool_use_id": c.id, "is_error": "hata" in sonuc,
+                             "content": json.dumps(modele, ensure_ascii=False, default=str)})
+        mesajlar.append({"role": "user", "content": yanitlar})  # tum sonuclar tek mesajda
+    return {"cevap": m["uzun"], "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi}
 
 
 class SohbetMesaji(BaseModel):
@@ -335,46 +355,20 @@ class SohbetIstegi(BaseModel):
 
 @app.post("/api/sohbet")
 def sohbet(istek: SohbetIstegi):
-    """Asistan: soruyu Gemini'ye iletir; Gemini gerekirse sql_calistir aracini kullanir.
+    """Asistan: soruyu Claude'a iletir (claude_sohbet).
 
     SQL, salt okunur kullaniciyla calisir. Donus: {cevap, cati_idler, sorgu_sayisi}.
     """
     dil = "en" if istek.dil == "en" else "tr"
     m = METIN[dil]
-    if not GEMINI_KEY:
+    if not CLAUDE_KEY:
         raise HTTPException(503, m["anahtar"])
     if not SORGU_DB:
         raise HTTPException(503, m["okur"])
     gecmis = istek.mesajlar[-10:]  # son 10 mesaj baglam olarak yeter
     if not gecmis or gecmis[-1].rol != "kullanici" or not gecmis[-1].metin.strip():
         raise HTTPException(400, m["bos"])
-    icerik = [{"role": "user" if m.rol == "kullanici" else "model", "parts": [{"text": m.metin[:2000]}]} for m in gecmis]
-
-    cati_idler, sorgu_sayisi = [], 0
-    for _ in range(6):  # en fazla 6 arac turu
-        cevap = gemini_istek(icerik, dil)
-        aday = (cevap.get("candidates") or [{}])[0]
-        parcalar = aday.get("content", {}).get("parts", [])
-        cagrilar = [p["functionCall"] for p in parcalar if "functionCall" in p]
-        if not cagrilar:
-            metin = "".join(p.get("text", "") for p in parcalar if not p.get("thought")).strip()
-            return {"cevap": metin or m["cevapsiz"],
-                    "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi}
-        icerik.append(aday["content"])  # modelin mesaji oldugu gibi geri gider (dusunce imzalari dahil)
-        yanitlar = []
-        for c in cagrilar:
-            sonuc = sql_calistir(c.get("args", {}).get("sql", ""))
-            sorgu_sayisi += 1
-            if sonuc.get("cati_idler"):
-                cati_idler = sonuc["cati_idler"]  # haritada son listelenen catilar gosterilir
-            modele = sonuc if "hata" in sonuc else {
-                "kolonlar": sonuc["kolonlar"], "satirlar": sonuc["satirlar"][:MODELE_SATIR],
-                "toplam_satir": len(sonuc["satirlar"]), "kesildi": sonuc["kesildi"] or len(sonuc["satirlar"]) > MODELE_SATIR,
-            }
-            yanitlar.append({"functionResponse": {"name": c["name"], "response": modele}})
-        icerik.append({"role": "user", "parts": yanitlar})
-    return {"cevap": m["uzun"],
-            "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi}
+    return claude_sohbet(gecmis, dil)
 
 
 @app.middleware("http")

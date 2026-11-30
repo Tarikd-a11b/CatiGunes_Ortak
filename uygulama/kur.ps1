@@ -3,13 +3,13 @@
 #  2. veritabani/yedek/catigunes_web.sql dokumunu yukler (1.085 cati + yapay zeka yorumlari)
 #  3. Asistanin kullandigi salt okunur 'sorgu_okur' kullanicisini olusturur
 #  4. web/.venv Python ortamini kurar
-#  5. web/.env dosyasini yazar (Gemini anahtari sorulur)
+#  5. web/.env dosyasini yazar (Claude API anahtari sorulur)
 # Kullanim: kur.bat dosyasina cift tiklayin.
 param(
   [string]$Container = "catigunes_db",
   [int]$Port = 5432,
   [string]$Imaj = "postgis/postgis:17-3.5",
-  [string]$GeminiAnahtar = $null,   # verilmezse sorulur
+  [string]$ClaudeAnahtar = $null,   # verilmezse sorulur
   [switch]$Yenile                    # catigunes_web varsa sormadan yeniden kur
 )
 # Docker uyarilarini stderr'e yazar; PowerShell 5.1 bunlari hata sanmasin. Gercek hatalar cikis koduyla yakalanir.
@@ -97,21 +97,21 @@ if ($LASTEXITCODE -ne 0) { throw "Paketler kurulamadi." }
 Adim "Ayar dosyasi (web\.env)"
 $envYol = Join-Path $web ".env"
 $eski = $null
-if (Test-Path $envYol) { $eski = (Get-Content $envYol | Select-String "^GEMINI_API_KEY=").Line }
-if (-not $GeminiAnahtar) {
+if (Test-Path $envYol) { $eski = (Get-Content $envYol | Select-String "^ANTHROPIC_API_KEY=").Line }
+if (-not $ClaudeAnahtar) {
   if ($eski) {
-    $c = Read-Host "Kayitli Gemini anahtari kullanilsin mi? (E/H)"
-    if ($c -match "^[eEyY]") { $GeminiAnahtar = $eski.Split("=", 2)[1] }
+    $c = Read-Host "Kayitli Claude anahtari kullanilsin mi? (E/H)"
+    if ($c -match "^[eEyY]") { $ClaudeAnahtar = $eski.Split("=", 2)[1] }
   }
-  if (-not $GeminiAnahtar) {
-    Write-Host "Asistan (chatbot) icin Google Gemini API anahtari gerekir. Ucretsiz almak icin: https://aistudio.google.com/apikey"
-    $GeminiAnahtar = Read-Host "Gemini API anahtari (bos birakirsaniz asistan calismaz, sitenin geri kalani calisir)"
+  if (-not $ClaudeAnahtar) {
+    Write-Host "Asistan (chatbot) ve yapay zeka yorumlari icin Claude API anahtari gerekir (https://platform.claude.com, API Keys). Anahtari ekipten ozelden isteyin."
+    $ClaudeAnahtar = Read-Host "Claude API anahtari (bos birakirsaniz asistan calismaz, sitenin geri kalani calisir)"
   }
 }
 $satirlar = @(
   "DATABASE_URL=postgresql://postgres:$dbSifre@localhost:$Port/catigunes_web",
   "SORGU_DATABASE_URL=postgresql://sorgu_okur:$okurSifre@localhost:$Port/catigunes_web",
-  "GEMINI_API_KEY=$GeminiAnahtar"
+  "ANTHROPIC_API_KEY=$ClaudeAnahtar"
 )
 [IO.File]::WriteAllLines($envYol, $satirlar, (New-Object Text.UTF8Encoding $false))
 

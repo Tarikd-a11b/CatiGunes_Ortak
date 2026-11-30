@@ -42,12 +42,12 @@ DATABASE_URL=postgresql://postgres:<şifre>@localhost:5432/catigunes_web
 | `GET /api/ozet` | Bölge ve tür toplamları |
 | `GET /api/analiz` | Analiz panosu için potansiyeli olan 1.021 çatının özet satırları (geometrisiz) |
 | `GET /api/bolgeler` | Bölge sınırları (GeoJSON) |
-| `POST /api/sohbet` | Asistan: soruyu Gemini'ye iletir; Gemini gerekirse salt okunur kullanıcıyla SQL çalıştırır |
+| `POST /api/sohbet` | Asistan: soruyu Claude'a iletir; Claude gerekirse salt okunur kullanıcıyla SQL çalıştırır |
 
 API belgesi sunucu açıkken http://localhost:8000/docs adresinde.
 
 ## Asistan (chatbot)
 
-Sayfadaki **Asistan** bölümü. Kullanıcı sorusunu yazar ya da hazır sorulardan birini seçer. Sunucu soruyu Gemini'ye (`GEMINI_API_KEY`, model `gemini-3.8-flash`) iletir. Gemini veriye ulaşmak için `sql_calistir` aracını çağırır; bu SQL `sorgu_okur` adlı salt okunur kullanıcıyla çalışır (hiçbir tablo değiştirilemez, 5 sn, en fazla 500 satır). Cevaptaki çatılar bölümün kendi haritasında ve ana haritada vurgulanır.
+Sayfadaki **Asistan** bölümü. Kullanıcı sorusunu yazar ya da hazır sorulardan birini seçer. Sunucu soruyu Claude'a (`ANTHROPIC_API_KEY`, model `claude-opus-5-5`) iletir. Claude veriye ulaşmak için `sql_calistir` aracını çağırır; bu SQL `sorgu_okur` adlı salt okunur kullanıcıyla çalışır (hiçbir tablo değiştirilemez, 5 sn, en fazla 500 satır). Cevaptaki çatılar bölümün kendi haritasında ve ana haritada vurgulanır.
 
-`.env` içinde `GEMINI_API_KEY` ve `SORGU_DATABASE_URL` satırları olmalıdır. Sunucu yalnız bu bilgisayardan erişilecek şekilde çalışır; site internete açılacaksa anahtar ve kota kontrolü yeniden düşünülmelidir.
+`.env` içinde `ANTHROPIC_API_KEY` ve `SORGU_DATABASE_URL` satırları olmalıdır. Sunucu yalnız bu bilgisayardan erişilecek şekilde çalışır; site internete açılacaksa anahtar ve kota kontrolü yeniden düşünülmelidir.

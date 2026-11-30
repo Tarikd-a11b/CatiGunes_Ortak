@@ -822,7 +822,7 @@ function saglamlikCiz() {
 }
 
 // ---- asistan (chatbot) ---------------------------------------------
-// Soru /api/sohbet'e gider; Gemini gerekirse veritabanini salt okunur kullaniciyla sorgular.
+// Soru /api/sohbet'e gider; Claude gerekirse veritabanini salt okunur kullaniciyla sorgular.
 // Cevapta adi gecen catilar yandaki haritada vurgulanir.
 const HAZIR_SORULAR = EN ? [
   "Which are the 10 top-priority industrial roofs?",

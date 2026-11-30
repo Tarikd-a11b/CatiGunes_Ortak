@@ -10,7 +10,7 @@ Gerekenler: **Docker Desktop** ve **Python 3.11+** (Windows).
 
 1. Docker Desktop'ı açın.
 2. `uygulama\kur.bat` dosyasına çift tıklayın.
-3. Gemini anahtarı sorulduğunda anahtarı yapıştırın. Anahtar repoda yoktur; ya https://aistudio.google.com/apikey adresinden kendi ücretsiz anahtarınızı alın ya da Dorukhan'dan özelden isteyin. Boş bırakırsanız asistan dışındaki her şey çalışır.
+3. Claude API anahtarı sorulduğunda anahtarı yapıştırın. Anahtar repoda yoktur; ekipten özelden isteyin. Boş bırakırsanız asistan ve yapay zekâ yorumları çalışmaz, sitenin geri kalanı çalışır.
 
 Betik şunları yapar: Docker'da `catigunes_db` container'ını kurar (port 5432), `veritabani/yedek/catigunes_web.sql` dökümünü yükler, asistanın kullandığı salt okunur `sorgu_okur` kullanıcısını oluşturur, `web\.venv` Python ortamını kurar ve `web\.env` dosyasını yazar. `.env` repoya gitmez.
 
@@ -26,11 +26,11 @@ Bilgisayarınızda 5432 portunu kullanan başka bir PostgreSQL varsa önce onu d
 
 | Yol | İçerik |
 |---|---|
-| `web/api/main.py` | REST API ve asistan (Gemini + salt okunur SQL) |
+| `web/api/main.py` | REST API ve asistan (Claude + salt okunur SQL) |
 | `web/static/` | Web sayfası (`index.html`, `app.js`, `style.css`) |
 | `veritabani/sema.sql` | Tablolar ve görünümler |
 | `veritabani/yukle.py` | `model_verisi/` klasörünü veritabanına yükler (yeni veri gelince) |
-| `veritabani/aciklama_uret.py` | Çatılar için yapay zekâ yorumu üretir (Gemini) |
+| `veritabani/aciklama_uret.py` | Çatılar için yapay zekâ yorumu üretir (Claude) |
 | `veritabani/sorgu_kullanicisi.sql` | Asistanın salt okunur kullanıcısı |
 | `veritabani/ornek_sorgular.sql` | pgAdmin için örnek sorgular |
 | `veritabani/yedek/catigunes_web.sql` | Kurulumda yüklenen veritabanı dökümü |
@@ -46,7 +46,7 @@ cd uygulama\veritabani
 ..\web\.venv\Scripts\python aciklama_uret.py --hepsi
 ```
 
-Gemini ücretsiz kotasıyla 848 uygun çatı yaklaşık 1 saat sürer. Metindeki her sayı veritabanındaki değerle karşılaştırılır; uyuşmayan yorum sayfada gösterilmez.
+Claude ile 848 uygun çatı yaklaşık 15–30 dakika sürer, ücretlidir (Claude API hesabından). Metindeki her sayı veritabanındaki değerle karşılaştırılır; uyuşmayan yorum sayfada gösterilmez.
 
 ## Yeni veri yükleme
 

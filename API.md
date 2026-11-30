@@ -73,7 +73,7 @@ Kurulum ve çalıştırma `uygulama/README.md`'de. API veritabanındaki `v_cati`
 | `GET /api/ozet` | Bölge ve tür toplamları |
 | `GET /api/analiz` | Analiz panosu için sıralamaya giren (uygun) 848 çatının özet satırları |
 | `GET /api/bolgeler` | Bölge sınırları (GeoJSON) |
-| `POST /api/sohbet` | Asistan: soru Gemini'ye gider, Gemini gerekirse salt okunur kullanıcıyla SQL çalıştırır. Gövde `{mesajlar, dil}`; `dil` `en` ya da `tr` (varsayılan `tr`), cevap ve hata metinleri bu dilde |
+| `POST /api/sohbet` | Asistan: soru Claude'a gider, Claude gerekirse salt okunur kullanıcıyla SQL çalıştırır. Gövde `{mesajlar, dil}`; `dil` `en` ya da `tr` (varsayılan `tr`), cevap ve hata metinleri bu dilde |
 
 LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve metindeki sayılar kayıtla eşleşmelidir (`uygulama/veritabani/aciklama_uret.py` bunu denetler; uyuşmayan yorum gösterilmez).
 

@@ -1,4 +1,4 @@
-"""Her catinin sonuclarini Gemini ile sade Turkce bir aciklamaya cevirir ve cati_aciklama tablosuna yazar.
+"""Her catinin sonuclarini Claude ile sade Turkce bir aciklamaya cevirir ve cati_aciklama tablosuna yazar.
 
 LLM yeni hesap yapmaz; yalnizca v_cati'deki kaydi okunur metne cevirir. Metindeki her sayi kayittaki
 bir degerle karsilastirilir; uyusmayan sayi varsa sayilar_tutarli = false olur ve site metni gostermez.
@@ -8,21 +8,20 @@ Kullanim (web klasorundeki sanal ortamla):
     ..\\web\\.venv\\Scripts\\python aciklama_uret.py --cati 47 988     # belirli catilar
     ..\\web\\.venv\\Scripts\\python aciklama_uret.py --hepsi           # potansiyeli olan tum catilar
 
-Ayarlar ..\\web\\.env dosyasindan okunur: DATABASE_URL, GEMINI_API_KEY.
+Ayarlar ..\\web\\.env dosyasindan okunur: DATABASE_URL, ANTHROPIC_API_KEY.
 """
 import argparse
 import json
 import re
 import sys
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 
+import anthropic
 import psycopg
 
 KOK = Path(__file__).resolve().parent
-MODEL = "gemini-3.8-flash"
+MODEL = "claude-opus-5-5"
 DENEME_CATILARI = [47, 1493, 1415, 1432, 1230, 33, 816, 647, 988, 871]  # 871: uygun catilarda sondan siralarda
 
 SISTEM = """Sen ÇatıGüneş karar destek sisteminin açıklama katmanısın. Görevin, İzmir Atatürk OSB ve
@@ -74,11 +73,12 @@ BİLGİ
 - Sanayi çatıları sanayi grubunda, okul/hastane/üniversite kamu grubunda sıralanır; sanayi dışı
   binalar (OSB içindeki okul, klinik vb.) yalnızca genel sırada yer alır."""
 
+ALANLAR = ["ozet", "sira_nedeni", "belirsizlik", "veri_guvenilirligi"]
 SEMA = {
-    "type": "OBJECT",
-    "properties": {k: {"type": "STRING"} for k in ("ozet", "sira_nedeni", "belirsizlik", "veri_guvenilirligi")},
-    "required": ["ozet", "sira_nedeni", "belirsizlik", "veri_guvenilirligi"],
-    "propertyOrdering": ["ozet", "sira_nedeni", "belirsizlik", "veri_guvenilirligi"],
+    "type": "object",
+    "properties": {k: {"type": "string"} for k in ALANLAR},
+    "required": ALANLAR,
+    "additionalProperties": False,
 }
 
 GRUP_UST = {"sanayi": 50, "kamu": 20}
@@ -88,11 +88,13 @@ BOLGE_AD = {"ataturk_osb": "Atatürk OSB", "cigli_kamu": "Çiğli"}
 PANEL_AD = {"panel_yok": "çatıda mevcut panel yok", "kismi_panel_dusuldu": "çatının bir kısmında mevcut panel var, o kısım düşüldü"}
 
 
-def ayar(ad):
+def ayar(ad, zorunlu=True):
     for satir in (KOK.parent / "web" / ".env").read_text(encoding="utf-8").splitlines():
-        if satir.startswith(ad + "="):
+        if satir.startswith(ad + "=") and satir.split("=", 1)[1].strip():
             return satir.split("=", 1)[1].strip()
-    sys.exit(f".env dosyasinda {ad} yok")
+    if zorunlu:
+        sys.exit(f".env dosyasinda {ad} yok")
+    return None
 
 
 def kayitlari_oku(db, idler):
@@ -147,25 +149,23 @@ def llm_girdisi(k):
     return g
 
 
-def gemini(anahtar, girdi):
-    istek = {
-        "systemInstruction": {"parts": [{"text": SISTEM}]},
-        "contents": [{"role": "user", "parts": [{"text": "Çatı kaydı:\n" + json.dumps(girdi, ensure_ascii=False, indent=1)}]}],
-        "generationConfig": {"responseMimeType": "application/json", "responseSchema": SEMA, "temperature": 0.2},
-    }
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-    for deneme in range(5):
-        req = urllib.request.Request(url, data=json.dumps(istek).encode(), method="POST",
-                                     headers={"Content-Type": "application/json", "x-goog-api-key": anahtar})
-        try:
-            with urllib.request.urlopen(req, timeout=90) as r:
-                cevap = json.load(r)
-            return json.loads(cevap["candidates"][0]["content"]["parts"][0]["text"])
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 503) and deneme < 4:  # kota ya da gecici hata: bekleyip tekrar dene
-                time.sleep(15 * (deneme + 1))
-                continue
-            raise RuntimeError(f"Gemini {e.code}: {e.read().decode()[:300]}")
+def claude(anahtar, girdi):
+    """Catinin kaydini SISTEM talimatiyla dort alanli JSON aciklamaya cevirir (SEMA)."""
+    istemci = anthropic.Anthropic(api_key=anahtar, max_retries=5, timeout=120)
+    try:
+        cevap = istemci.beta.messages.create(
+            model=MODEL, max_tokens=16000, system=SISTEM,
+            messages=[{"role": "user", "content": "Çatı kaydı:\n" + json.dumps(girdi, ensure_ascii=False, indent=1)}],
+            output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SEMA}},
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",  # guvenlik reddinde onerilen modele gecer
+        )
+    except anthropic.APIStatusError as e:
+        raise RuntimeError(f"Claude {e.status_code}: {e.message[:300]}")
+    except anthropic.APIConnectionError:
+        raise RuntimeError("Claude servisine ulasilamadi")
+    if cevap.stop_reason in ("refusal", "max_tokens"):
+        raise RuntimeError(f"Claude cevabi tamamlanmadi: {cevap.stop_reason}")
+    return json.loads(next(b.text for b in cevap.content if b.type == "text"))
 
 
 # ---- sayi kontrolu --------------------------------------------------
@@ -174,7 +174,8 @@ SAYI = re.compile(r"(?<![\w])([-−]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?")
 
 
 def metindeki_sayilar(metin):
-    """'60,1' -> 60.1, '24.085' -> 24085, '%98' -> 98, '-179.136' -> -179136."""
+    """'60,1' -> 60.1, '24.085' -> 24085, '%98' -> 98, '-179.136' -> -179136, 'eksi 184' -> -184."""
+    metin = re.sub(r"(?i)\beksi\s+(?=\d)", "-", metin)  # Claude eksi degerleri yaziyla da yazabiliyor
     out = []
     for isaret, tam, ondalik in SAYI.findall(metin):
         v = float(tam.replace(".", "") + ("." + ondalik if ondalik else ""))
@@ -223,22 +224,23 @@ def main():
     g.add_argument("--deneme", action="store_true")
     g.add_argument("--cati", type=int, nargs="+")
     g.add_argument("--hepsi", action="store_true")
-    ap.add_argument("--bekle", type=float, default=4.0, help="istekler arasi saniye (kota icin)")
+    ap.add_argument("--bekle", type=float, default=0.5, help="istekler arasi saniye")
     a = ap.parse_args()
 
-    db, anahtar = ayar("DATABASE_URL"), ayar("GEMINI_API_KEY")
+    db = ayar("DATABASE_URL")
+    anahtar, model = ayar("ANTHROPIC_API_KEY"), MODEL
     idler = DENEME_CATILARI if a.deneme else a.cati
     kayitlar = kayitlari_oku(db, idler)
-    print(f"{len(kayitlar)} cati, model {MODEL}", file=sys.stderr)
+    print(f"{len(kayitlar)} cati, model {model}", file=sys.stderr)
 
     sonuclar, rapor = [], []
     for i, k in enumerate(kayitlar, 1):
         girdi = llm_girdisi(k)
-        cevap = gemini(anahtar, girdi)
+        cevap = claude(anahtar, girdi)
         izin = izinli_degerler(girdi)
         sorunlu = {alan: tutarli_mi(cevap[alan], izin) for alan in SEMA["required"]}
         sorunlu = {k_: v for k_, v in sorunlu.items() if v}
-        s = {**cevap, "cati_id": k["cati_id"], "tarama_id": k["tarama_id"], "tutarli": not sorunlu, "model": MODEL}
+        s = {**cevap, "cati_id": k["cati_id"], "tarama_id": k["tarama_id"], "tutarli": not sorunlu, "model": model}
         sonuclar.append(s)
         rapor.append({"cati_id": k["cati_id"], "girdi": girdi, "cevap": cevap, "uyusmayan_sayilar": sorunlu})
         print(f"[{i}/{len(kayitlar)}] cati {k['cati_id']}: {'tutarli' if not sorunlu else 'UYUSMAYAN ' + str(sorunlu)}", file=sys.stderr)
