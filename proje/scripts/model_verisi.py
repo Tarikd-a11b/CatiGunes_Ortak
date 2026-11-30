@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Modelde kullanilacak ANA veri setlerini tek klasorde toplar: Desktop/CatiGunes_Model_Verisi (2026-10-15).
+"""Modelde kullanilacak ANA veri setlerini tek klasorde toplar: Desktop/Projeler/CatiGunes/CatiGunes_Model_Verisi (2026-10-15).
 Kaynak dosyalara dokunmaz; yalniz kopyalar / bicim donusturur. Yeniden calistirinca klasoru bastan kurar.
   catilar.gpkg            katman 'catilar' (OSB + kamu tek tablo, HIZALANMIS geometri) + 'sinirlar'
   catilar.csv             ayni tablo geometrisiz (Excel/pandas icin)
@@ -15,7 +15,7 @@ from shapely import affinity
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V = lambda *p: os.path.join(KOK, 'veri', *p)
-H = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
+H = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 import time
 for _ in range(10):   # Windows (Gezgin/indeksleyici) bos klasoru kisa sure kilitleyebiliyor -> tekrar dene
     if not os.path.exists(H): break

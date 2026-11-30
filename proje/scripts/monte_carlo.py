@@ -5,7 +5,8 @@ Cati basina girdiler (her cati ayri): engel payi, geometri kaynagina gore alan h
 Uc kurgu: TAM (hepsi), OZ100 (oz tuketim 1), ORTAK (yalniz ortak girdiler; siralamanin yapay kararliligini gosterir).
 Taban noktada npv_hesabi ile ayni sonucu verir (assert). Sabit tohum: ayni girdiyle ayni sonuc.
 Cikti: Model_Verisi/ekonomi/mc_*.csv, mc_*.png
-  python scripts/monte_carlo.py"""
+  python scripts/monte_carlo.py           -> yalniz uygun catilar (uygunluk/cati_uygunluk.csv, uygun_et=1; 2026-11-30'dan beri varsayilan)
+  python scripts/monte_carlo.py --hepsi   -> ara rapordaki 1.021 catilik hal"""
 import os, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -64,6 +65,11 @@ def main():
     u = pd.read_csv(os.path.join(H, 'uretim', 'cati_uretim.csv'))
     v = pd.read_csv(os.path.join(E, 'cati_npv.csv'))
     v = v[v.kwp_merkez > 0].merge(u[['cati_id', 'geometri_kaynagi', 'ozgul_kWh_kWp', 'kwp_merkez']].rename(columns={'kwp_merkez': 'k'}), on='cati_id')
+    if '--hepsi' not in sys.argv:   # 27 Kasim karari: siralama/MC yalniz Extra Trees'in uygun buldugu catilarda (uygun_et=1, cati_degil haric)
+        uy = pd.read_csv(os.path.join(H, 'uygunluk', 'cati_uygunluk.csv'))
+        uy = uy[(uy.uygun_et == 1) & (~uy.cati_degil.astype(str).str.lower().eq('true'))]
+        n_once = len(v); v = v[v.cati_id.isin(uy.cati_id)].reset_index(drop=True)
+        print('uygunluk filtresi (uygun_et=1): %d -> %d cati' % (n_once, len(v)))
     grup = v.tur.map({'sanayi': 0, 'sanayi_disi': 1}).fillna(2).astype(int).values
     D = dict(kwp=v.kwp_merkez.values, oz=(v.kwh_merkez / v.kwp_merkez).values, g=grup, kay=v.geometri_kaynagi.values)
     # taban dogrulama
@@ -224,7 +230,7 @@ def benioku():
              '- `mc_butce.csv`: bütçe kısıtında seçim karşılaştırması\n'
              '- `mc_ek.csv`: İKÇÜ dâhil/hariç kamu toplamları\n'
              '- `mc_toplam_npv.png`: toplam NPV dağılımı\n')
-    bf = os.path.join(os.path.dirname(os.path.dirname(KOK)), 'CatiGunes_Model_Verisi', 'BENIOKU.md')
+    bf = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi', 'BENIOKU.md')
     if os.path.exists(bf):
         s = open(bf, encoding='utf-8').read()
         if BASLIK in s:

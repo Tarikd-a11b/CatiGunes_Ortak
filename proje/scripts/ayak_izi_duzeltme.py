@@ -16,7 +16,7 @@ from shapely.geometry import Polygon
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V = lambda *p: os.path.join(KOK, 'veri', *p)
-MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
+MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 CIKTI = V('elle', 'ayak_izi_duzeltme.csv')
 R = 6378137.0
 

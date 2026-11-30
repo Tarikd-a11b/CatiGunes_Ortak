@@ -5,7 +5,7 @@
   - kenar boslugu: poligonu iceri tamponlama (defterdeki distance_transform >= kenar ile ayni is)
   - ozgul uretim: PVGIS 5.3 PVcalc (SARAH3 2005-2023, kayip %14, sicaklik dahil), bolge kendi noktasiyla
   - capraz kontrol: defterin kendi isinim motoru (izotropik POA + sicaklik + PR) ayni PVGIS TMY ile
-Cikti: Desktop/CatiGunes_Model_Verisi/uretim/cati_uretim.csv (+ uretim_ozet.csv). Sentetik veri yolu YOK:
+Cikti: Desktop/Projeler/CatiGunes/CatiGunes_Model_Verisi/uretim/cati_uretim.csv (+ uretim_ozet.csv). Sentetik veri yolu YOK:
 ham PVGIS dosyasi eksikse durur (python scripts/uygulama_veri_indir.py pvgis).
   python scripts/uretim_hesabi.py"""
 import json, os, sys
@@ -13,7 +13,7 @@ import numpy as np, pandas as pd, geopandas as gpd
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(KOK, 'veri', 'ham', 'pvgis')
-H = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
+H = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 
 # ---- varsayimlar (defterle ayni; kaynak/ekip karari raporda yazilmali)
 PANEL_VERIM = 0.20             # kWp/m2 = 0,20 (200 W/m2 modul)

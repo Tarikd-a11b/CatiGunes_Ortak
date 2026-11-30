@@ -23,9 +23,11 @@ Her üye kendi bölümünün en üstüne tarihli madde ekler. Başkasının böl
 - [ ] LLM açıklama katmanı (Yiğit, Dorukhan ile): Dorukhan'ın yorum altyapısı hazır (10 deneme çatısı). Kalan: uygunluk (ET) ve SHAP nedenleri, iki dil (EN varsayılan), sayı kontrolü ve şablon yedeği eklenip tüm çatılar için üretilecek. LLM servisi henüz seçilmedi.
 - [ ] Kurulum maliyeti için gerçek firma teklifleri; bakım gideri ve iskonto oranı için kaynak (Bilal)
 - [ ] Proje raporu metni (Yiğit koordinasyonunda, herkes). 4.5 firma eşleştirmesi KARARLAR.md'deki 10 Kasım maddesine göre yazılacak
+  - Sınırlılıklara eklenecek: ekonomi ve sıralama Extra Trees uygunluk kararına bağlı, modelin hatası sonuca taşınır (önerilen cümle ve sayılar `YONTEM.md`, "Monte Carlo, final hali").
 - [ ] Colab defterlerini tek akışta birleştirmek (final için)
 
 ## Bilal
+- 2026-11-30: Monte Carlo yalnız uygun 848 çatıyla yeniden koşuldu (`uygun_et` = 1; `monte_carlo.py --hepsi` eski 1.021 çatılık hali). `model_verisi/ekonomi/mc_*.csv` güncel: taban NPV 4,10, medyan 2,42, P10–P90 0,69–4,41 milyar TL, P(NPV>0) %96,6. Ayrıntı ve raporda yazılacak sınırlılık `YONTEM.md`'de. Dorukhan: `mc_cati.csv` hazır, `yukle.py` ile yeni tarama olarak yüklenebilir.
 - 2026-11-14: Hoca ara raporu onayladı; "tez yazımı" geçen yerlerin "proje raporu yazımı" olmasını ve İngilizcesinin ödeve yüklenmesini istedi. `raporlar/Bitirme_Ara_Rapor_Teslim.docx` düzeltildi (§6, §7, Şekil 3 Gantt), İngilizcesi `raporlar/Bitirme_Interim_Report_EN.docx` ve `.pdf` eklendi (28 sf, şekiller İngilizce). Repodaki kopyalarda öğrenci numarası yok; ödeve yüklenecek numaralı hali Bilal'de. Finalde "tez" değil "proje raporu" dili kullanılacak.
 - 2026-11-10: Repo herkese açık çıktı, özele çevrildi. Dört üyenin erişimi değişmedi.
 - 2026-11-10: Ara rapor kaynakçası denetlendi: 36 kaynağın linki ve DOI'si çalışıyor, DOI başlıkları Crossref ile eşleşiyor. Rapor teslime hazır, yalnız kapaktaki öğrenci numaraları kaldı.

@@ -10,7 +10,7 @@ Veri klasörü: bu repoda `model_verisi/`.
 | `catilar.gpkg`, katman `cati_son` | 1.085 | Son çatı geometrisi, EPSG:4326 |
 | `catilar.gpkg`, katman `uygun_alan` | 1.021 | Panel konabilecek alan, EPSG:4326 |
 | `ekonomi/cati_npv.csv` | 1.085 | Çatı başına ekonomi sonuçları ve sıralar |
-| `ekonomi/mc_cati.csv` | 1.021 | Çatı başına belirsizlik sonuçları |
+| `ekonomi/mc_cati.csv` | 848 | Çatı başına belirsizlik sonuçları (yalnız `uygun_et` = 1 çatılar, 2026-11-30) |
 | `uygunluk/cati_uygunluk.csv` | 1.085 | Çatı başına uygunluk sonucu ("panel kurulabilir mi?") |
 | `uretim/cati_uretim.csv` | 1.085 | Alan ve üretim |
 | `firmalar/firma_cati_eslesme.csv` | | Firma–çatı eşleşmesi |

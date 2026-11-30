@@ -1,6 +1,6 @@
 # Uygulama fazı veri paketi (2026-10-14)
 
-> **2026-10-16 düzen:** kalıcı yalnız iki hal var — **`veri/ham/`** (ilk indirilen ana veri, elle dokunulmaz) + `veri/elle/` (insan kararları: görsel kontrol) → **son hal `Desktop\CatiGunes_Model_Verisi\`**. Ara klasörler (`veri/islenmis`, `veri/inceleme`) ve eski paketler (v1–v3) kaldırıldı; son hali yeniden kurmak için: `python scripts/kur.py`.
+> **2026-10-16 düzen:** kalıcı yalnız iki hal var — **`veri/ham/`** (ilk indirilen ana veri, elle dokunulmaz) + `veri/elle/` (insan kararları: görsel kontrol) → **son hal `Desktop\Projeler\CatiGunes\CatiGunes_Model_Verisi\`**. Ara klasörler (`veri/islenmis`, `veri/inceleme`) ve eski paketler (v1–v3) kaldırıldı; son hali yeniden kurmak için: `python scripts/kur.py`.
 
 Kapsam: **Atatürk OSB** (pilot, sanayi çatıları) + **Çiğli'deki devlet okulları ve devlet hastaneleri**.
 Amaç: bu çatıların güneş paneline **uygunluğunu** analiz etmek.

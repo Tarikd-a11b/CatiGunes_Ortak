@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """Kamu binalarini (okul, hastane, universite) Model_Verisi'nden ayri klasore ayirir (2026-10-17).
-Kaynak: Desktop/CatiGunes_Model_Verisi (dokunulmaz) -> Desktop/CatiGunes_Kamu_Binalari (her calismada bastan kurulur).
+Kaynak: Desktop/Projeler/CatiGunes/CatiGunes_Model_Verisi (dokunulmaz) -> Desktop/Projeler/CatiGunes/CatiGunes_Kamu_Binalari (her calismada bastan kurulur).
   python scripts/kamu_klasoru.py"""
 import os, shutil
 import pandas as pd
 import geopandas as gpd
 
 MASA = os.path.join(os.path.expanduser('~'), 'Desktop')
-KAYNAK = os.path.join(MASA, 'CatiGunes_Model_Verisi')
-HEDEF = os.path.join(MASA, 'CatiGunes_Kamu_Binalari')
+KAYNAK = os.path.join(MASA, 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
+HEDEF = os.path.join(MASA, 'Projeler', 'CatiGunes', 'CatiGunes_Kamu_Binalari')
 
 shutil.rmtree(HEDEF, ignore_errors=True)  # Gezgin'de aciksa klasor kilitli kalir -> icini bosalt
 os.makedirs(HEDEF, exist_ok=True)

@@ -3,10 +3,10 @@
 Onceki ayri paketlerin yerini aldi (2026-10-22 silindi; ureticileri scripts/eski_sam/): CatiGunes_SAM_Veriseti,
 CatiGunes_SAM_Kamu, CatiGunes_SAM_Duzeltme, harita_ek*.zip. Ayak izi elle duzeltmeleri (veri/elle/ayak_izi_duzeltme.csv) Model_Verisi
 uzerinden gelir: goruntu/maske/kutu yeni kesitten, haritada kayma 0 (poligon zaten goruntu cercevesinde).
-Kaynak: Desktop/CatiGunes_Model_Verisi (catilar.gpkg/csv, cati_kesitleri/)  — once kur.py
+Kaynak: Desktop/Projeler/CatiGunes/CatiGunes_Model_Verisi (catilar.gpkg/csv, cati_kesitleri/)  — once kur.py
         veri/elle/sam_bolum.csv (bolum kaydi: train/val/test_referans/supheli KORUNUR)
         veri/ham/sam/sam_sonuc_birlesik.csv (+ maskeler) — onceki kosular (sam_sonuc_birlestir.py)
-Cikti : Desktop/CatiGunes_SAM_Birlesik/ (+ .zip) ve icinde sam_birlesik_colab.ipynb
+Cikti : Desktop/Projeler/CatiGunes/CatiGunes_SAM_Birlesik/ (+ .zip) ve icinde sam_birlesik_colab.ipynb
   sam_girdi.csv        1 satir = 1 cati (SAM girdisi + egitim_uygun / dislama_nedeni)
   georef.csv           harita icin kesit world file + hizali / ham ayak izi WKT
   sinirlar.geojson     Ataturk OSB + Cigli + IKCU kampusu
@@ -21,8 +21,8 @@ from shapely.geometry import Point
 
 KOK = Path(__file__).resolve().parent.parent
 MASA = Path.home() / 'Desktop'
-KAYNAK = MASA / 'CatiGunes_Model_Verisi'
-HEDEF = MASA / 'CatiGunes_SAM_Birlesik'
+KAYNAK = MASA / 'Projeler' / 'CatiGunes' / 'CatiGunes_Model_Verisi'
+HEDEF = MASA / 'Projeler' / 'CatiGunes' / 'CatiGunes_SAM_Birlesik'
 SAMHAM = KOK / 'veri' / 'ham' / 'sam'
 MIN_KISA_KENAR = 8
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Cati segmentasyonu degerlendirme raporu (PDF) - 2026-10-24. Sayilar dosyalardan okunur, elle yazilmaz.
 Girdi : veri/elle/test_referans/{iou_sonuc, iou_insan_insan, ayakizi_duzeltme_listesi, sam_ayar_sonuc}.csv,
-        Desktop/CatiGunes_Model_Verisi/catilar.csv, rapor/ara_rapor_2026-10-24/hata_turleri.png
+        Desktop/Projeler/CatiGunes/CatiGunes_Model_Verisi/catilar.csv, rapor/ara_rapor_2026-10-24/hata_turleri.png
 Cikti : rapor/ara_rapor_2026-10-24/cati_segmentasyon_degerlendirme.pdf
 Kosu  : python scripts/ara_rapor_pdf.py"""
 import os
@@ -19,7 +19,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TR = os.path.join(KOK, 'veri', 'elle', 'test_referans')
-MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
+MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 OUT = os.path.join(KOK, 'rapor', 'ara_rapor_2026-10-24')
 F = r'C:\Windows\Fonts'
 for ad, f in (('Ar', 'arial'), ('ArB', 'arialbd'), ('ArI', 'ariali'), ('ArBI', 'arialbi')):
@@ -202,7 +202,7 @@ H += [Paragraph('6. Sıradaki adımlar', H2)] + madde([
     '<b>Model ekibi:</b> kırpmasız SAM kararını ver; uygulanacaksa tam koşu + taşma kontrolü. İnce ayar ara rapordan sonra, çizim sayısı artınca.',
     '<b>Rapor (13 Kas.):</b> test tablosu + insan↔insan tavanı + dışlanan çatı sayıları + sınırlılıklar (OSM/Microsoft birim farkı, çizilmemiş çatılarda ~%13 ayak izi hatası beklentisi, okul örneği küçük).',
     '<b>Hesap:</b> NPV ve üretim <i>uygun_alan_m2</i> üzerinden; EPDK tarifesi NPV\'ye girecek.'])
-H += [Spacer(1, 8), Paragraph('Kaynak dosyalar: CatiGunes/veri/elle/test_referans/*.csv · Desktop/CatiGunes_Model_Verisi (catilar.gpkg, insan_referans/) · '
+H += [Spacer(1, 8), Paragraph('Kaynak dosyalar: CatiGunes/veri/elle/test_referans/*.csv · Desktop/Projeler/CatiGunes/CatiGunes_Model_Verisi (catilar.gpkg, insan_referans/) · '
                               'betikler: cizim_iou.py, cati_geometri.py, sam_ayar.py, ara_rapor_pdf.py.', KUC)]
 
 

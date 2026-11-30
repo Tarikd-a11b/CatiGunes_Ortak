@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Ara rapor icin donem plani ve Ek 2/3/5 gorselleri (2026-11-08).
-Girdi: Desktop/CatiGunes_Model_Verisi ve veri/elle/panelsiz_cizimleri.geojson.
+Girdi: Desktop/Projeler/CatiGunes/CatiGunes_Model_Verisi ve veri/elle/panelsiz_cizimleri.geojson.
   python rapor/ara_rapor_gorseller_2026-11-08/gorseller.py [cati_id]"""
 import os, sys, datetime as dt
 import pandas as pd, geopandas as gpd
@@ -12,7 +12,7 @@ from PIL import Image
 
 BU = os.path.dirname(os.path.abspath(__file__))
 KOK = os.path.dirname(os.path.dirname(BU))
-H = os.path.join(os.path.dirname(os.path.dirname(KOK)), 'CatiGunes_Model_Verisi')
+H = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 GP = os.path.join(H, 'catilar.gpkg')
 METIN, IKINCIL, CIZGI, ZEMIN = '#1f1f1d', '#5f5e5a', '#e6e5e0', '#d9d8d2'
 MAVI, TURUNCU, YESIL = '#2a78d6', '#e8710a', '#1baf7a'

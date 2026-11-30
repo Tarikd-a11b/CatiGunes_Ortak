@@ -35,7 +35,7 @@ Değerlendirme raporu: `cati_segmentasyon_degerlendirme.pdf` (bu klasörde, 3 sa
 | `scripts/ara_rapor_pdf.py` | yeni: PDF raporu (sayılar dosyalardan okunur) |
 | `veri/elle/panelsiz_cizimleri.geojson` | yeni: 25 panelsiz alan çizimi |
 | `veri/elle/test_referans/sam_ayar_sonuc.csv` | yeni: 30 kural × çatı IoU |
-| `Desktop/CatiGunes_Model_Verisi/` | catilar.gpkg (+`uygun_alan`), catilar.csv, BENIOKU.md, insan_referans/ |
+| `Desktop/Projeler/CatiGunes/CatiGunes_Model_Verisi/` | catilar.gpkg (+`uygun_alan`), catilar.csv, BENIOKU.md, insan_referans/ |
 | `veri_dogrulama.py` | koşuldu: 34 geçti, 0 hata |
 
 ## 6. Onayından sonra yapılanlar (24 Ekim, 2. tur)

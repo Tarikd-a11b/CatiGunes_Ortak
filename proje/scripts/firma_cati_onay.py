@@ -12,7 +12,7 @@ import pandas as pd, geopandas as gpd
 sys.stdout.reconfigure(encoding='utf-8')
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V = lambda *p: os.path.join(KOK, 'veri', *p)
-MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
+MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 ESL = V('ham', 'iaosb', 'firma_cati_eslesme.csv')
 ELLE = V('elle', 'firma_cati_elle.csv')
 SAYFA = V('elle', 'firma_cati_onay.html')

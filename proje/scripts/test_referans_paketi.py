@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Test referansi (insan cizimi) icin LabelMe klasoru hazirlar (2026-10-22).
-Girdi : Desktop/CatiGunes_SAM_Birlesik/sam_girdi.csv (bolum = test_referans, 111 cati) + goruntuler/
+Girdi : Desktop/Projeler/CatiGunes/CatiGunes_SAM_Birlesik/sam_girdi.csv (bolum = test_referans, 111 cati) + goruntuler/
 Cikti : veri/elle/test_referans/
           goruntuler/   111 bos goruntu (maske/kutu yok), tek klasor
           konum/        ayni goruntu + hedef cati kutusu (yalniz hangi bina oldugunu gostermek icin)
@@ -20,7 +20,7 @@ import pandas as pd
 from PIL import Image, ImageDraw
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SAM = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_SAM_Birlesik')
+SAM = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_SAM_Birlesik')
 CIK = os.path.join(KOK, 'veri', 'elle', 'test_referans')
 CIFT, TOHUM = 20, 42
 

@@ -11,8 +11,8 @@ from PIL import Image
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MASA = os.path.join(os.path.expanduser('~'), 'Desktop')
-REF = os.path.join(MASA, 'CatiGunes_Model_Verisi', 'insan_referans')
-AYAK = os.path.join(MASA, 'CatiGunes_SAM_Birlesik', 'maskeler')
+REF = os.path.join(MASA, 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi', 'insan_referans')
+AYAK = os.path.join(MASA, 'Projeler', 'CatiGunes', 'CatiGunes_SAM_Birlesik', 'maskeler')
 CIK = os.path.join(KOK, 'veri', 'elle', 'test_referans', 'sam_ayar_sonuc.csv')
 TASMA = 0.3
 

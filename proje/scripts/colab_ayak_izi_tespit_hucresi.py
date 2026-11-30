@@ -11,7 +11,7 @@ if VERI is None:
                if os.path.getsize(p) == 57296771]
     if adaylar:
         zipfile.ZipFile(adaylar[0]).extractall("/content/veri")
-    else:   # Drive'da yoksa elle seç: Desktop\CatiGunes_SAM_Birlesik.zip (2026-10-23, 57.296.771 bayt)
+    else:   # Drive'da yoksa elle seç: Desktop\Projeler\CatiGunes\CatiGunes_SAM_Birlesik.zip (2026-10-23, 57.296.771 bayt)
         for ad in files.upload():
             zipfile.ZipFile(ad).extractall("/content/veri")
     # zip kökte de olabilir, CatiGunes_SAM_Birlesik/ klasörü içinde de

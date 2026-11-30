@@ -1,6 +1,6 @@
 """LabelMe insan cizimleri <-> SAM maskesi / ayak izi IoU.
 
-Girdi : Desktop/Toplantı/Cizim_Paketi/<set>/cizimler*/ (LabelMe 7.9 masaustu: linestrip, etiket numara)
+Girdi : Desktop/Projeler/CatiGunes/Toplantı/Cizim_Paketi/<set>/cizimler*/ (LabelMe 7.9 masaustu: linestrip, etiket numara)
         veri/ham/sam/birlesik_2026-10-22/ (sam_sonuc_tam.csv + sam_maskeler/)
 Cikti : <set>/cizimler_donusturulmus/ (poligon + 'cati'; orijinallere dokunulmaz)
         veri/elle/test_referans/iou_sonuc.csv, iou_insan_insan.csv
@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MASA = os.path.join(os.path.expanduser('~'), 'Desktop')
-PAKET = os.path.join(MASA, 'Toplantı', 'Cizim_Paketi')
+PAKET = os.path.join(MASA, 'Projeler', 'CatiGunes', 'Toplantı', 'Cizim_Paketi')
 SAM = os.path.join(KOK, 'veri', 'ham', 'sam', 'birlesik_2026-10-22')
 CIK = os.path.join(KOK, 'veri', 'elle', 'test_referans')
 # set -> (orijinal cizim klasoru, donusturulmus klasor, cizen)

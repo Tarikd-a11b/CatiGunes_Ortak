@@ -14,7 +14,7 @@ Girdi: Model_Verisi/uretim/cati_uretim.csv (scripts/uretim_hesabi.py). Cikti: Mo
 import os
 import numpy as np, pandas as pd
 
-H = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
+H = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 E = os.path.join(H, 'ekonomi')
 
 # ---- varsayimlar: (taban, MC alt, MC ust, birim, kaynak)

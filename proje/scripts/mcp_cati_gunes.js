@@ -16,7 +16,7 @@ const NOTLAR = {
 };
 const KLASORLER = {
   proje: path.join(HOME, 'Desktop', 'Projeler', 'CatiGunes'),
-  model: path.join(HOME, 'Desktop', 'CatiGunes_Model_Verisi'),
+  model: path.join(HOME, 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi'),
 };
 const ARAMA_KLASORLERI = ['proje/scripts', 'proje/rapor', 'proje/veri/README.md', 'model/BENIOKU.md', 'model/DOGRULAMA_RAPORU.md'];
 

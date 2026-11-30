@@ -35,7 +35,22 @@ LCOE medyan ~2,16 TL/kWh (şebekenin ~yarısı). Kamu üretiminin %64'ü İKÇÜ
 
 **AS3:** toplam NPV sırası ≈ üretim sırası (Spearman 0,989, ilk 50'de 43 ortak; sanayi içinde 1,000). NPV/yatırım sırasında ilk 50'nin tamamı Çiğli kamu (tarife grubu etkisi). Kademe eşiklerinde (100/1.000 kWp) sıçrama.
 
-## Monte Carlo (2026-11-08, `scripts/monte_carlo.py`, `ekonomi/mc_*.csv`)
+## Monte Carlo, final hali: yalnız uygun 848 çatı (2026-11-30)
+27 Kasım kararıyla (KARARLAR.md) Monte Carlo artık yalnız Extra Trees'in uygun bulduğu çatılarda koşuyor (`uygunluk/cati_uygunluk.csv`, `uygun_et` = 1, `cati_degil` hariç: 1.021 → 848). Yöntem, tohum ve aralıklar aynı. `python proje/scripts/monte_carlo.py --hepsi` ara rapordaki 1.021 çatılık hali yeniden üretir. `ekonomi/mc_*.csv` artık 848 çatılık sonuçtur.
+
+Taban (848 çatı): 174,5 MWp, yatırım 4,31 milyar TL, NPV 4,10 milyar TL (veritabanıyla aynı).
+
+| Kurgu (milyar TL) | P10 | P50 | P90 | P(NPV>0) |
+|---|---|---|---|---|
+| Tam | 0,69 | 2,42 | 4,41 | %96,6 |
+| %100 öz tüketim | 1,43 | 3,32 | 5,44 | %99,2 |
+| Yalnız ortak | 1,58 | 3,45 | 5,58 | %99,4 |
+
+Çatı başına P(NPV>0) ortalaması: sanayi %85,5, kamu %99,8. Tornado sırası değişmedi: iskonto (1,93–6,70), capex (1,56–5,07), tarife (2,73–6,04), fiyat artışı (2,78–5,78), öz tüketim (1,46–4,10). Kararlılık (tam kurgu): NPV ilk 50 %82, sanayi ilk 50 %77, kamu ilk 20 %97, NPV/yatırım sanayi ilk 50 %32 (hâlâ kararsız). Bütçe 500 M: NPV sırasıyla 13 çatı, 687 M; NPV/yatırım sırasıyla 76 çatı (66'sı kamu), 843 M. Kamu NPV'si İKÇÜ ile 698 M, İKÇÜ'süz 242 M. Uygun olmayan çatılar çıkınca toplam %2 küçüldü; dağılımın şekli ve sonuçlar değişmedi. Çatı başına p10/p50/p90 değerleri rastgele çekim sırası değiştiği için küçük oynadı (en çok 0,5 milyon TL).
+
+**Final raporda sınırlılık olarak yazılacak: uygunluk modelinin hatası ekonomiye taşınır.** Ekonomi ve sıralama artık Extra Trees kararına bağlı olduğu için modelin hatası da sonuca girer. Ana test sonucunda (`proje/uygunluk_modeli/results/results.json`, B etiket seti, 110 çatı) gerçekte uygun olmayan 20 çatının 17'si yakalandı, 3'ü (%15) uygun sayıldı. Gerçekte uygun 90 çatının 4'ü (%4,4) yanlışlıkla elendi. Bu yüzden 848 çatının içinde az sayıda sorunlu çatı kalmış, birkaç uygun çatı da dışarıda kalmış olabilir. Toplama etkisi küçüktür: elenen 173 kaydın tamamı NPV'nin yalnız %2'si (4,17 → 4,10 milyar TL) ve gücün 3,2 MWp'si (çatı başına ortalama ~18 kWp). Monte Carlo yalnız ekonomik girdilerin belirsizliğini kapsar, sınıflandırma hatasını kapsamaz. Önerilen cümle: "Uygunluk kararı Extra Trees modeline dayanır. Model test setinde uygun olmayan çatıların %85'ini doğru ayırmış, uygun çatıların %4,4'ünü yanlışlıkla elemiştir. Elenen çatılar toplam NPV'nin yaklaşık %2'sini oluşturduğundan bu hatanın toplam sonuca etkisi sınırlıdır, ancak tek tek çatı kararları saha kontrolüyle doğrulanmalıdır."
+
+## Monte Carlo, ara rapor hali: 1.021 çatı (2026-11-08)
 10.000 tur, tohum 20261108, üçgen dağılım. Ortak: kur, tarife, capex, O&M, evirici, bozunma, iskonto, fiyat artışı, ömür. Çatı başına: engel 0,70–0,85, yön/montaj 0,92–1, öz tüketim 0,714–1, alan hatası (test setinden gözlenen insan/SAM ve insan/ayak izi oranı).
 
 | Kurgu (milyar TL) | P10 | P50 | P90 | P(NPV>0) |

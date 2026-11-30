@@ -17,8 +17,8 @@ from scipy.spatial import ConvexHull
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MASA = os.path.join(os.path.expanduser('~'), 'Desktop')
-REF = os.path.join(MASA, 'CatiGunes_Model_Verisi', 'insan_referans')
-SAMK = os.path.join(MASA, 'CatiGunes_SAM_Birlesik')
+REF = os.path.join(MASA, 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi', 'insan_referans')
+SAMK = os.path.join(MASA, 'Projeler', 'CatiGunes', 'CatiGunes_SAM_Birlesik')
 AYAK = os.path.join(SAMK, 'maskeler')
 CIK = os.path.join(KOK, 'veri', 'elle', 'ayak_izi_tespit')
 SORUNLU = ('ayakizi_eksik', 'ayakizi_hatali')

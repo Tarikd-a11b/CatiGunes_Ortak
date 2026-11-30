@@ -11,7 +11,7 @@ import pandas as pd
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAM = os.path.join(KOK, 'veri', 'ham', 'sam')
-MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
+MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 KOSU = [('birlesik_2026-10-22', 'sam_sonuc_tam.csv'),   # birlesik defter: 1.085 cati, en guncel (oncekiler + 5 yeni)
         ('duzeltme_2026-10-22', 'sam_sonuc_duzeltme.csv'), ('kamu_2026-10-21', 'sam_sonuc_kamu.csv'),
         ('osb_2026-10-17', 'sam_sonuc.csv')]

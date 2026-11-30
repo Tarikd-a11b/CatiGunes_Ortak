@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """IAOSB firmasi -> OSB catisi (cati_id) eslemesi (2026-10-21).
-Girdi : veri/ham/iaosb/osb_firmalar_birlesik.csv (764 firma), Desktop/CatiGunes_Model_Verisi/catilar.gpkg,
+Girdi : veri/ham/iaosb/osb_firmalar_birlesik.csv (764 firma), Desktop/Projeler/CatiGunes/CatiGunes_Model_Verisi/catilar.gpkg,
         veri/ham/osm/osm_yollar_osb_*.json + osm_adli_osb_*.json + overpass_bina_ham_ataturk_osb.json
 Cikti : veri/ham/iaosb/firma_cati_eslesme.csv  (model_verisi.py -> Model_Verisi/firmalar/)
 Oncelik: 0) elle       : veri/elle/firma_cati_elle.csv (scripts/firma_cati_onay.py; insan Google Maps'e bakip secti)
@@ -19,7 +19,7 @@ from shapely.ops import linemerge, unary_union
 sys.stdout.reconfigure(encoding='utf-8')
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V = lambda *p: os.path.join(KOK, 'veri', *p)
-MODEL = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi', 'catilar.gpkg')
+MODEL = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi', 'catilar.gpkg')
 ONBELLEK = os.path.join(KOK, 'cache', 'geocode_google.json')
 CIKTI = V('ham', 'iaosb', 'firma_cati_eslesme.csv')
 UTM = 32635

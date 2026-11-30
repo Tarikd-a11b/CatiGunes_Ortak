@@ -1,8 +1,8 @@
 # =====================================================================
 # CATI SONUCLARI (uretim + NPV) — Colab hucresi (2026-11-07)
 # Once Colab'in sol panelinden (Dosyalar) su iki dosyayi /content'e yukleyin:
-#   Desktop\CatiGunes_Model_Verisi\ekonomi\cati_npv.csv
-#   Desktop\CatiGunes_Model_Verisi\master_veriseti.csv
+#   Desktop\Projeler\CatiGunes\CatiGunes_Model_Verisi\ekonomi\cati_npv.csv
+#   Desktop\Projeler\CatiGunes\CatiGunes_Model_Verisi\master_veriseti.csv
 # Sonra bu hucreyi calistirin. Kaynak: scripts/uretim_hesabi.py + scripts/npv_hesabi.py
 # =====================================================================
 import pandas as pd, folium, branca.colormap as cm

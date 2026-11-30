@@ -18,7 +18,7 @@ pdfmetrics.registerFont(TTFont("SGBI", F + r"\segoeuiz.ttf"))
 pdfmetrics.registerFontFamily("SG", normal="SG", bold="SGB", italic="SGI", boldItalic="SGBI")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = r"C:\Users\dmrta\Desktop\Kaynaklar\Cati_Gunes_Literatur_Analizi_Raporu.pdf"
+OUT = r"C:\Users\dmrta\Desktop\Projeler\CatiGunes\Kaynaklar\Cati_Gunes_Literatur_Analizi_Raporu.pdf"
 
 TEAL = colors.HexColor("#0E6B67"); INK = colors.HexColor("#1D2327"); MUTED = colors.HexColor("#5B6770")
 LIGHT = colors.HexColor("#EEF4F3"); AMBER = colors.HexColor("#B86E00"); WARN = colors.HexColor("#FFF4E0")
@@ -190,7 +190,7 @@ S.append(P("27 kaynağın tek tek incelenmesi: amaçlar, yöntemler, kullanılan
 S.append(Spacer(1, 1.2 * cm))
 S.append(tablo([["Pilot bölge", "İzmir / Çiğli (26 mahalle + Atatürk OSB)"],
                 ["İncelenen kaynak", "26 kaynak tam metin + 1 kaynak (Farsça) özet düzeyinde; 8 ek kaynak önerisi"],
-                ["Kaynak klasörü", "Masaüstü\\Kaynaklar"],
+                ["Kaynak klasörü", "Masaüstü\\Projeler\\CatiGunes\\Kaynaklar"],
                 ["Hazırlanma tarihi", "30 Eylül 2026"],
                 ["Not", "Her analizdeki sayılar kaynağın kendi metninden alınmıştır. \"Projemize alınması gerekenler\" "
                         "bölümleri projenin mevcut durumuna (17–18 Eylül 2026 tam Çiğli koşusu) göre yazılmış önerilerdir."]],

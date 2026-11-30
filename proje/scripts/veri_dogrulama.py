@@ -9,7 +9,7 @@ import os
 import numpy as np, pandas as pd, geopandas as gpd
 from PIL import Image
 
-H = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
+H = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 P = lambda *p: os.path.join(H, *p)
 sonuc, incele = [], []
 

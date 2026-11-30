@@ -5,7 +5,7 @@ import os
 import numpy as np, pandas as pd
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REF = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi', 'insan_referans', 'liste.csv')
+REF = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi', 'insan_referans', 'liste.csv')
 CIK = os.path.join(KOK, 'veri', 'elle', 'test_referans')
 B = 10000
 

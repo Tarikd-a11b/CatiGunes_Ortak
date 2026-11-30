@@ -14,7 +14,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak, KeepTogether)
 
 BU = os.path.dirname(os.path.abspath(__file__))
-H = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
+H = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 CIKTI = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Calisma_Rehberi_2026-11-07.pdf')
 
 F = r'C:\Windows\Fonts'
@@ -237,11 +237,11 @@ e += [PageBreak(), P('Çatılar haritada ve sıralama (AS3 ön bulgusu)', B1), I
 # ================= Dosyalar + açıklar
 e += [PageBreak(), P('Dosyalar nerede', B1),
       tablo([['Yer', 'İçerik'],
-             ['Desktop\\CatiGunes_Model_Verisi\\', 'Ana veri: master_veriseti.csv (çatı başına tek satır), catilar.gpkg, BENIOKU.md (her şeyin açıklaması)'],
+             ['Desktop\\Projeler\\CatiGunes\\CatiGunes_Model_Verisi\\', 'Ana veri: master_veriseti.csv (çatı başına tek satır), catilar.gpkg, BENIOKU.md (her şeyin açıklaması)'],
              ['  …\\uretim\\', 'cati_uretim.csv, uretim_ozet.csv, ozgul_uretim_kontrol.csv, PVGIS yıllık/aylık/saatlik'],
              ['  …\\ekonomi\\', 'cati_npv.csv, npv_ozet.csv, npv_varsayimlar.csv, mc_*.csv (Monte Carlo sonuçları, tornado, kararlılık)'],
              ['  …\\tarife\\', 'EPDK 04.04.2026 tarife tablosu (orijinal + düz)'],
-             ['Desktop\\CatiGunes_Kamu_Binalari\\', 'Yalnız 80 kamu çatısı (üretim + ekonomi dahil)'],
+             ['Desktop\\Projeler\\CatiGunes\\CatiGunes_Kamu_Binalari\\', 'Yalnız 80 kamu çatısı (üretim + ekonomi dahil)'],
              ['Desktop\\Projeler\\CatiGunes\\scripts\\', 'Tüm kod: kur.py (zincir), uretim_hesabi.py, npv_hesabi.py, colab_sonuc_hucresi.py …'],
              ['Desktop\\Projeler\\CatiGunes\\veri\\ham\\', 'İndirilen ham veri (PVGIS, OSM, görüntü, SAM sonuçları)']],
             [5.8 * cm, 10.8 * cm]),

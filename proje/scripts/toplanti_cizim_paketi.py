@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Toplanti (23.10) icin tum elle cizim islerini tek pakette toplar.
-Girdi : Desktop/CatiGunes_SAM_Birlesik/sam_girdi.csv + goruntuler/
+Girdi : Desktop/Projeler/CatiGunes/CatiGunes_SAM_Birlesik/sam_girdi.csv + goruntuler/
         veri/ham/sam/sam_sonuc_birlesik.csv (supheli bayragi)
         veri/elle/test_referans/liste.csv (cift_cizim secimi aynen alinir)
-Cikti : Desktop/Toplanti/Cizim_Paketi/
+Cikti : Desktop/Projeler/CatiGunes/Toplanti/Cizim_Paketi/
           1_test_referans/  111 cati (bolum = test_referans), etiket cati, 20 cift cizim
           2_kamu_ek/        20 kamu catisi (test disi), etiket cati
           3_supheli_ek/     30 supheli cati (test ve kamu ek disi), etiket cati
@@ -22,8 +22,8 @@ from PIL import Image, ImageDraw
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MASA = os.path.join(os.path.expanduser('~'), 'Desktop')
-SAM = os.path.join(MASA, 'CatiGunes_SAM_Birlesik')
-CIK = os.path.join(MASA, 'Toplantı', 'Cizim_Paketi')
+SAM = os.path.join(MASA, 'Projeler', 'CatiGunes', 'CatiGunes_SAM_Birlesik')
+CIK = os.path.join(MASA, 'Projeler', 'CatiGunes', 'Toplantı', 'Cizim_Paketi')
 KAMU_EK, SUPHELI_EK, TOHUM = 20, 30, 42
 PAYLAR = 'ABCD'
 

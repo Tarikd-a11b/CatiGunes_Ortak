@@ -17,8 +17,8 @@ from shapely.validation import make_valid
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V = lambda *p: os.path.join(KOK, 'veri', *p)
-MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
-PAKET = os.path.join(os.path.expanduser('~'), 'Desktop', 'Toplantı', 'Cizim_Paketi')
+MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
+PAKET = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'Toplantı', 'Cizim_Paketi')
 SAM = V('ham', 'sam', 'birlesik_2026-10-30')   # 2026-10-30: GES paketi + c1388 dahil 20 cati yeniden kosuldu
 INSAN = V('elle', 'insan_cizimleri.geojson')
 SORUN = V('elle', 'test_referans', 'ayakizi_duzeltme_listesi.csv')

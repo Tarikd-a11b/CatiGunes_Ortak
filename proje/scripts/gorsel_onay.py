@@ -12,7 +12,7 @@ from shapely import affinity
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V = lambda *p: os.path.join(KOK, 'veri', *p)
-MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'CatiGunes_Model_Verisi')
+MV = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 GK = V('elle', 'gorsel_kontrol.csv')
 KARARLAR = ['sorun_yok', 'mevcut_ges_tam', 'mevcut_ges_kismi', 'bina_yok', 'cati_degil', 'goruntu_kotu', 'agac_alti', 'sekil_uyumsuz']
 Z, R = 19, 6378137.0
