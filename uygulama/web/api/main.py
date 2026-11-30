@@ -199,7 +199,7 @@ def sql_calistir(sql):
 
 # ---- asistan (chatbot) -----------------------------------------------
 CLAUDE_KEY = baglanti_adresi("ANTHROPIC_API_KEY", zorunlu=False)
-CLAUDE_MODEL = "claude-opus-5-5"
+CLAUDE_MODEL = "claude-haiku-5-5"
 MODELE_SATIR = 60  # modele gonderilen en fazla satir (token tasarrufu)
 
 ASISTAN_SISTEM = """Sen ÇatıGüneş karar destek sisteminin asistanısın. Kullanıcı, İzmir Atatürk OSB ve Çiğli kamu
