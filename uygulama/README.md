@@ -27,7 +27,7 @@ Bilgisayarınızda 5432 portunu kullanan başka bir PostgreSQL varsa önce onu d
 | Yol | İçerik |
 |---|---|
 | `web/api/main.py` | REST API ve asistan (Claude + salt okunur SQL) |
-| `web/static/` | Web sayfası (`index.html`, `app.js`, `style.css`) |
+| `web/static/` | Tanıtım sayfası (`/`) ve karar destek sistemi (`/sistem/`), EN + TR |
 | `veritabani/sema.sql` | Tablolar ve görünümler |
 | `veritabani/yukle.py` | `model_verisi/` klasörünü veritabanına yükler (yeni veri gelince) |
 | `veritabani/aciklama_uret.py` | Çatılar için yapay zekâ yorumu üretir (Claude) |

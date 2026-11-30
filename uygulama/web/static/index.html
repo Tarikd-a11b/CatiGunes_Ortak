@@ -1,351 +1,911 @@
 <!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ÇatıGüneş · Çatı GES Karar Destek Sistemi</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231e293b'/%3E%3Ccircle cx='20' cy='22' r='8' fill='%23f59e0b'/%3E%3Cpath d='M5 40V32.5L20 22.5l15 10V40z' fill='%231e293b'/%3E%3Cpath d='M7 32.5L20 23.8l13 8.7' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="style.css?v=20261130a">
-  <script src="i18n.js?v=20261130a"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ÇatıGüneş · Çatı GES Karar Destek Sistemi</title>
+<meta name="description" content="İzmir Atatürk OSB ve Çiğli kamu binalarında çatıların güneş enerjisi potansiyelini bina bazında hesaplayan ve yatırım önceliğine göre sıralayan karar destek sistemi.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231e293b'/%3E%3Ccircle cx='20' cy='22' r='8' fill='%23f59e0b'/%3E%3Cpath d='M5 40V32.5L20 22.5l15 10V40z' fill='%231e293b'/%3E%3Cpath d='M7 32.5L20 23.8l13 8.7' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+:root {
+  --lacivert: #0b1220; --lacivert-2: #0f172a; --lacivert-3: #1e293b;
+  --metin: #0f172a; --soluk: #64748b; --cok-soluk: #94a3b8; --cizgi: #e2e8f0;
+  --zemin-acik: #f8fafc; --gunes: #f59e0b;
+  --gunes-degrade: linear-gradient(135deg, #fcd34d 0%, #f97316 100%);
+  --baslik: "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif;
+  --menu: 64px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--menu); }
+body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--metin); background: #fff; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+.kap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+.gunes-yazi { background: var(--gunes-degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- ilerleme cubugu ve menu ---------- */
+.ilerleme { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 1100; background: var(--gunes-degrade); }
+.menu {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: var(--menu);
+  transition: background .3s, border-color .3s; border-bottom: 1px solid transparent;
+}
+.menu.dolu { background: rgba(11, 18, 32, .9); backdrop-filter: blur(10px); border-color: rgba(255,255,255,.06); }
+.menu-ic { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.marka { display: flex; align-items: center; gap: 11px; text-decoration: none; color: #fff; }
+.logo { width: 34px; height: 34px; filter: drop-shadow(0 2px 8px rgba(249,115,22,.35)); }
+.marka-ad { font-family: var(--baslik); font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+.menu-baglanti { display: flex; gap: 2px; }
+.menu-baglanti a { padding: 8px 12px; border-radius: 8px; text-decoration: none; color: #cbd5e1; font-weight: 500; font-size: 14px; transition: background .15s, color .15s; }
+.menu-baglanti a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.menu-baglanti a.aktif { color: #fde68a; background: rgba(251,191,36,.1); }
+.menu-ic { gap: 14px; }
+.menu-baglanti { margin-left: auto; }
+.menu-ac { display: none; place-items: center; width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #fff; cursor: pointer; }
+.menu-ac svg { width: 20px; height: 20px; }
+.menu-ac .kapat-ikon, .menu.acik .menu-ac .ac-ikon { display: none; }
+.menu.acik .menu-ac .kapat-ikon { display: block; }
+.menu-dugme {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; flex-shrink: 0;
+  background: var(--gunes-degrade); color: var(--lacivert); font-weight: 700; font-size: 13.5px; text-decoration: none;
+  transition: filter .15s, transform .15s;
+}
+.menu-dugme:hover { filter: brightness(1.06); transform: translateY(-1px); }
+/* tiklanabilir ekran goruntuleri */
+a.cerceve { display: block; position: relative; }
+a.cerceve::after {
+  content: attr(data-etiket); position: absolute; left: 14px; bottom: 14px; padding: 7px 12px; border-radius: 999px;
+  background: rgba(11,18,32,.88); color: #fde68a; font-size: 12.5px; font-weight: 600;
+  opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s;
+}
+a.cerceve:hover::after, a.cerceve:focus-visible::after { opacity: 1; transform: none; }
+a.cerceve img { transition: transform .5s; }
+a.cerceve:hover img { transform: scale(1.02); }
+.adim-baglanti { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; font-weight: 600; color: #ea580c; text-decoration: none; }
+.adim-baglanti:hover { text-decoration: underline; }
+
+/* ---------- 1. karsilama ---------- */
+.karsilama {
+  position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; overflow: hidden;
+  color: #fff; background: var(--lacivert);
+}
+.karsilama-zemin { position: absolute; inset: 0; background: url("gorseller/karsilama.jpg") 62% center/cover; transform: scale(1.08); animation: yavasYaklas 24s ease-out both; }
+.karsilama-zemin::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11,18,32,.96) 0%, rgba(11,18,32,.9) 38%, rgba(11,18,32,.45) 56%, rgba(11,18,32,0) 76%),
+    linear-gradient(0deg, rgba(11,18,32,1) 0%, transparent 22%),
+    linear-gradient(180deg, rgba(11,18,32,.75) 0%, transparent 14%);
+}
+.harita-lejant {
+  position: absolute; right: 28px; bottom: 28px; z-index: 1; padding: 12px 16px; border-radius: 14px;
+  background: rgba(11,18,32,.78); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.1);
+  color: #cbd5e1; font-size: 12px; line-height: 1.4; max-width: 280px;
+}
+.harita-lejant b { display: block; color: #fff; font-size: 12.5px; margin-bottom: 8px; }
+.lejant-cubuk { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #7c2d12, #ea580c 45%, #f59e0b 75%, #fde68a); }
+.lejant-uclar { display: flex; justify-content: space-between; margin-top: 5px; color: var(--cok-soluk); font-size: 11px; }
+.lejant-gri { display: flex; align-items: center; gap: 7px; margin-top: 8px; color: var(--cok-soluk); font-size: 11px; }
+.lejant-gri i { width: 14px; height: 9px; border-radius: 2px; background: rgba(148,163,184,.55); }
+@keyframes yavasYaklas { from { transform: scale(1.18); } to { transform: scale(1.04); } }
+.gunes-halka {
+  position: absolute; right: -140px; top: -140px; width: 520px; height: 520px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(252,211,77,.35) 0%, rgba(249,115,22,.12) 40%, transparent 70%);
+  animation: nefes 7s ease-in-out infinite;
+}
+@keyframes nefes { 0%,100% { transform: scale(1); opacity: .8; } 50% { transform: scale(1.08); opacity: 1; } }
+.karsilama-ic { position: relative; z-index: 1; padding-top: calc(var(--menu) + 40px); padding-bottom: 120px; max-width: 820px; }
+.ust-etiket {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  color: #fde68a; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.28);
+}
+.ust-etiket i { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+.karsilama h1 { font-family: var(--baslik); font-size: clamp(40px, 6.4vw, 78px); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin: 22px 0 22px; }
+.karsilama .alt-baslik { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.65; color: #cbd5e1; max-width: 660px; margin: 0; }
+.karsilama .proje-adi { margin-top: 26px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--cok-soluk); font-weight: 600; line-height: 1.6; }
+.dugmeler { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+.dugme { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px; font-weight: 600; text-decoration: none; transition: transform .15s, filter .15s, background .15s; }
+.dugme:hover { transform: translateY(-1px); }
+.dugme.birincil { background: var(--gunes-degrade); color: var(--lacivert); }
+.dugme.birincil:hover { filter: brightness(1.06); }
+.dugme.ikincil { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2); color: #fff; }
+.dugme.ikincil:hover { background: rgba(255,255,255,.13); }
+
+/* ---------- ortak bolum ---------- */
+.bolum { padding: 120px 0; position: relative; }
+.bolum.koyu { background: var(--lacivert); color: #fff; }
+.bolum.acik { background: var(--zemin-acik); }
+.bolum-no { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #c2410c; }
+.koyu .bolum-no { color: #fbbf24; }
+.bolum h2 { font-family: var(--baslik); font-size: clamp(30px, 4vw, 48px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; margin: 12px 0 18px; max-width: 820px; }
+.bolum .giris-metni { font-size: 18px; line-height: 1.7; color: var(--soluk); max-width: 720px; margin: 0; }
+.koyu .giris-metni { color: #cbd5e1; }
+.kaynak { font-size: 12px; color: var(--cok-soluk); margin-top: 14px; }
+
+/* gorunur olunca belirme */
+.belir { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
+.belir.gorundu { opacity: 1; transform: none; }
+.belir.g2 { transition-delay: .12s; } .belir.g3 { transition-delay: .24s; } .belir.g4 { transition-delay: .36s; }
+
+/* ---------- 2. sorun ---------- */
+.sorun-izgara { display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center; }
+.buyuk-sayi { font-family: var(--baslik); font-weight: 800; font-size: clamp(64px, 9vw, 120px); letter-spacing: -.05em; line-height: 1; }
+.buyuk-sayi small { font-size: .38em; letter-spacing: -.02em; margin-left: 6px; }
+.sorun-kart { padding: 34px; border-radius: 22px; background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1); }
+.sorun-kart p { color: #cbd5e1; line-height: 1.65; margin: 14px 0 0; font-size: 15.5px; }
+.soru-balonu { margin-top: 28px; padding: 18px 22px; border-radius: 16px; border-left: 3px solid #fbbf24; background: rgba(251,191,36,.08); font-family: var(--baslik); font-size: 20px; font-weight: 700; color: #fde68a; }
+.bosluklar { display: grid; gap: 14px; }
+.bosluk { display: flex; gap: 16px; align-items: flex-start; padding: 18px 20px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+.bosluk b { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(239,68,68,.15); color: #fca5a5; font-family: var(--baslik); }
+.bosluk span { color: #e2e8f0; line-height: 1.55; font-size: 15px; }
+
+/* ---------- 3. amac ---------- */
+.amac-blok { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; align-items: end; }
+.amac-blok h2 { margin-bottom: 0; }
+.tarayici { margin-top: 56px; border-radius: 16px; }
+.tarayici-ust { display: flex; align-items: center; gap: 7px; padding: 11px 16px; background: #1e293b; }
+.tarayici-ust i { width: 11px; height: 11px; border-radius: 50%; background: #475569; }
+.tarayici-ust i:first-child { background: #f87171; } .tarayici-ust i:nth-child(2) { background: #fbbf24; } .tarayici-ust i:nth-child(3) { background: #4ade80; }
+.tarayici-ust span { margin-left: 12px; padding: 4px 14px; border-radius: 7px; background: #0f172a; color: #94a3b8; font-size: 12px; }
+.tarayici img { width: 100%; }
+.amac-cumle { font-family: var(--baslik); font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; letter-spacing: -.02em; line-height: 1.35; margin: 0; }
+.amac-cumle em { font-style: normal; }
+.kullanicilar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.kullanicilar span { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 999px; background: #fff; border: 1px solid var(--cizgi); font-weight: 600; font-size: 14px; }
+.kullanicilar svg { color: #ea580c; }
+.cerceve { border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(15,23,42,.35), 0 0 0 1px rgba(15,23,42,.06); background: #fff; }
+
+/* ---------- 4. hedefler ---------- */
+.hedefler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 48px; }
+.hedef {
+  position: relative; display: flex; flex-direction: column; padding: 28px 26px 26px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(180deg, #fff 0%, #fffbf5 100%); border: 1px solid #fde4c4;
+  box-shadow: 0 1px 0 rgba(15,23,42,.03); transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.hedef:hover { transform: translateY(-6px); border-color: #fdba74; box-shadow: 0 28px 50px -24px rgba(234,88,12,.45); }
+.soru-filigran { position: absolute; right: -6px; top: -38px; font: 800 190px/1 var(--baslik); color: #f97316; opacity: .07; pointer-events: none; transition: opacity .25s, transform .4s; }
+.hedef:hover .soru-filigran { opacity: .13; transform: rotate(8deg); }
+.hedef-no { display: flex; align-items: center; gap: 10px; font-family: var(--baslik); font-size: 13px; font-weight: 700; color: #9a3412; }
+.hedef-no span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--gunes-degrade); color: var(--lacivert); font-size: 13px; font-weight: 800; box-shadow: 0 6px 14px -6px rgba(249,115,22,.7); }
+.hedef h3.soru { position: relative; font-family: var(--baslik); font-size: 21px; line-height: 1.35; margin: 18px 0 22px; letter-spacing: -.02em; min-height: calc(4 * 1.35em); }
+.hedef .cevap { flex: 1; }
+.hedef h3.soru mark { background: linear-gradient(180deg, transparent 58%, rgba(251,191,36,.45) 58%); color: inherit; padding: 0 2px; }
+.cevap { position: relative; padding: 18px 18px 16px; border-radius: 16px; background: var(--lacivert); color: #e2e8f0; }
+.cevap::before { content: ""; position: absolute; left: 26px; top: -8px; width: 16px; height: 16px; background: var(--lacivert); transform: rotate(45deg); border-radius: 3px; }
+.cevap-etiket { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #fbbf24; }
+.cevap-sayi { margin-top: 6px; font: 800 38px/1 var(--baslik); letter-spacing: -.03em; background: var(--gunes-degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cevap p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: #cbd5e1; }
+.ilke { margin-top: 22px; display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-radius: 16px; background: var(--lacivert); color: #e2e8f0; }
+.ilke svg { flex-shrink: 0; color: #fbbf24; }
+.ilke b { color: #fff; }
+
+/* ---------- 5. yontem: adim adim ---------- */
+@media (min-width: 1400px) { .adim-duzen { margin-left: -90px; margin-right: -40px; } }
+.adim-duzen { display: grid; grid-template-columns: 1.45fr 1fr; gap: 56px; margin-top: 56px; }
+.adim-gorsel { position: sticky; top: calc(var(--menu) + 24px); height: calc(100vh - var(--menu) - 48px); max-height: 760px; display: flex; align-items: center; }
+.gorsel-kutu { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -24px rgba(15,23,42,.4), 0 0 0 1px rgba(15,23,42,.06); }
+.gorsel-kutu figure { position: absolute; inset: 0; margin: 0; opacity: 0; transform: scale(1.03); transition: opacity .6s ease, transform .9s ease; display: flex; flex-direction: column; }
+.gorsel-kutu figure.aktif { opacity: 1; transform: none; }
+.gorsel-kutu img { flex: 1; min-height: 0; width: 100%; object-fit: contain; padding: 6px; }
+.gorsel-kutu img.dolu { object-fit: cover; padding: 0; }
+.gorsel-kutu figcaption { padding: 10px 16px; font-size: 12px; color: var(--soluk); border-top: 1px solid var(--cizgi); background: #fff; }
+.adim-sayac { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 5px 11px; border-radius: 999px; background: var(--lacivert); color: #fde68a; font: 700 12px var(--baslik); }
+.adimlar { list-style: none; margin: 0; padding: 0; }
+.adim { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; padding: 20px 0; opacity: .4; transition: opacity .5s; }
+.adim.aktif { opacity: 1; }
+.adim:first-child { min-height: 50vh; }
+.adim-ust { display: flex; align-items: center; gap: 14px; }
+.adim-no { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: var(--lacivert); color: #fcd34d; font: 800 17px var(--baslik); flex-shrink: 0; transition: background .3s, transform .3s; }
+.adim.aktif .adim-no { background: var(--gunes-degrade); color: var(--lacivert); transform: scale(1.06); }
+.adim h3 { font-family: var(--baslik); font-size: 26px; letter-spacing: -.025em; margin: 0; }
+.adim p { color: var(--soluk); line-height: 1.7; font-size: 16px; margin: 16px 0 0; }
+.adim .olcu { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.adim .olcu span { padding: 8px 13px; border-radius: 10px; background: #fff; border: 1px solid var(--cizgi); font-size: 13px; color: var(--soluk); }
+.adim .olcu b { font-family: var(--baslik); color: var(--metin); font-size: 16px; margin-right: 4px; }
+.adim .mobil-gorsel { display: none; }
+
+
+/* veri hatti semasi */
+.hat { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px; align-content: center; padding: 26px 30px; counter-reset: h; }
+.hat-kutu { position: relative; padding: 14px 16px; border-radius: 14px; background: #f0fdf4; border: 1.5px solid #86efac; }
+.hat-kutu b { display: block; font-family: var(--baslik); font-size: 14.5px; }
+.hat-kutu span { display: block; margin-top: 3px; font-size: 12px; color: var(--soluk); }
+.hat-kutu.son { background: #fff7ed; border-color: #fdba74; }
+.hat-kutu:not(:nth-child(2n))::after { content: "→"; position: absolute; right: -24px; top: 50%; transform: translateY(-50%); color: var(--cok-soluk); font-weight: 700; }
+.hat-kutu:nth-child(2n):not(:last-child)::after { content: "↙"; position: absolute; left: -24px; bottom: -18px; color: var(--cok-soluk); font-weight: 700; }
+.mobil-gorsel .hat { padding: 16px; gap: 10px 26px; }
+/* ---------- 6. sonuclar ---------- */
+.rakamlar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
+.rakam { padding: 28px 24px; border-radius: 20px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); }
+.rakam.vurgulu { background: linear-gradient(135deg, rgba(251,191,36,.16), rgba(249,115,22,.07)); border-color: rgba(251,191,36,.35); }
+.rakam-deger { font-family: var(--baslik); font-size: clamp(36px, 4vw, 50px); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.rakam-deger small { font-size: 15px; font-weight: 600; opacity: .65; margin-left: 5px; letter-spacing: 0; }
+.rakam-etiket { margin-top: 12px; color: var(--cok-soluk); font-size: 14px; line-height: 1.5; }
+.rakam-deger.gunes-yazi small { color: #fcd34d; opacity: .8; }
+.rakamlar.ikinci { grid-template-columns: repeat(3, 1fr); margin-top: 16px; }
+.rakamlar.ikinci .rakam-deger { font-size: clamp(30px, 3vw, 40px); }
+.varsayim-notu { margin-top: 20px; font-size: 13px; color: var(--cok-soluk); line-height: 1.6; max-width: 820px; }
+.arayuz-onizleme { margin-top: 64px; display: grid; grid-template-columns: 1fr 1.36fr; gap: 18px; align-items: start; }
+.arayuz-onizleme .cerceve { box-shadow: 0 30px 70px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); }
+.arayuz-onizleme img { width: 100%; height: auto; }
+
+/* sonuc kartlari (bento) */
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
+.kart { position: relative; padding: 24px; border-radius: 22px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); overflow: hidden; transition: border-color .25s, transform .25s, background .25s; }
+.kart:hover { border-color: rgba(251,191,36,.4); background: rgba(255,255,255,.06); transform: translateY(-3px); }
+.kart-ikon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(251,191,36,.12); color: #fbbf24; margin-bottom: 18px; }
+.kart-ikon svg { width: 22px; height: 22px; }
+.kart .rakam-deger { font-size: clamp(32px, 3.2vw, 42px); }
+.kart .rakam-deger.kucuk { font-size: 30px; }
+.kart-ust { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #fbbf24; }
+.kart-yorum { margin: 14px 0 0; color: #cbd5e1; font-size: 14.5px; line-height: 1.6; }
+.kart-yorum b { color: #fde68a; font-family: var(--baslik); font-size: 17px; }
+.kart-npv { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; padding: 32px; background: linear-gradient(150deg, rgba(251,191,36,.16), rgba(249,115,22,.05) 60%, rgba(255,255,255,.02)); border-color: rgba(251,191,36,.35); }
+.kart-npv .rakam-deger.dev { margin-top: 14px; font-size: clamp(56px, 7vw, 92px); }
+.kart-npv .rakam-deger.dev small { font-size: 20px; }
+.kart-npv .kart-yorum { max-width: 440px; }
+.npv-alt { margin-top: auto; padding-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; border-top: 1px solid rgba(251,191,36,.2); }
+.npv-alt div { padding-top: 16px; }
+.npv-alt b { display: block; font: 800 22px var(--baslik); color: #fff; letter-spacing: -.02em; }
+.npv-alt span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--cok-soluk); line-height: 1.4; }
+.kart.genis { grid-column: span 2; }
+.halka { position: absolute; right: 20px; top: 20px; width: 64px; height: 64px; }
+.halka svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.halka circle { fill: none; stroke-width: 7; }
+.halka-zemin { stroke: rgba(255,255,255,.1); }
+.halka-dolu { stroke: #fbbf24; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 1.6s ease .3s; }
+.kart.gorundu .halka-dolu { stroke-dashoffset: calc(100 - var(--oran)); }
+.halka span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 13px var(--baslik); color: #fde68a; }
+.kart:has(.halka) .rakam-deger { margin-top: 60px; }
+.yogunluk { margin-top: 18px; display: grid; gap: 12px; }
+.yogunluk-satir { display: grid; grid-template-columns: 120px 1fr 48px; align-items: center; gap: 12px; font-size: 13.5px; color: #cbd5e1; }
+.yogunluk-satir b { font-family: var(--baslik); color: #fff; text-align: right; }
+.cubuk { height: 12px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+.cubuk i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--gunes-degrade); transition: width 1.4s cubic-bezier(.2,.8,.2,1) .3s; }
+.kart.gorundu .cubuk i { width: var(--w); }
+.izgara-100 { margin-top: 18px; display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; max-width: 420px; }
+.izgara-100 i { aspect-ratio: 1; border-radius: 3px; background: rgba(255,255,255,.1); transition: background .3s, box-shadow .3s; }
+.izgara-100 i.yanik { background: #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,.6); }
+
+/* ---------- 7. katki ---------- */
+.katki-duzen { display: grid; grid-template-columns: .85fr 1.15fr; gap: 64px; align-items: start; }
+.katki-bas { position: sticky; top: calc(var(--menu) + 48px); }
+.katki-liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cizgi); }
+.katki { position: relative; display: grid; grid-template-columns: 64px 48px 1fr; gap: 18px; align-items: start; padding: 28px 8px; border-bottom: 1px solid var(--cizgi); transition: background .25s, padding-left .25s; }
+.katki::before { content: ""; position: absolute; left: 0; top: -1px; height: 2px; width: 0; background: var(--gunes-degrade); transition: width .5s; }
+.katki:hover { background: #fff; padding-left: 16px; }
+.katki:hover::before { width: 100%; }
+.katki-no { font: 800 34px/1 var(--baslik); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px #fdba74; padding-top: 4px; }
+.katki:hover .katki-no { color: #fdba74; }
+.katki-ikon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #fff7ed; color: #ea580c; }
+.bosluk-etiket { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(239,68,68,.08); color: #b91c1c; font-size: 11.5px; font-weight: 600; }
+.katki h3 { font-family: var(--baslik); font-size: 20px; margin: 10px 0 8px; letter-spacing: -.015em; }
+.katki p { margin: 0; color: var(--soluk); line-height: 1.6; font-size: 15px; }
+
+/* ---------- 8. vizyon ---------- */
+.vizyon { overflow: hidden; }
+.vizyon-yol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 40px; position: relative; }
+.yol-svg { position: absolute; left: 0; top: 0; width: 100%; height: 300px; overflow: visible; }
+.yol-svg path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.yol-zemin { stroke: rgba(255,255,255,.1); stroke-width: 14; }
+.yol-cizgi { stroke: url(#yolDegrade); stroke-width: 3; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 2.4s cubic-bezier(.4,.1,.2,1); filter: drop-shadow(0 0 6px rgba(251,191,36,.6)); }
+.vizyon-yol.ciz .yol-cizgi { stroke-dashoffset: 0; }
+/* duraklar yolun uzerinde: x = 1/6, 1/2, 5/6; y = 255, 160, 65 (px) */
+.durak { position: relative; text-align: center; padding: 0 18px; }
+.durak:nth-of-type(1) { padding-top: 227px; }
+.durak:nth-of-type(2) { padding-top: 132px; }
+.durak:nth-of-type(3) { padding-top: 37px; }
+.durak .durak-nokta { transition: transform .4s, box-shadow .4s; }
+.vizyon-yol.ciz .durak:nth-of-type(2) .durak-nokta { transition-delay: 1.1s; }
+.vizyon-yol.ciz .durak:nth-of-type(3) .durak-nokta { transition-delay: 2s; }
+.vizyon-yol.ciz .durak-nokta { border-color: #fbbf24; box-shadow: 0 0 0 6px rgba(251,191,36,.12), 0 0 22px rgba(251,191,36,.35); }
+.durak.simdi .durak-nokta::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(251,191,36,.6); animation: nabiz 2.2s ease-out infinite; }
+@keyframes nabiz { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.yol-bayrak { position: absolute; right: -6px; top: -4px; font-size: 12px; color: #fbbf24; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.durak-nokta { width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: var(--lacivert-3); border: 2px solid rgba(251,191,36,.5); color: #fcd34d; font: 800 15px var(--baslik); position: relative; z-index: 1; }
+.durak.simdi .durak-nokta { background: var(--gunes-degrade); color: var(--lacivert); border-color: transparent; box-shadow: 0 0 0 8px rgba(251,191,36,.12); }
+.durak-zaman { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #fbbf24; }
+.durak h3 { font-family: var(--baslik); font-size: 20px; margin: 8px 0 8px; }
+.durak p { margin: 0; color: #cbd5e1; line-height: 1.6; font-size: 14.5px; }
+
+/* ---------- 9. ekip ---------- */
+.ekip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 44px; }
+.uye { padding: 24px; border-radius: 18px; background: #fff; border: 1px solid var(--cizgi); }
+.uye-bas { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; background: var(--lacivert); color: #fcd34d; font: 800 17px var(--baslik); }
+.uye h3 { font-size: 16px; margin: 16px 0 6px; }
+.uye p { margin: 0; color: var(--soluk); font-size: 13.5px; line-height: 1.5; }
+.danisman { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 26px; border-radius: 18px; background: var(--lacivert); color: #e2e8f0; }
+.danisman b { color: #fff; font-size: 17px; }
+.danisman span { color: var(--cok-soluk); font-size: 13.5px; }
+
+/* ---------- kapanis ---------- */
+.kapanis { text-align: center; padding: 110px 0; background: radial-gradient(ellipse at 50% 120%, rgba(249,115,22,.28), transparent 60%), var(--lacivert); color: #fff; }
+.kapanis h2 { margin-left: auto; margin-right: auto; }
+.kapanis .giris-metni { margin: 0 auto; }
+.kapanis .dugmeler { justify-content: center; }
+.alt { background: #070c16; color: var(--cok-soluk); font-size: 13px; }
+.alt-ic { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 24px; padding-bottom: 24px; }
+
+/* ---------- dar ekran ---------- */
+@media (max-width: 960px) {
+  .sorun-izgara, .amac-blok, .arayuz-onizleme { grid-template-columns: 1fr; gap: 36px; }
+  .hedefler, .katkilar { grid-template-columns: 1fr; }
+  .rakamlar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rakamlar.ikinci { grid-template-columns: 1fr; }
+  .ekip { grid-template-columns: 1fr 1fr; }
+  .adim-duzen { grid-template-columns: 1fr; gap: 0; margin-top: 32px; }
+  .adim-gorsel { display: none; }
+  .adim { min-height: 0; opacity: 1; padding: 28px 0; border-bottom: 1px solid var(--cizgi); }
+  .adim:first-child { min-height: 0; }
+  .adim .mobil-gorsel { display: block; margin-top: 18px; border-radius: 14px; overflow: hidden; border: 1px solid var(--cizgi); background: #fff; }
+  .amac-blok { grid-template-columns: 1fr; gap: 8px; }
+  .tarayici { margin-top: 36px; }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .katki-duzen { grid-template-columns: 1fr; gap: 28px; }
+  .katki-bas { position: static; }
+  /* vizyon: dikey yol */
+  .yol-svg { display: none; }
+  .vizyon-yol { grid-template-columns: 1fr; gap: 30px; padding-left: 8px; }
+  .vizyon-yol::before { content: ""; position: absolute; left: 35px; top: 28px; bottom: 40px; width: 3px; border-radius: 2px; background: linear-gradient(180deg, #fcd34d, #f97316 60%, rgba(249,115,22,.15)); }
+  .durak, .durak:nth-of-type(n) { padding: 0 0 0 76px; text-align: left; min-height: 56px; }
+  .durak .durak-nokta { position: absolute; left: 0; top: 0; margin: 0; }
+}
+@media (max-width: 760px) {
+  :root { --menu: 58px; }
+  .kap { padding: 0 18px; }
+  .menu-ac { display: grid; }
+  .menu-baglanti {
+    display: none; position: fixed; top: var(--menu); left: 0; right: 0; margin: 0;
+    flex-direction: column; gap: 2px; padding: 10px 14px 16px;
+    background: rgba(11, 18, 32, .97); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .menu.acik .menu-baglanti { display: flex; }
+  .menu.acik { background: rgba(11, 18, 32, .97); }
+  .menu-baglanti a { padding: 12px 14px; font-size: 16px; }
+  .menu-dugme { margin-left: 0; }
+  .dil-sec { margin-left: auto; }
+  .dil-sec button { padding: 6px 8px; }
+  .bolum { padding: 80px 0; }
+  .rakamlar { gap: 12px; }
+  .rakam { padding: 22px 16px; }
+  .rakam-deger { font-size: 32px; }
+  .rakam-deger small { display: block; margin: 6px 0 0; font-size: 13px; }
+  .ekip { grid-template-columns: 1fr; }
+  .karsilama-zemin { background-position: 70% center; }
+  .karsilama-zemin::after { background: linear-gradient(180deg, rgba(11,18,32,.55), rgba(11,18,32,.88) 55%, rgba(11,18,32,.97)); }
+  .harita-lejant { display: none; }
+  .bento { grid-template-columns: 1fr; }
+  .kart-npv, .kart.genis { grid-column: auto; grid-row: auto; }
+  .kart-npv { padding: 26px; }
+  .yogunluk-satir { grid-template-columns: 104px 1fr 44px; }
+  .izgara-100 { gap: 4px; }
+  .katki { grid-template-columns: 48px 1fr; padding: 24px 0; }
+  .katki-no { display: none; }
+  .hedef h3.soru { font-size: 19px; }
+}
+@media (max-width: 480px) { .menu-dugme { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .belir { opacity: 1; transform: none; }
+}
+.dil-sec { display: inline-flex; flex-shrink: 0; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); }
+.dil-sec button { border: 0; background: none; color: #cbd5e1; font-family: inherit; font-size: 11.5px; font-weight: 700; line-height: 1; letter-spacing: .06em; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+.dil-sec button:hover { color: #fff; }
+.dil-sec button.secili { background: #fcd34d; color: #0f172a; }
+</style>
+<script src="i18n.js?v=deneme8"></script>
+<script src="ceviri.js?v=deneme8"></script>
 </head>
 <body>
-  <!-- logo tanimi: sayfada birkac yerde kullanilir -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <linearGradient id="gunes-renk" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f97316"/>
-      </linearGradient>
-      <symbol id="logo" viewBox="0 0 40 40">
-        <rect width="40" height="40" rx="11" fill="#1e293b"/>
-        <g stroke="url(#gunes-renk)" stroke-width="2.2" stroke-linecap="round">
-          <path d="M20 6.5v3M9.5 10.5l2.1 2.1M30.5 10.5l-2.1 2.1M5.5 20.5h3M31.5 20.5h3"/>
-        </g>
-        <circle cx="20" cy="22" r="7.5" fill="url(#gunes-renk)"/>
-        <path d="M5 40V32.5L20 22.5l15 10V40z" fill="#1e293b"/>
-        <path d="M7 32.5L20 23.8l13 8.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </symbol>
-    </defs>
-  </svg>
+<div class="ilerleme" id="ilerleme"></div>
 
-  <!-- acilis ekrani -->
-  <div class="acilis" id="acilis" aria-hidden="true">
-    <svg class="acilis-logo"><use href="#logo"/></svg>
-    <div class="acilis-ad">Çatı<span>Güneş</span></div>
-    <div class="acilis-alt" data-i18n="acilis_alt">Çatı GES uygunluk ve önceliklendirme karar destek sistemi</div>
-    <div class="acilis-cubuk"><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gunes-renk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="11" fill="#1e293b"/>
+      <g stroke="url(#gunes-renk)" stroke-width="2.2" stroke-linecap="round"><path d="M20 6.5v3M9.5 10.5l2.1 2.1M30.5 10.5l-2.1 2.1M5.5 20.5h3M31.5 20.5h3"/></g>
+      <circle cx="20" cy="22" r="7.5" fill="url(#gunes-renk)"/>
+      <path d="M5 40V32.5L20 22.5l15 10V40z" fill="#1e293b"/>
+      <path d="M7 32.5L20 23.8l13 8.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="menu" id="menu">
+  <div class="kap menu-ic">
+    <a class="marka" href="#ust"><svg class="logo"><use href="#logo"/></svg><span class="marka-ad">Çatı<span class="gunes-yazi">Güneş</span></span></a>
+    <nav class="menu-baglanti" id="menu-baglanti">
+      <a href="#sorun">Sorun</a><a href="#amac">Amaç</a><a href="#hedefler">Hedefler</a><a href="#yontem">Yöntem</a>
+      <a href="#sonuclar">Sonuçlar</a><a href="#katki">Katkı</a><a href="#vizyon">Vizyon</a><a href="#ekip">Ekip</a>
+    </nav>
+    <div class="dil-sec" id="dil-sec" role="group" aria-label="Dil" data-i18n-aria="dil_secimi">
+      <button type="button" data-dil="en" lang="en">EN</button>
+      <button type="button" data-dil="tr" lang="tr">TR</button>
+    </div>
+    <a class="menu-dugme" href="sistem/">Sistemi aç<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <button class="menu-ac" id="menu-ac" type="button" aria-label="Bölümler menüsü" aria-expanded="false" aria-controls="menu-baglanti">
+      <svg class="ac-ikon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg class="kapat-ikon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
   </div>
-  <script>sayfayiCevir(document.getElementById("acilis"));</script>
+</header>
 
-  <!-- ust menu -->
-  <header class="menu">
-    <div class="kap menu-ic">
-      <a class="marka" href="#proje">
-        <svg class="logo"><use href="#logo"/></svg>
-        <span>
-          <span class="marka-ad">Çatı<span>Güneş</span></span>
-          <span class="marka-alt" data-i18n="marka_alt">Karar Destek Sistemi</span>
-        </span>
+<main>
+  <!-- 1. KARSILAMA -->
+  <section class="karsilama" id="ust">
+    <div class="karsilama-zemin" aria-hidden="true"></div>
+    <div class="gunes-halka" aria-hidden="true"></div>
+    <div class="kap">
+      <div class="karsilama-ic">
+        <span class="ust-etiket belir"><i></i>MIS412 Bitirme Projesi · İzmir Bakırçay Üniversitesi</span>
+        <h1 class="belir g2">Hangi çatıdan <span class="gunes-yazi">başlamalı?</span></h1>
+        <p class="alt-baslik belir g3">İzmir Atatürk OSB ve Çiğli'deki kamu binalarının 1.085 çatısını uydu görüntüsünden tek tek çıkardık, her birinin güneş enerjisi getirisini hesapladık ve yatırım önceliğine göre sıraladık. Yalnız ücretsiz veriyle.</p>
+        <div class="proje-adi belir g3">OSB ve Kamu Binalarında Çatı GES Uygunluk ve Önceliklendirme Karar Destek Sistemi</div>
+        <div class="dugmeler belir g4">
+          <a class="dugme birincil" href="#sorun">Projeyi keşfet
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5L8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="dugme ikincil" href="sistem/">Sistemi aç<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="harita-lejant belir g4" aria-hidden="true">
+      <b>Çatı rengi: kurulu güç başına getiri</b>
+      <div class="lejant-cubuk"></div>
+      <div class="lejant-uclar"><span>düşük</span><span>yüksek</span></div>
+      <div class="lejant-gri"><i></i>zaten tamamen panelli</div>
+    </div>
+  </section>
+
+  <!-- 2. SORUN -->
+  <section class="bolum koyu" id="sorun">
+    <div class="kap sorun-izgara">
+      <div>
+        <div class="bolum-no belir">01 · Sorun</div>
+        <h2 class="belir g2">Potansiyel büyük, ama nereden başlanacağı belli değil.</h2>
+        <div class="sorun-kart belir g3">
+          <div class="buyuk-sayi gunes-yazi" data-say="120" data-on-ek="&gt;">0<small>GW</small></div>
+          <p>Türkiye'nin çatılarındaki güneş enerjisi potansiyeli 120 GW'ı aşıyor; düz çatılarda İzmir ilk sırada. Ancak bu tahminler il genelini toplu olarak veriyor, tek tek bina düzeyinde bilgi sunmuyor.</p>
+          <div class="kaynak">Kaynak: Alparslan ve Yıldırım (2023), Ember.</div>
+        </div>
+        <div class="soru-balonu belir g4">Bir OSB yönetimi ya da yatırımcı, hangi binadan başlaması gerektiğini göremiyor.</div>
+      </div>
+      <div>
+        <p class="giris-metni belir" style="margin-bottom:22px">Literatür taramasında üç boşluk öne çıktı:</p>
+        <div class="bosluklar">
+          <div class="bosluk belir g2"><b>1</b><span>Teknik potansiyel hesabı ile yatırım önceliklendirmesi birbirinden kopuk yapılıyor.</span></div>
+          <div class="bosluk belir g3"><b>2</b><span>Sonuçlar çoğu zaman belirsizlik aralığı olmadan, tek bir değer olarak veriliyor.</span></div>
+          <div class="bosluk belir g4"><b>3</b><span>Türkiye'de açık veriyle bina ölçeğinde öncelik üreten bir çalışmaya rastlanmadı. Kent ölçekli çalışmalar çoğunlukla LiDAR ya da ücretli araçlara dayanıyor.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. AMAC -->
+  <section class="bolum acik" id="amac">
+    <div class="kap">
+      <div class="amac-blok">
+        <div>
+          <div class="bolum-no belir">02 · Amaç</div>
+          <h2 class="belir g2">Kararı veriye dayandırmak</h2>
+        </div>
+        <div>
+        <p class="amac-cumle belir g3">Karar vericilerin <em class="gunes-yazi">hangi çatıdan başlayacağına</em> veriye dayanarak karar vermesini sağlayan bir karar destek sistemi kurmak.</p>
+        <div class="kullanicilar belir g4">
+          <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14V7l4-2.5V7l4-2.5V7l4-2.5V14z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>OSB yönetimi</span>
+          <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14h12M3 14V7h10v7M2 7l6-4 6 4M6 14v-4h4v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Belediye</span>
+          <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12l4-4 3 3 5-6M10 5h4v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Yatırımcı</span>
+        </div>
+        </div>
+      </div>
+      <a class="cerceve tarayici belir g3" href="sistem/" data-etiket="Sistemi aç →">
+        <div class="tarayici-ust" aria-hidden="true"><i></i><i></i><i></i><span>catigunes · karar destek sistemi</span></div>
+        <img src="gorseller/site_giris.jpg" alt="ÇatıGüneş karar destek sisteminin giriş ekranı" loading="lazy">
       </a>
-      <nav class="menu-baglanti" id="menu-baglanti">
-        <a href="#proje" data-i18n="m_proje">Proje</a>
-        <a href="#harita-bolum" data-i18n="m_harita">Harita</a>
-        <a href="#analiz" data-i18n="m_analiz">Analiz</a>
-        <a href="#asistan" data-i18n="m_asistan">Asistan</a>
-        <a href="#yontem" data-i18n="m_yontem">Yöntem</a>
-      </nav>
-      <div class="dil-sec" id="dil-sec" role="group" data-i18n-aria="dil_secimi">
-        <button type="button" data-dil="en" lang="en">EN</button>
-        <button type="button" data-dil="tr" lang="tr">TR</button>
+    </div>
+  </section>
+
+  <!-- 4. HEDEFLER -->
+  <section class="bolum" id="hedefler">
+    <div class="kap">
+      <div class="bolum-no belir">03 · Hedefler</div>
+      <h2 class="belir g2">Üç soruya cevap aradık</h2>
+      <p class="giris-metni belir g3">Ana soru: Yalnızca ücretsiz veriyle OSB ve kamu binası çatılarının güneş enerjisine uygunluğu bina bazında belirlenebilir mi, ve bu çatılar ekonomik getiriye göre sıralanabilir mi?</p>
+      <div class="hedefler">
+        <article class="hedef belir g2">
+          <span class="soru-filigran" aria-hidden="true">?</span>
+          <div class="hedef-no"><span>S1</span>Çatıları doğru çıkarmak</div>
+          <h3 class="soru">Uydu görüntüsü ve açık harita verisiyle çatılar <mark>ne kadar doğru</mark> çıkarılabilir?</h3>
+          <div class="cevap">
+            <div class="cevap-etiket">Cevap</div>
+            <div class="cevap-sayi">0,878</div>
+            <p>medyan IoU: çıkarılan çatılar insan çizimiyle büyük ölçüde örtüşüyor. İki insanın kendi aralarındaki uyum 0,935.</p>
+          </div>
+        </article>
+        <article class="hedef belir g3">
+          <span class="soru-filigran" aria-hidden="true">?</span>
+          <div class="hedef-no"><span>S2</span>Gerçekçi potansiyeli bulmak</div>
+          <h3 class="soru">Engeller, mevcut GES'ler ve yerleşim kuralları hesaba katılınca potansiyel <mark>ne kadar düşer</mark>?</h3>
+          <div class="cevap">
+            <div class="cevap-etiket">Cevap</div>
+            <div class="cevap-sayi">~%40</div>
+            <p>Panel konabilen alan çatı alanının yaklaşık %40'ına iniyor. Mevcut GES'ler tek başına alanı %12,5 azaltıyor.</p>
+          </div>
+        </article>
+        <article class="hedef belir g4">
+          <span class="soru-filigran" aria-hidden="true">?</span>
+          <div class="hedef-no"><span>S3</span>Sağlam bir sıralama üretmek</div>
+          <h3 class="soru">Ekonomik getiriye göre sıralama, varsayımlar değişince <mark>ne kadar kararlı</mark> kalır?</h3>
+          <div class="cevap">
+            <div class="cevap-etiket">Cevap</div>
+            <div class="cevap-sayi">%82</div>
+            <p>Varsayımlar değiştiğinde ilk 50 çatının ortalama %82'si yerini koruyor.</p>
+          </div>
+        </article>
+      </div>
+      <div class="ilke belir">
+        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7L12 16l-6.3 4.3 2.3-7-6-4.4h7.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span><b>Temel ilke:</b> Yalnız ücretsiz erişilebilen veri ve kendi verimizle yeniden eğitilmemiş hazır bir model. Böylece yöntem başka bölgelerde de tekrarlanabilir.</span>
       </div>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <!-- 1. giris -->
-    <section class="giris" id="proje">
-      <div class="kap giris-ic">
-        <div class="giris-metin">
-          <h1 data-i18n="g_baslik">Hangi çatıdan başlamalı?</h1>
-          <p data-i18n="g_metin">
-            ÇatıGüneş, İzmir Atatürk Organize Sanayi Bölgesi ile Çiğli'deki okul, hastane ve üniversite binalarının
-            çatılarını tek tek inceleyen bir karar destek sistemi. Önce bir uygunluk modeli panel kurulumuna uygun
-            çatıları ayırdı. Bu çatılar için kurulabilir güç, yıllık üretim ve yatırımın net bugünkü değeri
-            hesaplandı, çatılar bu değere göre sıralandı. Sonuçlar 10.000 senaryoluk
-            bir Monte Carlo testiyle sınandı.
-          </p>
-          <div class="giris-dugmeler">
-            <a class="dugme birincil" href="#harita-bolum" data-i18n="g_harita">Haritayı incele</a>
-            <a class="dugme ikincil" href="#analiz" data-i18n="g_analiz">Analize git</a>
-          </div>
-          <div class="giris-not" id="veri-etiket" data-i18n="yukleniyor_veri">Veriler yükleniyor…</div>
-        </div>
-        <div class="giris-gostergeler">
-          <div class="g-kart"><span class="g-etiket" data-i18n="h_uygun">Uygun çatı</span><span class="g-deger" id="h-cati">–</span></div>
-          <div class="g-kart"><span class="g-etiket" data-i18n="h_guc">Kurulabilir güç</span><span class="g-deger" id="h-mwp">–</span></div>
-          <div class="g-kart"><span class="g-etiket" data-i18n="h_uretim">Yıllık üretim</span><span class="g-deger" id="h-gwh">–</span></div>
-          <div class="g-kart vurgulu"><span class="g-etiket" data-i18n="h_npv">Net bugünkü değer</span><span class="g-deger" id="h-npv">–</span></div>
-        </div>
-      </div>
-    </section>
+  <!-- 5. YONTEM: ADIM ADIM -->
+  <section class="bolum acik" id="yontem">
+    <div class="kap">
+      <div class="bolum-no belir">04 · Yöntem</div>
+      <h2 class="belir g2">Uydu görüntüsünden yatırım sırasına, adım adım</h2>
+      <p class="giris-metni belir g3">Çalışma altı adımlı bir veri hattı olarak kuruldu. Kaydırdıkça her adımın çıktısını görebilirsiniz.</p>
 
-    <!-- 2. harita -->
-    <section class="bolum" id="harita-bolum">
-      <div class="kap">
-        <div class="bolum-bas">
-          <div>
-            <div class="bolum-no" data-i18n="hb_no">01 · Harita</div>
-            <h2 data-i18n="hb_baslik">Çatılar ve yatırım önceliği</h2>
-            <p data-i18n="hb_metin">Bir çatıya ya da listedeki bir satıra tıklayın. Renk, çatının net bugünkü değerini gösterir.</p>
+      <div class="adim-duzen">
+        <div class="adim-gorsel" aria-hidden="true">
+          <div class="gorsel-kutu" id="gorsel-kutu">
+            <span class="adim-sayac" id="adim-sayac">1 / 6</span>
+            <figure class="aktif" data-adim="0"><div class="hat">
+              <div class="hat-kutu"><b>1. Bina envanteri</b><span>OSM + Microsoft</span></div>
+              <div class="hat-kutu"><b>2. Çatı çıkarımı</b><span>SAM, kutu istemi</span></div>
+              <div class="hat-kutu"><b>3. Doğrulama</b><span>Elle çizim, IoU</span></div>
+              <div class="hat-kutu"><b>4. Mevcut GES</b><span>Panelli alan düşülür</span></div>
+              <div class="hat-kutu"><b>5. Üretim ve ekonomi</b><span>PVGIS, NPV, Monte Carlo</span></div>
+              <div class="hat-kutu son"><b>6. Karar destek</b><span>Veritabanı, API, harita, yapay zekâ</span></div>
+            </div><figcaption>Veri hattının altı adımı</figcaption></figure>
+            <figure data-adim="1"><img src="gorseller/geometri.png" alt=""><figcaption>Atatürk OSB: son çatı geometrisinin kaynağı (SAM, insan çizimi, ayak izi)</figcaption></figure>
+            <figure data-adim="2"><img src="gorseller/iou.png" alt=""><figcaption>Gruplara göre SAM doğruluğu (medyan IoU)</figcaption></figure>
+            <figure data-adim="3"><img src="gorseller/mevcut_ges.png" alt=""><figcaption>Atatürk OSB: mevcut GES durumu</figcaption></figure>
+            <figure data-adim="4"><img class="dolu" src="gorseller/harita_genel.jpg" alt=""><figcaption>Çatılar net bugünkü değere göre renklendirildi</figcaption></figure>
+            <figure data-adim="5"><img class="dolu" src="gorseller/tam_ekran.jpg" alt=""><figcaption>Karar destek arayüzü: çatıya tıklayınca tüm bilgiler</figcaption></figure>
           </div>
         </div>
 
-        <div class="arac-cubugu">
-          <div class="segment" id="grup-secim" role="group" aria-label="Bina grubu" data-i18n-aria="bina_grubu">
-            <button data-grup="" class="secili" data-i18n="tumu">Tümü</button>
-            <button data-grup="sanayi" data-i18n="sanayi">Sanayi</button>
-            <button data-grup="kamu" data-i18n="kamu">Kamu</button>
-          </div>
-          <label class="anahtar">
-            <input type="checkbox" id="ges-goster" checked><span class="anahtar-kutu"></span><span data-i18n="ges_anahtar">Mevcut GES'li çatılar</span>
-          </label>
-          <label class="anahtar">
-            <input type="checkbox" id="uygun-degil-goster" checked><span class="anahtar-kutu"></span><span data-i18n="uygun_degil_anahtar">Uygun bulunmayanlar</span>
-          </label>
-          <div class="arac-ozet" id="arac-ozet"></div>
-          <div class="segment altlik" id="altlik" role="group" aria-label="Harita altlığı" data-i18n-aria="altlik">
-            <button data-altlik="uydu" class="secili" data-i18n="uydu">Uydu</button>
-            <button data-altlik="acik" data-i18n="acik">Açık</button>
-            <button data-altlik="koyu" data-i18n="koyu">Koyu</button>
-          </div>
-        </div>
-
-        <div class="harita-izgara">
-          <aside class="liste-kart">
-            <div class="liste-bas">
-              <div class="liste-baslik" id="liste-baslik">Öncelik sıralaması</div>
-              <div class="liste-aciklama">
-                <span><i class="ak-cubuk"></i><span data-i18n="liste_ak_aralik">olası NPV aralığı</span></span>
-                <span><i class="ak-cizgi"></i><span data-i18n="liste_ak_deger">hesaplanan değer</span></span>
-                <span><b class="ak-rozet">%</b><span id="liste-rozet-aciklama">senaryolarda ilk 100'de kalma</span></span>
-              </div>
-            </div>
-            <ol id="liste"></ol>
-          </aside>
-
-          <div class="harita-kap" id="harita-kap">
-            <div id="harita"></div>
-
-            <div class="vurgu-cip" id="vurgu-cip" hidden>
-              <i></i><span id="vurgu-yazi"></span>
-              <button id="vurgu-kaldir" aria-label="Vurguyu kaldır" data-i18n-aria="vurgu_kaldir">
-                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              </button>
-            </div>
-
-            <div class="tekerlek-ipucu" id="tekerlek-ipucu" hidden data-i18n="tekerlek">Yakınlaştırmak için haritaya tıklayın</div>
-
-            <div class="lejant" aria-label="Renk açıklaması" data-i18n-aria="renk_aciklama">
-              <span class="lejant-baslik">NPV</span>
-              <div class="lejant-olcek">
-                <div class="lejant-serit" id="lejant-serit"></div>
-                <div class="lejant-etiket" id="lejant-etiket"></div>
-              </div>
-              <span class="lejant-birim" data-i18n="milyon_tl">milyon TL</span>
-              <span class="lejant-ayrac"></span>
-              <span class="lejant-ges"><i></i><span data-i18n="mevcut_ges">Mevcut GES</span></span>
-              <span class="lejant-ges lejant-uygun-degil"><i></i><span data-i18n="uygun_degil_kisa">Uygun değil</span></span>
-            </div>
-
-            <aside class="detay" id="detay" hidden>
-              <button class="kapat" id="detay-kapat" aria-label="Kapat" data-i18n-aria="kapat">
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-              </button>
-              <div id="detay-icerik"></div>
-            </aside>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. analiz -->
-    <section class="bolum acik-zemin" id="analiz">
-      <div class="kap">
-        <div class="bolum-bas">
-          <div>
-            <div class="bolum-no" data-i18n="an_no">02 · Analiz</div>
-            <h2 data-i18n="an_baslik">Potansiyel nerede, hangi çatılar öncelikli?</h2>
-            <p data-i18n="an_metin">Uygun çatıların NPV'si ve 10.000 senaryoluk Monte Carlo sonuçları.</p>
-          </div>
-          <div class="segment" id="analiz-grup" role="group" aria-label="Analiz kapsamı" data-i18n-aria="an_kapsam">
-            <button data-grup="" class="secili" data-i18n="tumu">Tümü</button>
-            <button data-grup="sanayi" data-i18n="sanayi">Sanayi</button>
-            <button data-grup="kamu" data-i18n="kamu">Kamu</button>
-          </div>
-        </div>
-
-        <div class="a-bulgular" id="a-bulgular"></div>
-
-        <div class="a-izgara">
-          <section class="a-kart">
-            <div class="a-kart-bas">
-              <h3 data-i18n="bt_baslik">Bütçe senaryosu</h3>
-              <p data-i18n="bt_metin">Seçilen bütçeyle hangi çatılar yapılabilir? Çatılar sıraya göre eklenir, bütçeye sığmayan atlanır.</p>
-            </div>
-            <div class="butce-ust">
-              <div class="butce-deger"><span id="butce-yazi">500</span><small data-i18n="milyon_tl">milyon TL</small></div>
-              <div class="segment kucuk" id="butce-olcut" role="group" aria-label="Sıralama ölçütü" data-i18n-aria="bt_olcut">
-                <button data-olcut="npv" class="secili" title="En yüksek toplam net bugünkü değer" data-i18n-title="bt_toplam_t" data-i18n="bt_toplam">Toplam getiri</button>
-                <button data-olcut="verim" title="Yatırılan her lira başına en yüksek NPV" data-i18n-title="bt_verim_t" data-i18n="bt_verim">Lira başına getiri</button>
-              </div>
-            </div>
-            <input type="range" id="butce" min="25" max="4500" step="25" value="500" aria-label="Bütçe (milyon TL)" data-i18n-aria="bt_aria">
-            <div class="butce-olcek"><span data-i18n="bt_min">25 milyon</span><span id="butce-max">4,5 milyar TL</span></div>
-            <dl class="butce-sonuc" id="butce-sonuc"></dl>
-            <div class="butce-grup" id="butce-grup"></div>
-            <button class="dugme birincil tam" id="butce-goster" data-i18n="bt_goster">Bu çatıları haritada göster</button>
-          </section>
-
-          <section class="a-kart">
-            <div class="a-kart-bas">
-              <h3 data-i18n="pr_baslik">Potansiyel nerede yoğunlaşıyor?</h3>
-              <p data-i18n="pr_metin">Çatılar NPV'ye göre sıralandığında toplam NPV'nin birikimli payı.</p>
-            </div>
-            <div class="grafik" id="pareto"></div>
-          </section>
-
-          <section class="a-kart">
-            <div class="a-kart-bas">
-              <h3 data-i18n="ks_baslik">Sanayi ve kamu karşılaştırması</h3>
-              <p data-i18n="ks_metin">Uygun çatıların ortalaması.</p>
-            </div>
-            <div class="a-lejant"><span><i style="background:var(--sanayi)"></i><span data-i18n="sanayi">Sanayi</span></span><span><i style="background:var(--kamu)"></i><span data-i18n="kamu">Kamu</span></span></div>
-            <div id="karsilastirma"></div>
-          </section>
-
-          <section class="a-kart">
-            <div class="a-kart-bas">
-              <h3 data-i18n="sg_baslik">Hangi çatılar her koşulda öncelikli?</h3>
-              <p id="saglam-aciklama">İlk 15 çatının olası NPV aralığı ve 10.000 senaryoda üst sıralarda kalma oranı.</p>
-            </div>
-            <div class="grafik" id="saglamlik"></div>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. asistan -->
-    <section class="bolum" id="asistan">
-      <div class="kap">
-        <div class="bolum-bas">
-          <div>
-            <div class="bolum-no" data-i18n="as_no">03 · Asistan</div>
-            <h2 data-i18n="as_baslik">Veriye sorun</h2>
-            <p data-i18n="as_metin">Sorunuzu yazın ya da hazır sorulardan birini seçin. Asistan cevabı projenin veritabanından bulur; cevaptaki çatılar yandaki haritada gösterilir.</p>
-          </div>
-        </div>
-        <div class="asistan-kart">
-          <div class="sohbet">
-            <div class="sohbet-ust">
-              <div class="sohbet-kimlik">
-                <span class="sohbet-baslik" data-i18n="as_ad">ÇatıGüneş asistanı</span>
-                <span class="sohbet-alt"><i></i><span data-i18n="as_alt">Veritabanından cevaplar · genelde birkaç saniye</span></span>
-              </div>
-              <button type="button" class="sohbet-temizle" id="sohbet-temizle" data-i18n="as_yeni">Yeni sohbet</button>
-            </div>
-            <div class="sohbet-mesajlar" id="sohbet-mesajlar"></div>
-            <div class="hazir-sorular" id="hazir-sorular"></div>
-            <form class="sohbet-form" id="sohbet-form">
-              <textarea id="sohbet-girdi" rows="1" placeholder="Örneğin: Geri ödemesi 5 yıldan kısa olan sanayi çatıları hangileri?" aria-label="Soru" data-i18n-ph="as_ornek" data-i18n-aria="as_soru"></textarea>
-              <button type="submit" class="dugme birincil" id="sohbet-gonder" aria-label="Gönder" data-i18n-aria="as_gonder">
-                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-            </form>
-            <div class="sohbet-not" data-i18n="as_not">Cevaplar yapay zekâ (Claude) ile üretilir; sayılar veritabanından alınır.</div>
-          </div>
-          <div class="sorgu-harita-kap">
-            <div id="sorgu-harita"></div>
-            <div class="sorgu-harita-bos" id="sorgu-harita-bos" data-i18n="as_bos">Cevapta adı geçen çatılar burada vurgulanır.</div>
-            <aside class="detay" id="a-detay" hidden>
-              <button class="kapat" id="a-detay-kapat" aria-label="Kapat" data-i18n-aria="kapat">
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-              </button>
-              <div id="a-detay-icerik"></div>
-            </aside>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. yontem ve ekip -->
-    <section class="bolum acik-zemin" id="yontem">
-      <div class="kap">
-        <div class="bolum-bas">
-          <div>
-            <div class="bolum-no" data-i18n="yt_no">04 · Yöntem</div>
-            <h2 data-i18n="yt_baslik">Nasıl hesaplandı?</h2>
-            <p data-i18n="yt_metin">Yalnızca ücretsiz erişilebilen veri kullanıldı. Çatılar yeniden eğitilmemiş hazır bir modelle çıkarıldı.</p>
-          </div>
-        </div>
         <ol class="adimlar">
-          <li><b data-i18n="ad_envanter">Bina envanteri</b><span data-i18n="ad_envanter_m">OpenStreetMap bina ayak izleri, eksikler Microsoft verisiyle tamamlandı</span></li>
-          <li><b data-i18n="ad_cikarim">Çatı çıkarımı</b><span data-i18n="ad_cikarim_m">Segment Anything (SAM) modeli uydu görüntüsü üzerinde çalıştırıldı</span></li>
-          <li><b data-i18n="ad_dogrulama">Doğrulama</b><span data-i18n="ad_dogrulama_m">İnsan çizimiyle karşılaştırıldı, ortanca IoU 0,878</span></li>
-          <li><b data-i18n="ad_uygunluk">Uygunluk</b><span data-i18n="ad_uygunluk_m">Panelli çatılar elle işaretlendi. Elle etiketlenmiş çatılarla eğitilen Extra Trees modeli uygun olmayanları ayırdı</span></li>
-          <li><b data-i18n="ad_uretim">Üretim</b><span data-i18n="ad_uretim_m">PVGIS v5.3, güneye 10° eğim, kenar boşluğu ve engel payı düşülerek</span></li>
-          <li><b data-i18n="ad_ekonomi">Ekonomi</b><span data-i18n="ad_ekonomi_m">Uygun çatılarda NPV, geri ödeme ve 10.000 senaryoluk Monte Carlo testi</span></li>
+          <li class="adim aktif" data-adim="0">
+            <div class="adim-ust"><span class="adim-no">1</span><h3>Bina envanteri</h3></div>
+            <p>Bölgedeki binaların ayak izleri OpenStreetMap'ten alındı; eksik kalan binalar Microsoft Building Footprints verisiyle tamamlandı. Çalışma alanı Atatürk OSB ile Çiğli'deki okul, hastane ve üniversite binaları.</p>
+            <div class="olcu"><span><b>1.085</b>çatı</span><span><b>2</b>bölge</span></div>
+            <div class="mobil-gorsel"><div class="hat">
+              <div class="hat-kutu"><b>1. Bina envanteri</b><span>OSM + Microsoft</span></div>
+              <div class="hat-kutu"><b>2. Çatı çıkarımı</b><span>SAM, kutu istemi</span></div>
+              <div class="hat-kutu"><b>3. Doğrulama</b><span>Elle çizim, IoU</span></div>
+              <div class="hat-kutu"><b>4. Mevcut GES</b><span>Panelli alan düşülür</span></div>
+              <div class="hat-kutu"><b>5. Üretim ve ekonomi</b><span>PVGIS, NPV, Monte Carlo</span></div>
+              <div class="hat-kutu son"><b>6. Karar destek</b><span>Veritabanı, API, harita, yapay zekâ</span></div>
+            </div></div>
+          </li>
+          <li class="adim" data-adim="1">
+            <div class="adim-ust"><span class="adim-no">2</span><h3>Çatı çıkarımı (SAM)</h3></div>
+            <p>Meta'nın Segment Anything modeli, uydu görüntüsü üzerinde her binanın kutusuyla çalıştırıldı ve çatı sınırları çıkarıldı. Modelin güvenilmediği çatılar şüpheli işaretlendi; bunlarda insan çizimi ya da kayıtlı ayak izi kullanıldı.</p>
+            <div class="olcu"><span><b>790</b>SAM</span><span><b>129</b>insan çizimi</span><span><b>86</b>ayak izi</span></div>
+            <div class="mobil-gorsel"><img src="gorseller/geometri.png" alt="Son çatı geometrisinin kaynağı" loading="lazy"></div>
+          </li>
+          <li class="adim" data-adim="2">
+            <div class="adim-ust"><span class="adim-no">3</span><h3>Doğrulama</h3></div>
+            <p>Ekip üyeleri test çatılarını LabelMe ile elle çizdi ve SAM sonuçları bu çizimlerle karşılaştırıldı. Sanayi çatılarında sonuç güçlü, kırma çatılı okullarda daha zayıf.</p>
+            <div class="olcu"><span><b>0,878</b>medyan IoU</span><span><b>%88</b>çatı 0,70 eşiğinin üstünde</span></div>
+            <div class="mobil-gorsel"><img src="gorseller/iou.png" alt="Gruplara göre SAM doğruluğu" loading="lazy"></div>
+          </li>
+          <li class="adim" data-adim="3">
+            <div class="adim-ust"><span class="adim-no">4</span><h3>Mevcut GES'ler</h3></div>
+            <p>Zaten panel bulunan çatılar uydu görüntüsünden elle işaretlendi. Tamamen panelli çatılar potansiyelden çıkarıldı, kısmen panelli çatılarda yalnız boş kısım hesaba katıldı.</p>
+            <div class="olcu"><span><b>64</b>tamamen panelli</span><span><b>25</b>kısmen panelli</span></div>
+            <div class="mobil-gorsel"><img src="gorseller/mevcut_ges.png" alt="Mevcut GES durumu" loading="lazy"></div>
+          </li>
+          <li class="adim" data-adim="4">
+            <div class="adim-ust"><span class="adim-no">5</span><h3>Üretim ve ekonomi</h3></div>
+            <p>Kenar boşluğu, engel payı ve sıra aralığı düşüldükten sonra yıllık üretim PVGIS v5.3 ile hesaplandı. Her çatı için yatırım, net bugünkü değer (NPV) ve geri ödeme süresi bulundu; maliyet, kur, fiyat ve faiz değiştirilerek 10.000 senaryoluk Monte Carlo testi yapıldı.</p>
+            <div class="olcu"><span><b>10.000</b>senaryo</span><span><b>PVGIS</b>v5.3</span></div>
+            <div class="mobil-gorsel"><img src="gorseller/harita_genel.jpg" alt="NPV'ye göre renklendirilmiş çatılar" loading="lazy"></div>
+          </li>
+          <li class="adim" data-adim="5">
+            <div class="adim-ust"><span class="adim-no">6</span><h3>Karar destek arayüzü</h3></div>
+            <p>Sonuçlar PostgreSQL/PostGIS veritabanına, REST API'ye ve web haritasına taşındı. Karar verici bir çatıya tıklayınca NPV'yi, olası aralığı, geri ödemeyi ve yapay zekânın veritabanından ürettiği sade açıklamayı görüyor; bütçe senaryosu ve asistanla sorular sorabiliyor.</p>
+            <div class="olcu"><span><b>Harita</b>+ öncelik listesi</span><span><b>Asistan</b>veriye soru sor</span></div>
+            <a class="adim-baglanti" href="sistem/">Arayüzü kendiniz deneyin<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <div class="mobil-gorsel"><img src="gorseller/tam_ekran.jpg" alt="Karar destek arayüzü" loading="lazy"></div>
+          </li>
         </ol>
-        <div class="yontem-alt">
-          <div>
-            <h3 data-i18n="yt_kaynak">Veri kaynakları</h3>
-            <div class="cipler">
-              <span>OpenStreetMap</span><span>Microsoft Building Footprints</span><span>Esri World Imagery</span>
-              <span>PVGIS v5.3</span><span data-i18n="yt_epdk">EPDK tarifeleri</span><span data-i18n="yt_tcmb">TCMB kurları</span>
-            </div>
-          </div>
-          <div>
-            <h3 data-i18n="yt_ekip">Proje ekibi</h3>
-            <p class="kisiler">Bilal Tarık Demir · Yiğit Eren Yıldırım · Yavuz Acer · Dorukhan Turhan</p>
-            <h3 data-i18n="yt_danisman">Danışman</h3>
-            <p class="kisiler" data-i18n="yt_unvan">Doç. Dr. Emine Uçar</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. SONUCLAR -->
+  <section class="bolum koyu" id="sonuclar">
+    <div class="kap">
+      <div class="bolum-no belir">05 · Sonuçlar</div>
+      <h2 class="belir g2">Rakamlarla ÇatıGüneş</h2>
+      <p class="giris-metni belir g3">Uygunluk modelinin panel kurulabilir bulduğu çatılarda iki bölgenin toplamı.</p>
+      <div class="bento">
+        <div class="kart kart-npv belir">
+          <div class="kart-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9M14 7h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="kart-ust">Toplam net bugünkü değer</div>
+          <div class="rakam-deger dev gunes-yazi" data-say="4.10" data-ondalik="2" data-birim="milyar TL">0</div>
+          <p class="kart-yorum">Uygun bulunan 848 çatıya panel kurulursa 25 yılda elde edilecek tasarrufun, kurulum ve bakım maliyeti düşüldükten sonra bugünkü parayla değeri.</p>
+          <div class="npv-alt">
+            <div><b>848</b><span>uygun bulunan çatı</span></div>
+            <div><b>25 yıl</b><span>hesap süresi</span></div>
+            <div><b>%100</b><span>çatıda NPV pozitif</span></div>
           </div>
         </div>
+        <div class="kart belir g2">
+          <div class="kart-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
+          <div class="rakam-deger" data-say="1085">0</div>
+          <div class="rakam-etiket">çatı uydu görüntüsünden tek tek çıkarıldı</div>
+        </div>
+        <div class="kart belir g3">
+          <div class="kart-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l3-9h10l3 9z M4 15h16M8.5 6l-1 9M15.5 6l1 9M5.5 10.5h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 15v4M8 19h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <div class="rakam-deger" data-say="174.5" data-ondalik="1" data-birim="MWp">0</div>
+          <div class="rakam-etiket">çatılara kurulabilecek panel gücü</div>
+        </div>
+        <div class="kart belir g2">
+          <div class="kart-ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+          <div class="rakam-deger" data-say="258.3" data-ondalik="1" data-birim="GWh/yıl">0</div>
+          <div class="rakam-etiket">bu panellerin her yıl üreteceği elektrik</div>
+        </div>
+        <div class="kart belir g3">
+          <div class="halka" style="--oran:87.8" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" class="halka-zemin"/><circle cx="40" cy="40" r="32" class="halka-dolu" pathLength="100"/></svg><span>%88</span></div>
+          <div class="rakam-deger kucuk" data-say="0.878" data-ondalik="3">0</div>
+          <div class="rakam-etiket">medyan IoU: yapay zekâ çizimi insan çizimiyle bu kadar örtüşüyor</div>
+        </div>
+        <div class="kart genis belir">
+          <div class="kart-ust">Getiri birkaç çatıda toplanıyor</div>
+          <div class="yogunluk">
+            <div class="yogunluk-satir"><span>Çatıların</span><div class="cubuk"><i style="--w:10%"></i></div><b>%10</b></div>
+            <div class="yogunluk-satir"><span>Toplam NPV'nin</span><div class="cubuk"><i style="--w:50%"></i></div><b>%50</b></div>
+          </div>
+          <p class="kart-yorum"><b data-say="85">0</b> çatı, toplam net bugünkü değerin yarısını tek başına oluşturuyor. Yatırıma nereden başlanacağı bu yüzden önemli.</p>
+        </div>
+        <div class="kart genis belir g2">
+          <div class="kart-ust">Her koşulda öncelikli olanlar</div>
+          <div class="izgara-100" aria-hidden="true" id="izgara-100"></div>
+          <p class="kart-yorum"><b data-say="38">0</b> çatı, 10.000 senaryonun en az %90'ında ilk 100 çatı arasında kalıyor: varsayımlar değişse de öncelikli.</p>
+        </div>
       </div>
-    </section>
-  </main>
-
-  <footer class="alt">
-    <div class="kap alt-ic">
-      <span class="alt-marka"><svg class="logo kucuk"><use href="#logo"/></svg><span class="marka-ad">Çatı<span>Güneş</span></span></span>
-      <span data-i18n="alt_bilgi">İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri · MIS412 Bitirme Projesi · 2026</span>
+      <p class="varsayim-notu belir">NPV, üretilen elektriğin tamamının binada kullanıldığı varsayımına dayanır; bu yüzden bir üst değer olarak okunmalıdır. Ekonomi ve sıralama yalnız uygunluk modelinin uygun bulduğu 848 çatıyı kapsar; modelin küçük bir hata payı vardır.</p>
+      <div class="arayuz-onizleme">
+        <a class="cerceve belir" href="sistem/#harita-bolum" data-etiket="Haritayı aç →"><img src="gorseller/tam_ekran.jpg" alt="Çatıya tıklayınca açılan tam ekran bilgi paneli" loading="lazy"></a>
+        <a class="cerceve belir g2" href="sistem/#analiz" data-etiket="Analiz panosunu aç →"><img src="gorseller/analiz.jpg" alt="Analiz panosu: bütçe senaryosu ve sağlamlık grafikleri" loading="lazy"></a>
+      </div>
     </div>
-  </footer>
+  </section>
 
-  <div class="a-ipucu" id="a-ipucu" hidden></div>
+  <!-- 7. KATKI -->
+  <section class="bolum acik" id="katki">
+    <div class="kap">
+      <div class="katki-duzen">
+        <div class="katki-bas">
+          <div class="bolum-no belir">06 · Katkı</div>
+          <h2 class="belir g2">Bu proje neyi farklı yapıyor?</h2>
+          <p class="giris-metni belir g3">Sorun bölümündeki üç boşluğun her birine bir cevap.</p>
+        </div>
+        <ol class="katki-liste">
+          <li class="katki belir">
+            <span class="katki-no">01</span>
+            <div class="katki-ikon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h5l2-5 2 10 2-5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="katki-metin"><span class="bosluk-etiket">Boşluk 1'e cevap</span><h3>Tek veri hattı</h3><p>Çatı çıkarımı, üretim hesabı ve ekonomik sıralama birbirinden kopuk değil, tek bir veri hattında birleşiyor.</p></div>
+          </li>
+          <li class="katki belir">
+            <span class="katki-no">02</span>
+            <div class="katki-ikon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4M17 12h4M7 8v8M17 8v8M7 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div class="katki-metin"><span class="bosluk-etiket">Boşluk 2'ye cevap</span><h3>Belirsizlik açıkça gösteriliyor</h3><p>Her çatının NPV'si tek bir sayı olarak değil, 10.000 senaryodan gelen olası aralıkla ve üst sırada kalma oranıyla birlikte veriliyor.</p></div>
+          </li>
+          <li class="katki belir">
+            <span class="katki-no">03</span>
+            <div class="katki-ikon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></div>
+            <div class="katki-metin"><span class="bosluk-etiket">Boşluk 3'e cevap</span><h3>Açık ve ücretsiz veri</h3><p>LiDAR ya da ücretli yazılım gerekmiyor. OpenStreetMap, Microsoft, Esri uydu görüntüsü, PVGIS, EPDK ve TCMB verisiyle çalışıyor.</p></div>
+          </li>
+          <li class="katki belir">
+            <span class="katki-no">04</span>
+            <div class="katki-ikon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+            <div class="katki-metin"><span class="bosluk-etiket">Boşluk 3'e cevap</span><h3>Bina ölçeğinde öncelik</h3><p>İl geneli toplam yerine her çatı için ayrı sonuç; sanayi ve kamu binaları kendi gruplarında da sıralanıyor.</p></div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
 
-  <script>
-    // acilis ekraninda takilip kalmasin: hata olursa ya da 20 sn icinde acilmazsa sebebi yazilir
-    (function () {
-      function goster(m) {
-        var a = document.getElementById("acilis");
-        if (!a || a.classList.contains("bitti")) return;
-        a.querySelector(".acilis-alt").textContent = m;
-        var c = a.querySelector(".acilis-cubuk"); if (c) c.remove();
-      }
-      window.addEventListener("error", function (e) { goster(t("sayfa_hata") + (e.message || t("dosya_yok")) + t("sayfa_hata_son")); });
-      setTimeout(function () { goster(t("sayfa_zaman")); }, 20000);
-    })();
-  </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script>
-    // birinci kaynak yanit vermezse harita kutuphanesi ikinci kaynaktan yuklenir
-    if (!window.L) {
-      document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">');
-      document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');
-    }
-  </script>
-  <script src="app.js?v=20261130a"></script>
+  <!-- 8. VIZYON -->
+  <section class="bolum koyu vizyon" id="vizyon">
+    <div class="kap">
+      <div class="bolum-no belir">07 · Vizyon</div>
+      <h2 class="belir g2">Bir OSB'den başlayıp yaygınlaşabilen bir yöntem</h2>
+      <p class="giris-metni belir g3">Veri hattı yalnız ücretsiz veriyle çalıştığı için aynı adımlar başka bölgelerde de tekrarlanabilir.</p>
+      <div class="vizyon-yol" id="vizyon-yol">
+        <svg class="yol-svg" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="yolDegrade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs>
+          <path class="yol-zemin" d="M0 285 C50 284 70 262 100 255 S240 175 300 160 S440 90 500 65 S575 30 600 22"/>
+          <path class="yol-cizgi" pathLength="100" d="M0 285 C50 284 70 262 100 255 S240 175 300 160 S440 90 500 65 S575 30 600 22"/>
+        </svg>
+        <div class="durak simdi belir"><div class="durak-nokta">1</div><div class="durak-zaman">Bugün</div><h3>Pilot: Atatürk OSB ve Çiğli</h3><p>1.085 çatıda çıkarım, üretim, ekonomi ve önceliklendirme tamamlandı.</p></div>
+        <div class="durak belir g2"><div class="durak-nokta">2</div><div class="durak-zaman">Sonraki adım</div><h3>Diğer OSB'ler</h3><p>Aynı veri hattının başka organize sanayi bölgelerinde çalıştırılması.</p></div>
+        <div class="durak belir g3"><div class="durak-nokta">3</div><div class="durak-zaman">Uzun vade</div><h3>Kamu binaları</h3><p>Okul, hastane ve üniversite gibi kamu binalarında GES yatırımının çatı çatı planlanması.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. EKIP -->
+  <section class="bolum" id="ekip">
+    <div class="kap">
+      <div class="bolum-no belir">08 · Ekip</div>
+      <h2 class="belir g2">Projeyi yapanlar</h2>
+      <div class="ekip">
+        <div class="uye belir"><div class="uye-bas">BT</div><h3>Bilal Tarık Demir</h3><p>Veri hattı, üretim ve NPV hesapları</p></div>
+        <div class="uye belir g2"><div class="uye-bas">YE</div><h3>Yiğit Eren Yıldırım</h3><p>Belirsizlik analizi, rapor koordinasyonu</p></div>
+        <div class="uye belir g3"><div class="uye-bas">DT</div><h3>Dorukhan Turhan</h3><p>Model iyileştirme, REST API ve yapay zekâ katmanı</p></div>
+        <div class="uye belir g4"><div class="uye-bas">YA</div><h3>Yavuz Acer</h3><p>Web harita arayüzü ve kullanıcı deneyimi</p></div>
+      </div>
+      <div class="danisman belir"><div><span>Danışman</span><br><b>Doç. Dr. Emine Uçar</b></div><span>İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri</span></div>
+    </div>
+  </section>
+
+  <!-- KAPANIS -->
+  <section class="kapanis">
+    <div class="kap">
+      <h2 class="belir" style="font-family:var(--baslik);font-size:clamp(30px,4vw,46px);font-weight:800;letter-spacing:-.035em;margin:0 0 16px">Çatıları kendiniz inceleyin</h2>
+      <p class="giris-metni belir g2">Haritada her çatının getirisini, olası aralığını ve öncelik sırasını görün.</p>
+      <div class="dugmeler belir g3">
+        <a class="dugme birincil" href="sistem/">Karar destek sistemini aç<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="dugme ikincil" href="#ust">Başa dön</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="alt">
+  <div class="kap alt-ic">
+    <span>ÇatıGüneş · MIS412 Bitirme Projesi · 2026</span>
+    <span>Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // dil: i18n.js (EN varsayilan); sabit metinler ceviri.js ile
+  sayfayiCevir();
+  metinleriCevir();
+  document.querySelectorAll("#dil-sec button").forEach(function (b) {
+    b.classList.toggle("secili", b.dataset.dil === DIL);
+    b.setAttribute("aria-pressed", b.dataset.dil === DIL);
+    b.addEventListener("click", function () { dilDegistir(b.dataset.dil); });
+  });
+  if (EN) {
+    // sistem ekran goruntuleri Ingilizce surumleriyle, onizleme etiketleri Ingilizce
+    document.querySelectorAll("img").forEach(function (img) {
+      var m = img.getAttribute("src").match(/^gorseller\/(site_giris|tam_ekran|analiz|harita_genel)\.jpg$/);
+      if (m) img.setAttribute("src", "gorseller/" + m[1] + "_en.jpg");
+    });
+    var ETIKET_EN = { "Sistemi aç →": "Open the system →", "Haritayı aç →": "Open the map →", "Analiz panosunu aç →": "Open the analysis board →" };
+    document.querySelectorAll("[data-etiket]").forEach(function (e) { e.dataset.etiket = ETIKET_EN[e.dataset.etiket] || e.dataset.etiket; });
+  }
+  // sistem sayfasina giden baglantilar secili dili tasir
+  document.querySelectorAll('a[href="sistem/"]').forEach(function (a) { a.href = "sistem/?lang=" + DIL; });
+  var azHareket = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ilerleme cubugu ve menu arka plani
+  var ilerleme = document.getElementById("ilerleme"), menu = document.getElementById("menu");
+  function kaydirma() {
+    var h = document.documentElement;
+    ilerleme.style.width = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100 + "%";
+    menu.classList.toggle("dolu", h.scrollTop > 40);
+  }
+  window.addEventListener("scroll", kaydirma, { passive: true });
+  kaydirma();
+
+  // gorununce belirme
+  var belirGozcu = new IntersectionObserver(function (girdiler) {
+    girdiler.forEach(function (g) {
+      if (!g.isIntersecting) return;
+      g.target.classList.add("gorundu");
+      belirGozcu.unobserve(g.target);
+    });
+  }, { rootMargin: "0px 0px -10% 0px" });
+  document.querySelectorAll(".belir").forEach(function (e) { belirGozcu.observe(e); });
+
+  // sayac animasyonu (Turkce sayi bicimi)
+  function bicim(x, d) { return x.toLocaleString(EN ? "en-US" : "tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function sayacYaz(el, x) {
+    var BIRIM_EN = { "milyar TL": "billion TL", "GWh/yıl": "GWh/yr" };
+    var d = Number(el.dataset.ondalik || 0), birim = el.dataset.birim && EN ? (BIRIM_EN[el.dataset.birim] || el.dataset.birim) : el.dataset.birim, on = el.dataset.onEk || "";
+    var ek = birim ? "<small>" + birim + "</small>" : (el.querySelector("small") ? el.querySelector("small").outerHTML : "");
+    el.innerHTML = on + bicim(x, d) + ek;
+  }
+  var sayacGozcu = new IntersectionObserver(function (girdiler) {
+    girdiler.forEach(function (g) {
+      if (!g.isIntersecting) return;
+      sayacGozcu.unobserve(g.target);
+      var el = g.target, hedef = Number(el.dataset.say);
+      if (azHareket) { sayacYaz(el, hedef); return; }
+      var bas = performance.now(), sure = 1400;
+      (function adim(t) {
+        var o = Math.min(1, (t - bas) / sure), e = 1 - Math.pow(1 - o, 3);
+        sayacYaz(el, hedef * e);
+        if (o < 1) requestAnimationFrame(adim);
+      })(bas);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll("[data-say]").forEach(function (e) { sayacGozcu.observe(e); });
+
+  // yontem: aktif adima gore yapiskan gorseli degistir
+  var adimlar = document.querySelectorAll(".adim"), sekiller = document.querySelectorAll("#gorsel-kutu figure");
+  var sayac = document.getElementById("adim-sayac");
+  var adimGozcu = new IntersectionObserver(function (girdiler) {
+    girdiler.forEach(function (g) {
+      if (!g.isIntersecting) return;
+      var n = g.target.dataset.adim;
+      adimlar.forEach(function (a) { a.classList.toggle("aktif", a.dataset.adim === n); });
+      sekiller.forEach(function (f) { f.classList.toggle("aktif", f.dataset.adim === n); });
+      sayac.textContent = (Number(n) + 1) + " / " + adimlar.length;
+    });
+  }, { rootMargin: "-45% 0px -45% 0px" });
+  adimlar.forEach(function (a) { adimGozcu.observe(a); });
+
+  // menude bulunulan bolum
+  var baglantilar = Array.prototype.slice.call(document.querySelectorAll("#menu-baglanti a"));
+  var bolumGozcu = new IntersectionObserver(function (girdiler) {
+    girdiler.forEach(function (g) {
+      if (!g.isIntersecting) return;
+      baglantilar.forEach(function (a) { a.classList.toggle("aktif", a.getAttribute("href") === "#" + g.target.id); });
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("main > section[id]").forEach(function (s) { bolumGozcu.observe(s); });
+
+  // sonuclar: 100 kutuluk izgara, 38'i yanar (ilk 100'de kalan cati)
+  var izgara = document.getElementById("izgara-100");
+  if (izgara) {
+    for (var k = 0; k < 100; k++) izgara.appendChild(document.createElement("i"));
+    var kutular = izgara.querySelectorAll("i");
+    var izgaraGozcu = new IntersectionObserver(function (girdiler) {
+      if (!girdiler[0].isIntersecting) return;
+      izgaraGozcu.disconnect();
+      for (var j = 0; j < 38; j++) (function (j) {
+        if (azHareket) kutular[j].classList.add("yanik");
+        else setTimeout(function () { kutular[j].classList.add("yanik"); }, 300 + j * 28);
+      })(j);
+    }, { threshold: 0.4 });
+    izgaraGozcu.observe(izgara);
+  }
+
+  // vizyon: yol cizilir
+  var yol = document.getElementById("vizyon-yol");
+  if (yol) {
+    var yolGozcu = new IntersectionObserver(function (girdiler) {
+      if (!girdiler[0].isIntersecting) return;
+      yolGozcu.disconnect(); yol.classList.add("ciz");
+    }, { threshold: 0.35 });
+    yolGozcu.observe(yol);
+  }
+
+  // telefonda acilir menu
+  var menuEl = document.getElementById("menu"), menuAc = document.getElementById("menu-ac");
+  function menuKapat() { menuEl.classList.remove("acik"); menuAc.setAttribute("aria-expanded", "false"); }
+  menuAc.addEventListener("click", function () {
+    var acik = menuEl.classList.toggle("acik");
+    menuAc.setAttribute("aria-expanded", acik ? "true" : "false");
+  });
+  baglantilar.forEach(function (a) { a.addEventListener("click", menuKapat); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") menuKapat(); });
+
+})();
+</script>
 </body>
 </html>

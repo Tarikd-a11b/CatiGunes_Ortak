@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ÇatıGüneş · Çatı GES Karar Destek Sistemi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231e293b'/%3E%3Ccircle cx='20' cy='22' r='8' fill='%23f59e0b'/%3E%3Cpath d='M5 40V32.5L20 22.5l15 10V40z' fill='%231e293b'/%3E%3Cpath d='M7 32.5L20 23.8l13 8.7' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css?v=deneme8">
+  <script src="../i18n.js?v=deneme8"></script>
+  <script src="ceviri.js?v=deneme8"></script>
+</head>
+<body>
+  <!-- logo tanimi: sayfada birkac yerde kullanilir -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gunes-renk" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f97316"/>
+      </linearGradient>
+      <symbol id="logo" viewBox="0 0 40 40">
+        <rect width="40" height="40" rx="11" fill="#1e293b"/>
+        <g stroke="url(#gunes-renk)" stroke-width="2.2" stroke-linecap="round">
+          <path d="M20 6.5v3M9.5 10.5l2.1 2.1M30.5 10.5l-2.1 2.1M5.5 20.5h3M31.5 20.5h3"/>
+        </g>
+        <circle cx="20" cy="22" r="7.5" fill="url(#gunes-renk)"/>
+        <path d="M5 40V32.5L20 22.5l15 10V40z" fill="#1e293b"/>
+        <path d="M7 32.5L20 23.8l13 8.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- acilis ekrani -->
+  <div class="acilis" id="acilis" aria-hidden="true">
+    <svg class="acilis-logo"><use href="#logo"/></svg>
+    <div class="acilis-ad">Çatı<span>Güneş</span></div>
+    <div class="acilis-alt" data-i18n="acilis_alt">Çatı GES uygunluk ve önceliklendirme karar destek sistemi</div>
+    <div class="acilis-cubuk"><i></i></div>
+  </div>
+  <script>sayfayiCevir(document.getElementById("acilis"));</script>
+
+  <!-- ust menu -->
+  <header class="menu">
+    <div class="kap menu-ic">
+      <a class="marka" href="#proje">
+        <svg class="logo"><use href="#logo"/></svg>
+        <span>
+          <span class="marka-ad">Çatı<span>Güneş</span></span>
+          <span class="marka-alt" data-i18n="marka_alt">Karar Destek Sistemi</span>
+        </span>
+      </a>
+      <nav class="menu-baglanti" id="menu-baglanti">
+        <a href="../" class="tanitim-baglanti"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Tanıtım</a>
+        <a href="#proje">Proje</a>
+        <a href="#harita-bolum">Harita</a>
+        <a href="#analiz">Analiz</a>
+        <a href="#asistan">Asistan</a>
+        <a href="#yontem">Yöntem</a>
+        <a href="#npv">NPV</a>
+      </nav>
+      <div class="dil-sec" id="dil-sec" role="group" data-i18n-aria="dil_secimi">
+        <button type="button" data-dil="en" lang="en">EN</button>
+        <button type="button" data-dil="tr" lang="tr">TR</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. giris -->
+    <section class="giris" id="proje">
+      <!-- giris gorseli: uzaktan uydu + catilar (haritanin NPV renkleri), sistem_giris_gorseli_uret.py ile uretilir -->
+      <div class="giris-gorsel" id="giris-gorsel" aria-hidden="true"></div>
+      <div class="kap giris-ic">
+        <div class="giris-metin">
+          <div class="giris-ust">İzmir Atatürk OSB &amp; Çiğli · Güneş enerjisi karar destek sistemi</div>
+          <h1>Hangi çatıdan başlamalı?</h1>
+          <p>
+            ÇatıGüneş, İzmir Atatürk Organize Sanayi Bölgesi ile Çiğli'deki okul, hastane ve üniversite binalarının
+            çatılarını tek tek inceleyen bir karar destek sistemi.<span class="masaustu-metin"> Önce bir <b>uygunluk modeli</b> panel kurulumuna uygun çatıları ayırdı. Bu çatılar için <b>kurulabilir güç</b>, <b>yıllık üretim</b> ve
+            <b>net bugünkü değer</b> hesaplandı, çatılar bu değere göre sıralandı. Sonuçlar <b>10.000 senaryoluk
+            bir Monte Carlo testiyle</b> sınandı.</span>
+          </p>
+          <div class="giris-dugmeler">
+            <a class="dugme birincil" href="#harita-bolum">Haritayı incele<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="dugme ikincil" href="#analiz"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 16v-3M12 16V8M15 16v-5"/></svg>Analize git</a>
+          </div>
+          <div class="giris-not" id="veri-etiket" data-i18n="yukleniyor_veri">Veriler yükleniyor…</div>
+        </div>
+        <div class="giris-gostergeler">
+          <div class="g-kart"><span class="g-ust"><span class="g-etiket">Uygun çatı</span><svg class="g-ikon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="g-deger" id="h-cati">–</span><div class="g-pay" id="p-cati"></div></div>
+          <div class="g-kart"><span class="g-ust"><span class="g-etiket">Kurulabilir güç</span><svg class="g-ikon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span class="g-deger" id="h-mwp">–</span><div class="g-pay" id="p-mwp"></div></div>
+          <div class="g-kart"><span class="g-ust"><span class="g-etiket">Yıllık üretim</span><svg class="g-ikon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="4"/><path d="M12 3v2M4.2 6.2l1.4 1.4M19.8 6.2l-1.4 1.4M2 13h2M20 13h2M3 19h18"/></svg></span><span class="g-deger" id="h-gwh">–</span><div class="g-pay" id="p-gwh"></div></div>
+          <div class="g-kart vurgulu"><span class="g-ust"><span class="g-etiket">Net bugünkü değer</span><svg class="g-ikon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="g-deger" id="h-npv">–</span><div class="g-pay" id="p-npv"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. harita -->
+    <section class="bolum" id="harita-bolum">
+      <div class="kap">
+        <div class="bolum-bas">
+          <div>
+            <div class="bolum-no" data-i18n="hb_no">01 · Harita</div>
+            <h2 data-i18n="hb_baslik">Çatılar ve yatırım önceliği</h2>
+            <p data-i18n="hb_metin">Bir çatıya ya da listedeki bir satıra tıklayın. Renk, çatının net bugünkü değerini gösterir.</p>
+          </div>
+        </div>
+
+        <div class="arac-cubugu">
+          <div class="segment" id="grup-secim" role="group" aria-label="Bina grubu" data-i18n-aria="bina_grubu">
+            <button data-grup="" class="secili" data-i18n="tumu">Tümü</button>
+            <button data-grup="sanayi" data-i18n="sanayi">Sanayi</button>
+            <button data-grup="kamu" data-i18n="kamu">Kamu</button>
+          </div>
+          <label class="anahtar">
+            <input type="checkbox" id="ges-goster" checked><span class="anahtar-kutu"></span><span data-i18n="ges_anahtar">Mevcut GES'li çatılar</span>
+          </label>
+          <label class="anahtar">
+            <input type="checkbox" id="uygun-degil-goster" checked><span class="anahtar-kutu"></span><span data-i18n="uygun_degil_anahtar">Uygun bulunmayanlar</span>
+          </label>
+          <div class="arac-ozet" id="arac-ozet"></div>
+          <div class="segment altlik" id="altlik" role="group" aria-label="Harita altlığı" data-i18n-aria="altlik">
+            <button data-altlik="uydu" class="secili" data-i18n="uydu">Uydu</button>
+            <button data-altlik="acik" data-i18n="acik">Açık</button>
+            <button data-altlik="koyu" data-i18n="koyu">Koyu</button>
+          </div>
+        </div>
+
+        <div class="harita-izgara">
+          <aside class="liste-kart">
+            <div class="liste-bas">
+              <div class="liste-bas-ust">
+                <div class="liste-baslik" id="liste-baslik">Öncelik sıralaması</div>
+              </div>
+              <div class="segment kucuk liste-olcut" id="liste-olcut" role="group" aria-label="Sıralama ölçütü">
+                <button data-olcut="npv" class="secili">Toplam NPV</button>
+                <button data-olcut="npv_kwp">kWp başına</button>
+                <button data-olcut="uretim">Üretim</button>
+              </div>
+              <p class="liste-olcut-aciklama" id="liste-olcut-aciklama"></p>
+              <div class="liste-aciklama" id="liste-aciklama"></div>
+            </div>
+            <ol id="liste"></ol>
+            <div class="liste-alt-bilgi" id="liste-alt-bilgi"></div>
+          </aside>
+
+          <div class="harita-kap" id="harita-kap">
+            <div id="harita"></div>
+
+            <div class="vurgu-cip" id="vurgu-cip" hidden>
+              <i></i><span id="vurgu-yazi"></span>
+              <button id="vurgu-kaldir" aria-label="Vurguyu kaldır" data-i18n-aria="vurgu_kaldir">
+                <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+
+            <div class="tekerlek-ipucu" id="tekerlek-ipucu" hidden data-i18n="tekerlek">Yakınlaştırmak için haritaya tıklayın</div>
+
+            <button class="tam-ekran-cik" id="tam-ekran-cik" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Haritaya dön
+            </button>
+
+            <aside class="detay" id="detay" hidden>
+              <button class="kapat" id="detay-kapat" aria-label="Kapat">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </button>
+              <div id="detay-icerik"></div>
+            </aside>
+          </div>
+        </div>
+        <!-- oneri 4: lejant haritanin altinda, goruntuyu kapatmaz -->
+        <div class="lejant-yeri" id="lejant-yeri">
+          <div class="lejant" aria-label="Renk açıklaması">
+              <span class="lejant-baslik">NPV</span>
+              <div class="lejant-olcek">
+                <div class="lejant-serit" id="lejant-serit"></div>
+                <div class="lejant-etiket" id="lejant-etiket"></div>
+              </div>
+              <span class="lejant-birim" data-i18n="milyon_tl">milyon TL</span>
+              <span class="lejant-ayrac"></span>
+              <span class="lejant-ges"><i></i><span data-i18n="mevcut_ges">Mevcut GES</span></span>
+              <span class="lejant-ges lejant-uygun-degil"><i></i><span data-i18n="uygun_degil_kisa">Uygun değil</span></span>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. analiz -->
+    <section class="bolum acik-zemin" id="analiz">
+      <div class="kap">
+        <div class="bolum-bas">
+          <div>
+            <div class="bolum-no" data-i18n="an_no">02 · Analiz</div>
+            <h2 data-i18n="an_baslik">Potansiyel nerede, hangi çatılar öncelikli?</h2>
+            <p data-i18n="an_metin">Uygun çatıların NPV'si ve 10.000 senaryoluk Monte Carlo sonuçları.</p>
+          </div>
+          <div class="segment" id="analiz-grup" role="group" aria-label="Analiz kapsamı" data-i18n-aria="an_kapsam">
+            <button data-grup="" class="secili" data-i18n="tumu">Tümü</button>
+            <button data-grup="sanayi" data-i18n="sanayi">Sanayi</button>
+            <button data-grup="kamu" data-i18n="kamu">Kamu</button>
+          </div>
+        </div>
+
+        <div class="a-bulgular" id="a-bulgular"></div>
+
+        <div class="a-izgara">
+          <section class="a-kart">
+            <div class="a-kart-bas">
+              <div class="a-baslik-satir"><span class="a-ikon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h7A1.5 1.5 0 0 1 17 4.5V6"/></svg></span><h3>Bütçe senaryosu</h3></div>
+              <p>Seçilen bütçeyle hangi çatılar yapılabilir? Çatılar sıraya göre eklenir, bütçeye sığmayan atlanır.</p>
+            </div>
+            <div class="butce-ust">
+              <div class="butce-deger"><span id="butce-yazi">500</span><small data-i18n="milyon_tl">milyon TL</small></div>
+              <div class="segment kucuk" id="butce-olcut" role="group" aria-label="Sıralama ölçütü" data-i18n-aria="bt_olcut">
+                <button data-olcut="npv" class="secili" title="En yüksek toplam net bugünkü değer" data-i18n-title="bt_toplam_t" data-i18n="bt_toplam">Toplam getiri</button>
+                <button data-olcut="verim" title="Yatırılan her lira başına en yüksek NPV" data-i18n-title="bt_verim_t" data-i18n="bt_verim">Lira başına getiri</button>
+              </div>
+            </div>
+            <input type="range" id="butce" min="25" max="4500" step="25" value="500" aria-label="Bütçe (milyon TL)" data-i18n-aria="bt_aria">
+            <div class="butce-olcek"><span data-i18n="bt_min">25 milyon</span><span id="butce-max">4,5 milyar TL</span></div>
+            <dl class="butce-sonuc" id="butce-sonuc"></dl>
+            <div class="butce-grup" id="butce-grup"></div>
+            <button class="dugme birincil tam" id="butce-goster" data-i18n="bt_goster">Bu çatıları haritada göster</button>
+          </section>
+
+          <section class="a-kart">
+            <div class="a-kart-bas">
+              <div class="a-baslik-satir"><span class="a-ikon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 17c3-9 7-11 16-12"/><circle cx="8" cy="11.5" r="1.6" fill="currentColor"/></svg></span><h3>Potansiyel nerede yoğunlaşıyor?</h3></div>
+              <p>Çatılar NPV'ye göre sıralandığında toplam NPV'nin birikimli payı.</p>
+            </div>
+            <div class="grafik" id="pareto"></div>
+          </section>
+
+          <section class="a-kart">
+            <div class="a-kart-bas">
+              <div class="a-baslik-satir"><span class="a-ikon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0z"/><path d="M19 7l-3 7a3 3 0 0 0 6 0z"/></svg></span><h3>Sanayi ve kamu karşılaştırması</h3></div>
+              <p>Uygun çatıların ortalaması.</p>
+            </div>
+            <div class="a-lejant"><span><i style="background:var(--sanayi)"></i><span data-i18n="sanayi">Sanayi</span></span><span><i style="background:var(--kamu)"></i><span data-i18n="kamu">Kamu</span></span></div>
+            <div id="karsilastirma"></div>
+          </section>
+
+          <section class="a-kart">
+            <div class="a-kart-bas">
+              <div class="a-baslik-satir"><span class="a-ikon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><h3>Hangi çatılar her koşulda öncelikli?</h3></div>
+              <p id="saglam-aciklama">İlk 15 çatının olası NPV aralığı ve 10.000 senaryoda üst sıralarda kalma oranı.</p>
+            </div>
+            <div class="grafik" id="saglamlik"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. asistan -->
+    <section class="bolum" id="asistan">
+      <div class="kap">
+        <div class="bolum-bas">
+          <div>
+            <div class="bolum-no">03 · Asistan</div>
+            <h2>Veriye sorun</h2>
+            <p>Sorunuzu yazın ya da hazır sorulardan birini seçin. Asistan cevabı projenin veritabanından bulur; cevaptaki çatılar haritada gösterilir.</p>
+          </div>
+        </div>
+        <div class="asistan-kart">
+          <div class="sohbet">
+            <div class="sohbet-ust">
+              <span class="sohbet-avatar" aria-hidden="true"><svg width="22" height="22"><use href="#logo"/></svg></span>
+              <div class="sohbet-kimlik">
+                <span class="sohbet-baslik" data-i18n="as_ad">ÇatıGüneş asistanı</span>
+                <span class="sohbet-alt"><i></i><span data-i18n="as_alt">Veritabanından cevaplar · genelde birkaç saniye</span></span>
+              </div>
+              <button type="button" class="sohbet-temizle" id="sohbet-temizle" data-i18n="as_yeni">Yeni sohbet</button>
+            </div>
+            <div class="sohbet-mesajlar" id="sohbet-mesajlar"></div>
+            <div class="hazir-sorular" id="hazir-sorular"></div>
+            <form class="sohbet-form" id="sohbet-form">
+              <textarea id="sohbet-girdi" rows="1" placeholder="Örneğin: Geri ödemesi 5 yıldan kısa olan sanayi çatıları hangileri?" aria-label="Soru" data-i18n-ph="as_ornek" data-i18n-aria="as_soru"></textarea>
+              <button type="submit" class="dugme birincil" id="sohbet-gonder" aria-label="Gönder" data-i18n-aria="as_gonder">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </form>
+            <div class="sohbet-not">Cevaplar yapay zekâ (Claude) ile üretilir; sayılar veritabanından alınır.</div>
+          </div>
+          <div class="sorgu-harita-kap">
+            <div id="sorgu-harita"></div>
+            <div class="sorgu-harita-bos" id="sorgu-harita-bos" data-i18n="as_bos">Cevapta adı geçen çatılar burada vurgulanır.</div>
+            <aside class="detay" id="a-detay" hidden>
+              <button class="kapat" id="a-detay-kapat" aria-label="Kapat" data-i18n-aria="kapat">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </button>
+              <div id="a-detay-icerik"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. yontem ve ekip -->
+    <section class="bolum acik-zemin" id="yontem">
+      <div class="kap">
+        <div class="bolum-bas">
+          <div>
+            <div class="bolum-no" data-i18n="yt_no">04 · Yöntem</div>
+            <h2 data-i18n="yt_baslik">Nasıl hesaplandı?</h2>
+            <p data-i18n="yt_metin">Yalnızca ücretsiz erişilebilen veri kullanıldı. Çatılar yeniden eğitilmemiş hazır bir modelle çıkarıldı.</p>
+          </div>
+        </div>
+        <div class="hat" id="hat">
+          <div class="hat-iz" aria-hidden="true"><i></i></div>
+          <ol class="hat-adimlar">
+            <li style="--i:0">
+              <div class="hat-dugum"><span>01</span></div>
+              <figure class="hat-gorsel"><img src="../gorseller/yontem_1_ayak_izi.jpg" alt="Uydu görüntüsü üzerinde çatının OpenStreetMap ayak izi" loading="lazy" width="341" height="426"><figcaption>OSM ayak izi</figcaption></figure>
+              <h3>Bina envanteri</h3>
+              <p>OpenStreetMap bina ayak izleri, eksikleri Microsoft verisiyle tamamlandı.</p>
+              <div class="hat-deger"><strong data-y="cati">…</strong><small>incelenen çatı</small></div>
+            </li>
+            <li style="--i:1">
+              <div class="hat-dugum"><span>02</span></div>
+              <figure class="hat-gorsel"><img src="../gorseller/yontem_2_sam.jpg" alt="SAM kutu istemi ve modelin çizdiği çatı maskesi" loading="lazy" width="341" height="426"><figcaption>Kutu istemi + SAM maskesi</figcaption></figure>
+              <h3>Çatı çıkarımı</h3>
+              <p>Segment Anything (SAM) modeli uydu görüntüsünde kutu istemiyle çalıştırıldı.</p>
+              <div class="hat-deger"><strong data-y="alan">…</strong><small>toplam çatı alanı</small></div>
+            </li>
+            <li style="--i:2">
+              <div class="hat-dugum"><span>03</span></div>
+              <figure class="hat-gorsel"><img src="../gorseller/yontem_3_dogrulama.jpg" alt="İnsan çizimi ile SAM çiziminin karşılaştırması" loading="lazy" width="341" height="426"><figcaption><i class="l-insan"></i>insan <i class="l-model"></i>model · IoU 0,94</figcaption></figure>
+              <h3>Doğrulama</h3>
+              <p>Model çizimleri insan çizimiyle karşılaştırıldı.</p>
+              <div class="hat-deger"><strong data-y="iou">…</strong><small>ortanca IoU</small></div>
+            </li>
+            <li style="--i:3">
+              <div class="hat-dugum"><span>04</span></div>
+              <figure class="hat-gorsel"><img src="../gorseller/yontem_4_ges.jpg" alt="Panelli kısım dışarıda bırakılmış uygun çatı alanı" loading="lazy" width="341" height="426"><figcaption>Uygun alan, paneller hariç</figcaption></figure>
+              <h3>Uygunluk</h3>
+              <p>Panelli çatılar elle işaretlendi. Elle etiketlenmiş çatılarla eğitilen Extra Trees modeli uygun olmayanları ayırdı.</p>
+              <div class="hat-deger"><strong data-y="uygun">…</strong><small>uygun çatı</small></div>
+            </li>
+            <li style="--i:4">
+              <div class="hat-dugum"><span>05</span></div>
+              <figure class="hat-gorsel grafik"><svg viewBox="0 0 160 200" role="img" aria-label="Aylık üretim, kWh/kWp: en düşük aralıkta 63, en yüksek temmuzda 185">
+  <text class="g-baslik" x="14" y="22">Aylık üretim</text><text class="g-alt" x="14" y="35">kWh / kWp · PVGIS</text>
+  <line class="g-taban" x1="12" x2="148" y1="170" y2="170"/><g class="g-bar"><rect x="14.0" y="129.0" width="9" height="41.0" rx="1.5"/><rect x="25.6" y="123.7" width="9" height="46.3" rx="1.5"/><rect x="37.2" y="101.1" width="9" height="68.9" rx="1.5"/><rect x="48.8" y="86.7" width="9" height="83.3" rx="1.5"/><rect x="60.4" y="73.5" width="9" height="96.5" rx="1.5"/><rect x="72.0" y="68.1" width="9" height="101.9" rx="1.5"/><rect x="83.6" y="58.9" width="9" height="111.1" rx="1.5"/><rect x="95.2" y="67.7" width="9" height="102.3" rx="1.5"/><rect x="106.8" y="85.5" width="9" height="84.5" rx="1.5"/><rect x="118.4" y="104.1" width="9" height="65.9" rx="1.5"/><rect x="130.0" y="123.1" width="9" height="46.9" rx="1.5"/><rect x="141.6" y="132.4" width="9" height="37.6" rx="1.5"/></g>
+  <text class="g-deger" x="88.1" y="53.9">185</text>
+  <text class="g-alt koyu" x="80" y="196" text-anchor="middle">yılda 1.477 kWh / kWp</text><g class="g-ay"><text x="18.5" y="183">O</text><text x="30.1" y="183">Ş</text><text x="41.7" y="183">M</text><text x="53.3" y="183">N</text><text x="64.9" y="183">M</text><text x="76.5" y="183">H</text><text x="88.1" y="183">T</text><text x="99.7" y="183">A</text><text x="111.3" y="183">E</text><text x="122.9" y="183">E</text><text x="134.5" y="183">K</text><text x="146.1" y="183">A</text></g></svg></figure>
+              <h3>Üretim</h3>
+              <p>PVGIS v5.3, güneye 10° eğim; kenar boşluğu ve engel payı düşüldü.</p>
+              <div class="hat-deger"><strong data-y="uretim">…</strong><small>yıllık üretim</small></div>
+            </li>
+            <li style="--i:5">
+              <div class="hat-dugum"><span>06</span></div>
+              <figure class="hat-gorsel grafik"><svg viewBox="0 0 160 200" role="img" aria-label="10.000 senaryoda toplam NPV: P10 0,69, medyan 2,42, P90 4,41 milyar TL; taban senaryo 4,10; senaryoların yüzde 96,6'sında kârlı">
+  <text class="g-baslik" x="14" y="22">10.000 senaryo</text><text class="g-alt" x="14" y="35">toplam NPV · milyar TL</text>
+  <line class="g-sifir" x1="32.8" x2="32.8" y1="70" y2="150"/><text class="g-ay" x="32.8" y="160">0</text>
+  <text class="g-deger" x="85.7" y="74" text-anchor="middle">medyan 2,42</text>
+  <rect class="g-aralik" x="47.9" y="86" width="81.6" height="30" rx="6"/>
+  <line class="g-medyan" x1="85.7" x2="85.7" y1="80" y2="122"/>
+  <text class="g-etiket" x="47.9" y="131" text-anchor="middle">0,69</text><text class="g-etiket" x="129.5" y="131" text-anchor="middle">4,41</text>
+  <circle class="g-taban-n" cx="122.5" cy="146" r="4"/><text class="g-etiket koyu" x="114.5" y="149" text-anchor="end">taban 4,10</text>
+  <text class="g-alt" x="80" y="176" text-anchor="middle">P10–P90 aralığı</text>
+  <text class="g-alt koyu" x="80" y="190" text-anchor="middle">senaryoların %96,6'sında kârlı</text></svg></figure>
+              <h3>Ekonomi</h3>
+              <p>NPV, geri ödeme ve 10.000 senaryoluk Monte Carlo testi. <a class="hat-baglanti" href="#npv">Hesabın ayrıntısı ↓</a></p>
+              <div class="hat-deger"><strong data-y="npv">…</strong><small>taban senaryo NPV</small></div>
+            </li>
+          </ol>
+          <p class="hat-not">1–4. adım görselleri aynı gerçek çatıdan: Atatürk OSB, çatı 15 · uydu görüntüsü Esri World Imagery</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. NPV hesabinin ayrintisi -->
+    <section class="bolum" id="npv">
+      <div class="kap">
+        <div class="bolum-bas">
+          <div>
+            <div class="bolum-no">05 · NPV</div>
+            <h2>Net bugünkü değer nasıl hesaplandı?</h2>
+            <p>Her çatı için 25 yıllık nakit akışı çıkarıldı ve bugünkü paraya çevrilerek toplandı. Hesap sabit Nisan 2026 TL'siyle (reel) yapıldı; bu yüzden enflasyon tahmini gerekmez.</p>
+          </div>
+        </div>
+
+        <div class="npv-formul" aria-label="NPV formülü">
+          <div class="formul-satir">
+            <span class="f-ad">NPV</span><span class="f-op">=</span>
+            <span class="f-op">−</span><span class="f-terim t-yatirim">Yatırım</span>
+            <span class="f-op">+</span>
+            <span class="f-toplam"><small>25</small><b>Σ</b><small>t = 1</small></span>
+            <span class="f-kesir">
+              <span class="f-pay"><span class="f-terim t-tasarruf">Tasarruf<sub>t</sub></span><span class="f-op">−</span><span class="f-terim t-gider">Gider<sub>t</sub></span></span>
+              <span class="f-payda">(1 + <span class="f-terim t-iskonto">r</span>)<sup>t</sup></span>
+            </span>
+          </div>
+          <div class="npv-terimler">
+            <div class="npv-terim t-yatirim"><h3>Yatırım</h3><p class="t-kisa">kWp × birim maliyet × dolar kuru</p>
+              <p>Birim maliyet çatı büyüdükçe düşer: 100 kWp altı <b>550</b>, 100–1.000 kWp <b>500</b>, 1.000 kWp üstü <b>450 $/kWp</b>. Kur 50,07 TL (TCMB, 6 Kasım 2026).</p></div>
+            <div class="npv-terim t-tasarruf"><h3>Tasarruf</h3><p class="t-kisa">yıllık üretim × elektrik fiyatı</p>
+              <p>Üretilen elektriğin tamamını çatı sahibi kullanır, faturadan düşer. Fiyat vergi hariç: OSB sanayi <b>3,35</b>, OSB sanayi dışı <b>3,70</b>, Çiğli kamu <b>4,93 TL/kWh</b>. Panel verimi yılda %0,5 düşer.</p></div>
+            <div class="npv-terim t-gider"><h3>Gider</h3><p class="t-kisa">bakım + evirici yenileme</p>
+              <p>Her yıl yatırımın <b>%1,5</b>'i bakım ve işletme. 13. yılda bir kez yatırımın <b>%8</b>'i kadar evirici yenileme.</p></div>
+            <div class="npv-terim t-iskonto"><h3>İskonto (r)</h3><p class="t-kisa">reel %8</p>
+              <p>Gelecekteki para bugünkünden az değerlidir: 10. yıldaki 1 TL bugün <b>0,46 TL</b> eder. Oran Türkiye'nin risk düzeyine göre seçildi.</p></div>
+          </div>
+        </div>
+
+        <div class="a-kart npv-ornek">
+          <div class="npv-ornek-bas">
+            <div>
+              <h3>Bir çatı üzerinden</h3>
+              <p id="npv-cati-ad">Çatı yükleniyor…</p>
+            </div>
+            <div class="segment kucuk" id="npv-secim" role="group" aria-label="Örnek çatı"></div>
+          </div>
+          <div class="npv-ornek-izgara">
+            <div>
+              <div class="npv-sayilar" id="npv-sayilar"></div>
+              <div class="grafik" id="npv-akis"></div>
+              <div class="npv-lejant"><span><i class="l-yil"></i>yıllık net nakit</span><span><i class="l-bugun"></i>bugünkü değeri</span><span><i class="l-birikim"></i>birikimli bugünkü değer (sonu = NPV)</span></div>
+            </div>
+            <div class="npv-ayarlar">
+              <h4>Varsayımları değiştir</h4>
+              <p>Kaydırıcılar Monte Carlo testindeki aralıklarda hareket eder.</p>
+              <div id="npv-kaydiricilar"></div>
+              <button type="button" class="dugme ikincil tam" id="npv-sifirla">Taban değerlere dön</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="a-izgara npv-alt-izgara">
+          <section class="a-kart">
+            <div class="a-kart-bas"><div class="a-baslik-satir"><span class="a-ikon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h7M8 12h4M3 17h9"/><path d="M12 7h7M12 12h5M12 17h3"/></svg></span><h3>Hangi varsayım sonucu en çok değiştiriyor?</h3></div>
+              <p>Her varsayım tek başına aralığının iki ucuna çekildiğinde 848 çatının toplam NPV'si (milyar TL). Diğerleri taban değerinde kalır.</p></div>
+            <div class="grafik" id="npv-tornado"></div>
+          </section>
+          <section class="a-kart">
+            <div class="a-kart-bas"><div class="a-baslik-satir"><span class="a-ikon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16M4 14h16M10 4v16"/></svg></span><h3>Varsayımlar ve kaynakları</h3></div>
+              <p>Taban değer ve Monte Carlo testinde denenen aralık.</p></div>
+            <table class="npv-tablo" id="npv-tablo"></table>
+          </section>
+        </div>
+        <p class="npv-not">Sonuçlar gösterge niteliğindedir. Vergiler ve teşvikler, yasal kurulum sınırı ve sözleşme gücü hesaba katılmadı. Birim maliyet kurulumcu fiyatlarından derlendi; kesin değer için firma teklifi gerekir.</p>
+        <div class="yontem-alt">
+          <div>
+            <h3>Veri kaynakları</h3>
+            <dl class="kaynaklar"><div><dt>OpenStreetMap</dt><dd>bina ayak izleri</dd></div><div><dt>Microsoft Building Footprints</dt><dd>eksik binalar</dd></div><div><dt>Esri World Imagery</dt><dd>uydu görüntüsü</dd></div><div><dt>PVGIS v5.3</dt><dd>güneş üretimi</dd></div><div><dt>EPDK tarifeleri</dt><dd>elektrik fiyatı</dd></div><div><dt>TCMB kurları</dt><dd>döviz kuru</dd></div></dl>
+          </div>
+          <div>
+            <h3 data-i18n="yt_ekip">Proje ekibi</h3>
+            <p class="kisiler">Bilal Tarık Demir · Yiğit Eren Yıldırım · Yavuz Acer · Dorukhan Turhan</p>
+            <h3 data-i18n="yt_danisman">Danışman</h3>
+            <p class="kisiler" data-i18n="yt_unvan">Doç. Dr. Emine Uçar</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="alt">
+    <div class="kap alt-ic">
+      <span class="alt-marka"><svg class="logo kucuk"><use href="#logo"/></svg><span class="marka-ad">Çatı<span>Güneş</span></span></span>
+      <span><a href="../" class="alt-baglanti">Proje tanıtımı</a> · İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri · MIS412 Bitirme Projesi · 2026</span>
+    </div>
+  </footer>
+
+  <div class="a-ipucu" id="a-ipucu" hidden></div>
+
+  <script>
+    // acilis ekraninda takilip kalmasin: hata olursa ya da 20 sn icinde acilmazsa sebebi yazilir
+    (function () {
+      function goster(m) {
+        var a = document.getElementById("acilis");
+        if (!a || a.classList.contains("bitti")) return;
+        a.querySelector(".acilis-alt").textContent = m;
+        var c = a.querySelector(".acilis-cubuk"); if (c) c.remove();
+      }
+      window.addEventListener("error", function (e) { goster(t("sayfa_hata") + (e.message || t("dosya_yok")) + t("sayfa_hata_son")); });
+      setTimeout(function () { goster(t("sayfa_zaman")); }, 20000);
+    })();
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+    // birinci kaynak yanit vermezse harita kutuphanesi ikinci kaynaktan yuklenir
+    if (!window.L) {
+      document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">');
+      document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');
+    }
+  </script>
+  <script src="app.js?v=deneme8"></script>
+  <script src="npv.js?v=deneme8"></script>
+</body>
+</html>

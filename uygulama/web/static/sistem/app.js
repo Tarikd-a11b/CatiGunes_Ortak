@@ -2,6 +2,7 @@
 // Dil: i18n.js (DIL, EN, t). Sabit metinler orada; buradaki kisa metinler dl(turkce, ingilizce) ile.
 const dl = (turkce, ingilizce) => (EN ? ingilizce : turkce);
 sayfayiCevir();
+metinleriCevir();
 document.querySelectorAll("#dil-sec button").forEach((b) => {
   b.classList.toggle("secili", b.dataset.dil === DIL);
   b.setAttribute("aria-pressed", b.dataset.dil === DIL);
@@ -174,7 +175,8 @@ function poligonStili(p) {
     weight: secili ? 3 : vurgu && icinde ? 2 : 0.7,
     opacity: icinde || secili ? 0.95 : 0.3,
     fillColor: renk(p),
-    fillOpacity: !icinde ? 0.1 : gesMi(p) ? 0.6 : dolu ? 0.45 : 0.78,
+    // tam ekranda secili catinin dolgusu acilir: altindaki gercek cati gorunsun
+    fillOpacity: !icinde ? 0.1 : secili && haritaKap.classList.contains("tam-ekran") ? 0.18 : gesMi(p) ? 0.6 : dolu ? 0.4 : 0.78,
   };
 }
 
@@ -231,8 +233,14 @@ function catilariCiz() {
     for (const k of [g, nokta]) {
       k.bindTooltip(ipucu(p), ipucuAyar);
       k.on("click", () => catiSec(p.cati_id, false));
-      k.on("mouseover", () => k.setStyle({ weight: 3, color: SECIM_RENK }));
-      k.on("mouseout", () => k.setStyle(k === g ? poligonStili(p) : noktaStili(p)));
+      k.on("mouseover", () => {
+        k.setStyle({ weight: 3, color: SECIM_RENK });
+        document.querySelector(`#liste li[data-id="${p.cati_id}"]`)?.classList.add("haritada");
+      });
+      k.on("mouseout", () => {
+        k.setStyle(k === g ? poligonStili(p) : noktaStili(p));
+        document.querySelector(`#liste li[data-id="${p.cati_id}"]`)?.classList.remove("haritada");
+      });
     }
     poligonKatmani.addLayer(g);
     noktaKatmani.addLayer(nokta);
@@ -256,7 +264,7 @@ function sigdir(sinir, ucus, maxZoom = 18) {
   const detayAcik = haritaKap.classList.contains("detay-acik");
   const ayar = telefon()
     ? { maxZoom, paddingTopLeft: [20, 60], paddingBottomRight: [20, detayAcik ? haritaKap.clientHeight * 0.6 + 20 : 60] }
-    : { maxZoom, paddingTopLeft: [30, 60], paddingBottomRight: [detayAcik ? DETAY_GENISLIK + 30 : 30, 60] };
+    : { maxZoom, paddingTopLeft: [30, 60], paddingBottomRight: [detayAcik ? (detay.offsetWidth || DETAY_GENISLIK) + 40 : 30, 60] };
   if (ucus) harita.flyToBounds(sinir, { ...ayar, duration: 0.9 });
   else harita.fitBounds(sinir, ayar);
 }
@@ -296,17 +304,41 @@ function bolgeleriCiz(veri) {
 const detay = document.getElementById("detay");
 const detayIcerik = document.getElementById("detay-icerik");
 
+// oneri 5: catiya tiklayinca harita tam ekrana gecer, bilgiler yanda acilir
+const lejantEl = document.querySelector(".lejant");
+const lejantYeri = document.getElementById("lejant-yeri");
+const tamEkranda = () => haritaKap.classList.contains("tam-ekran");
+function tamEkranAc() {
+  if (tamEkranda()) return;
+  haritaKap.classList.add("tam-ekran");
+  document.body.classList.add("tam-ekran-acik");
+  haritaKap.append(lejantEl);
+  harita.setMaxBounds(null); // tam ekranda sinir kisiti ucusu yarida kesiyordu
+  harita.invalidateSize();
+  harita.scrollWheelZoom.enable();
+}
+function tamEkranKapat() {
+  if (!tamEkranda()) return;
+  haritaKap.classList.remove("tam-ekran");
+  document.body.classList.remove("tam-ekran-acik");
+  lejantYeri.append(lejantEl);
+  harita.invalidateSize();
+  if (catiSiniri) harita.setMaxBounds(catiSiniri.pad(0.12));
+  harita.scrollWheelZoom.disable();
+}
+
 async function catiSec(id, yaklas) {
   if (!katmanlar.has(id) && tumVeri) filtreUygula("", true); // cati filtre yuzunden gizliyse goster
   seciliId = id;
+  tamEkranAc();
   detay.hidden = false;
   haritaKap.classList.add("detay-acik");
   detay.scrollTop = 0;
   stilleriYenile();
   const k = katmanlar.get(id);
-  if (yaklas && k) sigdir(k.poligon.getBounds(), true);
-  else if (k && harita.getZoom() < POLIGON_ESIGI) sigdir(k.poligon.getBounds(), true, 17);
-  document.querySelectorAll("#liste li").forEach((li) => li.classList.toggle("secili", Number(li.dataset.id) === id));
+  if (k) sigdir(k.poligon.getBounds(), true, 18); // her secimde catiya yakin cekim
+  document.querySelectorAll("#liste li[data-id]").forEach((li) => li.classList.toggle("secili", Number(li.dataset.id) === id));
+  listedeGoster(id);
   detayIcerik.innerHTML = `<div class="d-ust"><p class="d-alt">${t("yukleniyor")}</p></div>`;
   try {
     const c = await getir("/api/catilar/" + id);
@@ -323,10 +355,12 @@ function detayKapat() {
   detay.hidden = true;
   haritaKap.classList.remove("detay-acik");
   seciliId = null;
+  tamEkranKapat();
   stilleriYenile();
-  document.querySelectorAll("#liste li").forEach((li) => li.classList.remove("secili"));
+  document.querySelectorAll("#liste li[data-id]").forEach((li) => li.classList.remove("secili"));
 }
 document.getElementById("detay-kapat").addEventListener("click", detayKapat);
+document.getElementById("tam-ekran-cik").addEventListener("click", detayKapat);
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   detayKapat();
@@ -398,10 +432,10 @@ function kartHtml(c) {
 
   if (c.aciklama) {
     // yorumlar simdilik yalniz Turkce uretildi; Ingilizce sayfada bu belirtilir
-    const bas = [["ozet", "Özet"], ["sira_nedeni", "Sıradaki yeri"], ["belirsizlik", `${ON_BIN} senaryo testi`], ["veri_guvenilirligi", "Veri"]];
+    const bas = [["ozet", dl("Özet", "Summary")], ["sira_nedeni", dl("Sıradaki yeri", "Rank")], ["belirsizlik", dl(`${ON_BIN} senaryo testi`, `${ON_BIN}-scenario test`)], ["veri_guvenilirligi", dl("Veri", "Data")]];
     h += `<div class="d-aciklama">
       <div class="d-aciklama-bas"><span>${dl("Yorum", "Commentary")}</span><small>${dl("yapay zekâ ile veritabanından üretildi", "generated by AI from the database · Turkish only for now")}</small></div>
-      <div lang="tr">${bas.map(([k, ad]) => `<div class="d-yorum"><b>${ad}</b><p>${kacis(c.aciklama[k])}</p></div>`).join("")}</div>
+      <div lang="tr">${bas.map(([k, ad]) => `<div class="d-yorum"><b lang="${DIL}">${ad}</b><p>${kacis(c.aciklama[k])}</p></div>`).join("")}</div>
       <p class="d-varsayim">${dl("Hesap, üretilen elektriğin tamamının binada kullanıldığını varsayar; NPV bu yüzden bir üst değer olarak okunmalıdır.",
         "The calculation assumes all generated electricity is used in the building, so the NPV should be read as an upper bound.")}</p>
     </div>`;
@@ -456,7 +490,100 @@ function girisGostergeleri() {
   document.getElementById("h-mwp").innerHTML = `${tr(t.mwp, 1)}<small>MWp</small>`;
   document.getElementById("h-gwh").innerHTML = `${tr(t.gwh, 1)}<small>${dl("GWh/yıl", "GWh/yr")}</small>`;
   document.getElementById("h-npv").innerHTML = `${npvS}<small>${npvB}</small>`;
+  payCubuklari();
 }
+
+// oneri 2: her rakamin altinda neyin payindan olustugu (veriden hesaplanir)
+function payCiz(hedef, parcalar) {
+  const top = parcalar.reduce((t, x) => t + x.d, 0) || 1;
+  const p = parcalar.filter((x) => x.d > 0);
+  document.getElementById(hedef).innerHTML =
+    `<div class="g-pay-cubuk">${p.map((x) => `<i style="width:${(x.d / top) * 100}%;background:${x.renk}"></i>`).join("")}</div>
+     <div class="g-pay-yazi">${p.map((x) => `<span><i style="background:${x.renk}"></i>${x.ad} <b>${x.yazi ?? yuzde((x.d / top) * 100)}</b></span>`).join("")}</div>`;
+}
+function payCubuklari() {
+  const say = { panel_yok: 0, kismi_panel_dusuldu: 0, tam_dolu: 0 };
+  tumVeri.features.forEach((f) => { say[f.properties.panel_durumu]++; });
+  payCiz("p-cati", [
+    { ad: dl("Panelsiz", "No panels"), d: say.panel_yok, yazi: tr(say.panel_yok), renk: "#fbbf24" },
+    { ad: dl("Kısmi panel", "Partly panelled"), d: say.kismi_panel_dusuldu, yazi: tr(say.kismi_panel_dusuldu), renk: "#7cb342" },
+    { ad: dl("Dolu", "Fully panelled"), d: say.tam_dolu, yazi: tr(say.tam_dolu), renk: GES_RENK },
+  ]);
+  const grupTop = (alan) => {
+    const g = { sanayi: 0, kamu: 0, diger: 0 };
+    ozetVeri.satirlar.forEach((s) => {
+      const k = s.tur === "sanayi" ? "sanayi" : GRUP_TURLER.kamu.includes(s.tur) ? "kamu" : "diger";
+      g[k] += Number(s[alan] || 0);
+    });
+    return [
+      { ad: dl("Sanayi", "Industrial"), d: g.sanayi, renk: GRUP_RENK.sanayi },
+      { ad: dl("Kamu", "Public"), d: g.kamu, renk: "#38bdf8" },
+      { ad: dl("Diğer", "Other"), d: g.diger, renk: GRUP_RENK.diger },
+    ];
+  };
+  payCiz("p-mwp", grupTop("mwp"));
+  payCiz("p-gwh", grupTop("gwh_yil"));
+  payCiz("p-npv", grupTop("npv_milyon_tl"));
+}
+
+// oneri 1: karsilama gorseli. Catilarin kendi sekilleri NPV rengiyle cizilir
+// (ayni veri, ayni renk skalasi; disaridan gorsel yok).
+function girisGorseli(animasyon = true) {
+  const kap = document.getElementById("giris-gorsel");
+  const cv = kap.querySelector("canvas");
+  if (!cv) return; // giris artik hazir uydu gorseli kullaniyor
+  const G = kap.clientWidth, Y = kap.clientHeight;
+  if (!G || !Y) return;
+  const oran = window.devicePixelRatio || 1;
+  cv.width = G * oran; cv.height = Y * oran;
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(oran, 0, 0, oran, 0, 0);
+
+  const halkalar = (geo) => (geo.type === "Polygon" ? [geo.coordinates] : geo.coordinates);
+  // cekirdek alan: OSB'nin yogun kismi (daginik kamu binalari kirpilir)
+  const merkez = [], hepsi = [];
+  tumVeri.features.forEach((f) => {
+    const dis = halkalar(f.geometry)[0][0];
+    const x = dis.reduce((t, c) => t + c[0], 0) / dis.length, y = dis.reduce((t, c) => t + c[1], 0) / dis.length;
+    merkez.push([x, y]); hepsi.push(f);
+  });
+  const yuzde = (d, q) => { const s = [...d].sort((a, b) => a - b); return s[Math.floor(q * (s.length - 1))]; };
+  const xs = merkez.map((m) => m[0]), ys = merkez.map((m) => m[1]);
+  const x0 = yuzde(xs, 0.04), x1 = yuzde(xs, 0.96), y0 = yuzde(ys, 0.04), y1 = yuzde(ys, 0.96);
+  const kx = Math.cos(((y0 + y1) / 2) * Math.PI / 180);
+  const genis = (x1 - x0) * kx, yuksek = y1 - y0;
+  const olcek = Math.min((G * 0.92) / genis, (Y * 1.05) / yuksek);
+  const ox = G - genis * olcek - G * 0.02, oy = (Y - yuksek * olcek) / 2;
+  const px = (c) => [ox + (c[0] - x0) * kx * olcek, oy + (y1 - c[1]) * olcek];
+
+  // dusuk NPV once, yuksek NPV en ustte cizilir
+  const sirali = hepsi.sort((a, b) => (a.properties.npv_tl ?? -1) - (b.properties.npv_tl ?? -1));
+  const ciz = (f) => {
+    ctx.beginPath();
+    halkalar(f.geometry).forEach((poli) => poli.forEach((halka) => {
+      halka.forEach((c, i) => { const [x, y] = px(c); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.closePath();
+    }));
+    const r = renk(f.properties);
+    ctx.fillStyle = r; ctx.shadowColor = r; ctx.shadowBlur = f.properties.panel_durumu === "tam_dolu" ? 0 : 8;
+    ctx.globalAlpha = f.properties.panel_durumu === "tam_dolu" ? 0.45 : 0.95;
+    ctx.fill();
+  };
+  ctx.clearRect(0, 0, G, Y);
+  const azHareket = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!animasyon || azHareket) { sirali.forEach(ciz); return; }
+  let i = 0;
+  const parca = Math.ceil(sirali.length / 60); // ~1 saniyede tum catilar belirir
+  (function adim() {
+    for (const son = Math.min(i + parca, sirali.length); i < son; i++) ciz(sirali[i]);
+    if (i < sirali.length) requestAnimationFrame(adim);
+  })();
+}
+let gorselZamani = null;
+window.addEventListener("resize", () => {
+  clearTimeout(gorselZamani);
+  gorselZamani = setTimeout(() => tumVeri && girisGorseli(false), 200);
+});
 
 function aracOzeti() {
   const t = ozetToplam(durum.grup);
@@ -470,42 +597,145 @@ function lejantCiz() {
 }
 
 // ---- oncelik listesi ------------------------------------------------
+// Tek tablo: her satirda olasi aralik (P10-P90, senaryolarin %80'i) bandi ve hesaplanan deger noktasi.
+// Butun satirlar ayni eksende: catilar gozle karsilastirilabilir.
+const OLCUTLER = {
+  npv: {
+    birim: BIRIM.milyon, bol: 1e6, d: 1, deger: (c) => c.npv_tl, alt: (c) => c.npv_p10, ust: (c) => c.npv_p90,
+    aciklama: dl("25 yılda bugünkü parayla net kazanç", "Net gain over 25 years in today's money"),
+  },
+  npv_kwp: {
+    birim: dl("bin TL / kWp", "thousand TL / kWp"), bol: 1e3, d: 1, deger: (c) => c.npv_tl / c.kwp, alt: (c) => c.npv_p10 / c.kwp, ust: (c) => c.npv_p90 / c.kwp,
+    aciklama: dl("Kurulan her kWp panelin getirisi", "Return on each installed kWp of panels"),
+  },
+  uretim: {
+    birim: dl("GWh / yıl", "GWh / yr"), bol: 1e6, d: 2, deger: (c) => c.kwh_yil, alt: null, ust: null,
+    aciklama: dl("Bir yılda üretilecek elektrik", "Electricity generated in a year"),
+  },
+};
+const LISTE_ADIM = 25, LISTE_EN_COK = 100;
+let listeVeri = [];
+let listeOlcut = "npv";
+let listeLimit = LISTE_ADIM;
+let listeIstek = 0;
+
+// sira saglamligi: 10.000 senaryoda listede kalma orani -> 0-3 nokta
+const saglamNokta = (oran) => (oran >= 0.9 ? 3 : oran >= 0.6 ? 2 : oran >= 0.3 ? 1 : 0);
+
+function potansiyelliSayisi() {
+  if (!tumVeri) return 0;
+  return tumVeri.features.filter((f) => f.properties.sira_npv != null && (!durum.grup || f.properties.grup === durum.grup)).length;
+}
+
+// ayni kurumun birden fazla catisi listede varsa "(çatı 2)" gibi ayrilir
+function listeAdlari(liste) {
+  const toplam = new Map(), sayac = new Map();
+  liste.forEach((c) => c.kurum_ad && toplam.set(c.kurum_ad, (toplam.get(c.kurum_ad) || 0) + 1));
+  return liste.map((c) => {
+    if (!c.kurum_ad) return `${TUR_AD[c.tur]} ${c.cati_id}`;
+    if (toplam.get(c.kurum_ad) < 2) return c.kurum_ad;
+    const n = (sayac.get(c.kurum_ad) || 0) + 1;
+    sayac.set(c.kurum_ad, n);
+    return `${c.kurum_ad} (${dl("çatı", "roof")} ${n})`;
+  });
+}
+
 async function listeCiz() {
-  const g = durum.grup;
+  const g = durum.grup, o = OLCUTLER[listeOlcut];
+  const istek = ++listeIstek;
   const baslik = EN
     ? { "": "Priority ranking", sanayi: "Industrial priority ranking", kamu: "Public priority ranking" }
     : { "": "Öncelik sıralaması", sanayi: "Sanayi öncelik sırası", kamu: "Kamu öncelik sırası" };
   document.getElementById("liste-baslik").textContent = baslik[g] || baslik[""];
-  document.getElementById("liste-rozet-aciklama").textContent = ORAN_ACIKLAMA[g] || ORAN_ACIKLAMA[""];
-  const yol = "/api/siralama?olcut=npv&limit=25" + (g === "sanayi" || g === "kamu" ? "&grup=" + g : "");
+  document.getElementById("liste-olcut-aciklama").textContent = o.aciklama;
+  document.querySelectorAll("#liste-olcut button").forEach((b) => b.classList.toggle("secili", b.dataset.olcut === listeOlcut));
+  const npvMi = listeOlcut === "npv";
+  document.getElementById("liste-aciklama").innerHTML = o.alt
+    ? `<span><i class="ak-cubuk"></i>${dl("olası aralık", "likely range")}</span><span><i class="ak-nokta"></i>${dl("hesaplanan", "calculated")}</span>` +
+      (npvMi ? `<span><b class="ak-saglam">%</b>${dl(`${ORAN_KISA[g] || ORAN_KISA[""]} kalma`, `share ${ORAN_KISA[g] || ORAN_KISA[""]}`)}</span>` : "")
+    : `<span><i class="ak-cubuk dolu"></i>${dl("yıllık üretim", "annual generation")}</span>`;
+
+  const yol = `/api/siralama?olcut=${listeOlcut}&limit=${listeLimit}` + (g === "sanayi" || g === "kamu" ? "&grup=" + g : "");
   const liste = await getir(yol);
-  // butun satirlar ayni olcekte: aralik cubuklari birbiriyle karsilastirilabilir
-  const olcekAlt = Math.min(0, ...liste.map((c) => c.npv_p10));
-  const olcekUst = Math.max(1, ...liste.map((c) => Math.max(c.npv_p90, c.npv_tl)));
+  if (istek !== listeIstek) return; // bu arada filtre/olcut degisti
+  listeVeri = liste;
+  const adlar = listeAdlari(liste);
+
+  const v = (c) => o.deger(c) / o.bol;
+  const enAz = Math.min(0, ...liste.map((c) => (o.alt ? o.alt(c) / o.bol : 0)));
+  const enCok = Math.max(1e-9, ...liste.map((c) => Math.max(v(c), o.ust ? o.ust(c) / o.bol : 0)));
+  const adim = adimSec(enCok - enAz, 4);
+  const olcekAlt = Math.floor(enAz / adim) * adim, olcekUst = enCok * 1.02; // eksen en buyuk degerde biter, bos alan kalmaz
   const konum = (x) => ((x - olcekAlt) / (olcekUst - olcekAlt)) * 100;
+  const tikler = [];
+  for (let t = olcekAlt; t <= olcekUst + adim * 1e-6; t += adim) tikler.push(t);
+  const ondalik = adim < 1 ? (adim < 0.1 ? 2 : 1) : 0;
+
+  const eksen = `<li class="ls-eksen" aria-hidden="true"><span></span><span class="ls-eksen-iz">
+      ${tikler.map((t) => `<span style="left:${konum(t)}%">${tr(t, ondalik)}</span>`).join("")}
+      <em>${o.birim}</em></span><span></span></li>`;
+
   const ol = document.getElementById("liste");
-  ol.innerHTML = liste.map((c) => {
+  ol.innerHTML = eksen + liste.map((c, i) => {
     const oran = g ? c.grup_ilk_orani : c.ilk100_orani;
-    const sinif = oran >= 0.9 ? "guclu" : oran >= 0.5 ? "orta" : "";
-    return `
-    <li data-id="${c.cati_id}" class="${c.cati_id === seciliId ? "secili" : ""}">
-      <span class="sira-no">${c.sira}</span>
-      <span class="liste-orta">
-        <span class="liste-ad">${kacis(c.kurum_ad || `${TUR_AD[c.tur]} ${c.cati_id}`)}</span>
-        <span class="liste-alt">${c.kurum_ad ? TUR_AD[c.tur] + " · " : ""}${guc(c.kwp)} · ${dl(`${c.geri_odeme_yil} yılda geri öder`, `pays back in ${c.geri_odeme_yil} years`)}</span>
-        <span class="liste-aralik" title="${dl("Olası NPV aralığı", "Likely NPV range")}: ${aralikYazi(c.npv_p10, c.npv_p90)}">
-          <i class="bant" style="left:${konum(c.npv_p10)}%;width:${konum(c.npv_p90) - konum(c.npv_p10)}%"></i>
-          <i class="temel" style="left:${konum(c.npv_tl)}%"></i>
-        </span>
-      </span>
-      <span class="liste-deger">
-        <span>${tr(c.npv_tl / 1e6, 1)}<small>${BIRIM.milyon}</small></span>
-        <span class="rozet ${sinif}" title="${dl(`${ORAN_KISA[g] || ORAN_KISA[""]} kalma oranı`, `Share of scenarios ${ORAN_KISA[g] || ORAN_KISA[""]}`)}: ${yuzde(oran * 100)} (${ON_BIN} ${dl("senaryo", "scenarios")})">${yuzde(oran * 100)}</span>
-      </span>
+    const n = saglamNokta(oran);
+    const grup = c.grup === "kamu" ? "kamu" : c.grup === "sanayi" ? "sanayi" : "diger";
+    const iz = o.alt
+      ? `<i class="ls-bant" style="left:${konum(o.alt(c) / o.bol)}%;width:${konum(o.ust(c) / o.bol) - konum(o.alt(c) / o.bol)}%"></i>
+         <i class="ls-nokta" style="left:${konum(v(c))}%"></i>`
+      : `<i class="ls-cubuk" style="width:${konum(v(c))}%"></i>`;
+    const kisa = [c.kurum_ad ? TUR_AD[c.tur] : null, guc(c.kwp), dl(`${c.geri_odeme_yil} yılda geri öder`, `pays back in ${c.geri_odeme_yil} years`)].filter(Boolean).join(" · ");
+    const meta = `${dl("olası NPV", "likely NPV")} ${aralikYazi(c.npv_p10, c.npv_p90)}`;
+    return `<li data-id="${c.cati_id}" class="g-${grup}${c.cati_id === seciliId ? " secili" : ""}" tabindex="0">
+      <span class="sira-no">${i + 1}</span>
+      <span class="ls-ad"><i class="ls-grup" title="${grup === "kamu" ? dl("Kamu", "Public") : grup === "sanayi" ? dl("Sanayi", "Industrial") : dl("Diğer", "Other")}"></i>${kacis(adlar[i])}</span>
+      <b class="ls-deger">${tr(v(c), o.d)}</b>
+      <span class="ls-kisa">${kisa}</span>
+      <span class="ls-iz">${iz}</span>
+      <span class="ls-saglam s${n}" title="${npvMi ? `${dl(`${ORAN_KISA[g] || ORAN_KISA[""]} kalma oranı`, `Share of scenarios ${ORAN_KISA[g] || ORAN_KISA[""]}`)}: ${yuzde(oran * 100)} (${ON_BIN} ${dl("senaryo", "scenarios")})` : ""}">${npvMi ? yuzde(oran * 100) : ""}</span>
+      <span></span>
+      <span class="ls-meta">${meta}</span>
     </li>`;
   }).join("");
-  ol.querySelectorAll("li").forEach((li) => li.addEventListener("click", () => catiSec(Number(li.dataset.id), true)));
+
+  ol.querySelectorAll("li[data-id]").forEach((li) => {
+    const id = Number(li.dataset.id);
+    li.addEventListener("click", () => catiSec(id, true));
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter") catiSec(id, true); });
+    li.addEventListener("mouseenter", () => haritadaParlat(id, true));
+    li.addEventListener("mouseleave", () => haritadaParlat(id, false));
+  });
+
+  const toplamSayi = potansiyelliSayisi();
+  const dahaVar = liste.length === listeLimit && listeLimit < LISTE_EN_COK && liste.length < toplamSayi;
+  document.getElementById("liste-alt-bilgi").innerHTML =
+    `<span><b>${tr(liste.length)}</b> / ${tr(toplamSayi)} ${dl("çatı", "roofs")}</span>` +
+    (dahaVar ? `<button type="button" id="liste-daha">${dl(`${LISTE_ADIM} çatı daha göster`, `Show ${LISTE_ADIM} more roofs`)}</button>` : "");
+  document.getElementById("liste-daha")?.addEventListener("click", () => { listeLimit += LISTE_ADIM; listeCiz(); });
 }
+
+// listedeki satirin uzerine gelince haritadaki cati parlar
+function haritadaParlat(id, acik) {
+  const k = katmanlar.get(id);
+  if (!k || id === seciliId) return;
+  for (const kat of [k.poligon, k.nokta]) {
+    if (acik) { kat.setStyle({ weight: 3, color: SECIM_RENK, opacity: 1 }); kat.bringToFront(); }
+    else kat.setStyle(kat === k.poligon ? poligonStili(k.p) : noktaStili(k.p));
+  }
+}
+
+// haritadaki cati secilince listede kendi satirina kaydir (sayfa kaymaz, yalniz liste)
+function listedeGoster(id) {
+  const ol = document.getElementById("liste");
+  const li = ol.querySelector(`li[data-id="${id}"]`);
+  if (!li) return;
+  const hedef = li.offsetTop - ol.clientHeight / 2 + li.offsetHeight / 2;
+  ol.scrollTo({ top: Math.max(0, hedef), behavior: "smooth" });
+}
+
+document.querySelectorAll("#liste-olcut button").forEach((b) =>
+  b.addEventListener("click", () => { listeOlcut = b.dataset.olcut; listeLimit = LISTE_ADIM; listeCiz(); })
+);
 
 function filtreUygula(grup, gesGoster = durum.gesGoster, uygunDegilGoster = durum.uygunDegilGoster) {
   durum.grup = grup;
@@ -516,6 +746,7 @@ function filtreUygula(grup, gesGoster = durum.gesGoster, uygunDegilGoster = duru
   document.getElementById("ges-goster").checked = gesGoster;
   catilariCiz();
   aracOzeti();
+  listeLimit = LISTE_ADIM;
   listeCiz();
 }
 
@@ -555,6 +786,9 @@ let analizGrup = "";
 let butceOlcut = "npv";
 
 const adi = (c) => c.kurum_ad || `${TUR_AD[c.tur]} ${c.cati_id}`;
+// dar yerlerde uzun kurum adlarini kisaltir (tam ad ipucunda kalir)
+const KISALTMA = [["İzmir Kâtip Çelebi Üniversitesi", "İKÇÜ"], ["Eğitim ve Araştırma Hastanesi", "EAH"], ["Devlet Hastanesi", "DH"]];
+const kisaAd = (ad) => KISALTMA.reduce((a, [uzun, kisa]) => a.replace(uzun, kisa), ad);
 const ort = (dizi, f) => dizi.reduce((t, x) => t + f(x), 0) / Math.max(dizi.length, 1);
 const toplam = (dizi, f) => dizi.reduce((t, x) => t + f(x), 0);
 const analizSatirlari = () => analizVeri.filter((c) => !analizGrup || c.grup === analizGrup);
@@ -611,25 +845,94 @@ function bulgulariCiz() {
   const saglam = s.filter((c) => oranAl(c) >= 0.9).length;
   const liste = ORAN_KISA[analizGrup] || ORAN_KISA[""];
   const catiK = dl("çatı", "roofs");
+
+  // mini gorsel 1: birikimli NPV egrisi, yari noktasi isaretli
+  const W = 96, H = 44;
+  let b2 = 0;
+  const pay = [0, ...sirali.map((c) => (b2 += c.npv_tl) / npvToplam)];
+  const adimN = Math.max(1, Math.floor(pay.length / 60));
+  const nk = pay.filter((_, i) => i % adimN === 0 || i === pay.length - 1)
+    .map((p, j, a) => `${((j / (a.length - 1)) * W).toFixed(1)},${(H - 2 - p * (H - 6)).toFixed(1)}`);
+  const yx = (yari / s.length) * W, yy = H - 2 - 0.5 * (H - 6);
+  const mini1 = `<svg class="bulgu-mini" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+    <path d="M0,${H - 2} L${nk.join(" L")} L${W},${H - 2} Z" fill="url(#mini-dolgu)"/>
+    <path class="mini-cizgi" pathLength="1" d="M${nk.join(" L")}" fill="none" stroke="#ea580c" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="${yx}" x2="${yx}" y1="${yy}" y2="${H - 2}" stroke="#fdba74" stroke-dasharray="2 2"/>
+    <circle cx="${yx}" cy="${yy}" r="3.5" fill="#ea580c" stroke="#fff" stroke-width="1.5"/></svg>`;
+
+  // mini gorsel 2: karli kalan catilarin payi (halka)
+  const oranK = s.length ? karli / s.length : 0, r = 17, cevre = 2 * Math.PI * r;
+  const mini2 = `<svg class="bulgu-mini halka" viewBox="0 0 44 44" aria-hidden="true">
+    <circle cx="22" cy="22" r="${r}" fill="none" stroke="#fde7d4" stroke-width="6"/>
+    <circle class="mini-halka" cx="22" cy="22" r="${r}" fill="none" stroke="url(#mini-gunes)" stroke-width="6" stroke-linecap="round"
+      stroke-dasharray="${(oranK * cevre).toFixed(1)} ${cevre.toFixed(1)}" style="--cevre:${cevre.toFixed(1)}" transform="rotate(-90 22 22)"/>
+    <text x="22" y="25.5" text-anchor="middle">${yuzde(oranK * 100)}</text></svg>`;
+
+  // mini gorsel 3: esik rozeti (listelerdeki yesil yuzdeyle ayni dil)
+  const mini3 = `<div class="bulgu-mini seviye" aria-hidden="true"><b>${dl("%90+", "90%+")}</b><small>${dl("senaryoda", "of scenarios")}</small></div>`;
+
   document.getElementById("a-bulgular").innerHTML = `
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <linearGradient id="mini-dolgu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f97316" stop-opacity=".28"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></linearGradient>
+      <linearGradient id="mini-gunes" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+    </defs></svg>
     <div class="bulgu">
-      <div class="bulgu-etiket">${dl("Yoğunlaşma", "Concentration")}</div>
-      <div class="bulgu-deger">${tr(yari)}<small>${catiK}</small></div>
+      <div class="bulgu-ust"><div><div class="bulgu-etiket">${dl("Yoğunlaşma", "Concentration")}</div>
+      <div class="bulgu-deger"><span data-sayac="${yari}">${tr(yari)}</span><small>${catiK}</small></div></div>${mini1}</div>
       <div class="bulgu-metin">${dl(`Toplam NPV'nin yarısını tek başına oluşturuyor. Bu, ${tr(s.length)} çatının yalnızca %${tr((yari / s.length) * 100, 0)} kadarı.`,
         `These roofs alone make up half of the total NPV. That is only ${tr((yari / s.length) * 100, 0)}% of the ${tr(s.length)} roofs.`)}</div>
     </div>
     <div class="bulgu">
-      <div class="bulgu-etiket">${dl(`${ON_BIN} senaryo testi`, `${ON_BIN}-scenario test`)}</div>
-      <div class="bulgu-deger">${tr(karli)}<small>/ ${tr(s.length)} ${catiK}</small></div>
-      <div class="bulgu-metin">${dl("Maliyet, kur, fiyat ve faiz değiştirilen senaryoların en az %90'ında kârlı kalıyor.",
-        "Stay profitable in at least 90% of the scenarios that vary cost, exchange rate, price and interest rate.")}</div>
+      <div class="bulgu-ust"><div><div class="bulgu-etiket">${dl(`${ON_BIN} senaryo testi`, `${ON_BIN}-scenario test`)}</div>
+      <div class="bulgu-deger"><span data-sayac="${karli}">${tr(karli)}</span><small>/ ${tr(s.length)} ${catiK}</small></div></div>${mini2}</div>
+      <div class="bulgu-metin">${dl(`Çatıların %${tr(oranK * 100, 0)} kadarı; maliyet, kur, fiyat ve faiz değiştirilen senaryoların en az %90'ında kârlı kalıyor.`,
+        `${tr(oranK * 100, 0)}% of the roofs stay profitable in at least 90% of the scenarios that vary cost, exchange rate, price and interest rate.`)}</div>
     </div>
     <div class="bulgu">
-      <div class="bulgu-etiket">${dl("Her koşulda öncelikli", "Priority in every scenario")}</div>
-      <div class="bulgu-deger">${tr(saglam)}<small>${catiK}</small></div>
+      <div class="bulgu-ust"><div><div class="bulgu-etiket">${dl("Her koşulda öncelikli", "Priority in every scenario")}</div>
+      <div class="bulgu-deger"><span data-sayac="${saglam}">${tr(saglam)}</span><small>${catiK}</small></div></div>${mini3}</div>
       <div class="bulgu-metin">${dl(`Senaryoların en az %90'ında ${liste} kalıyor. Varsayımlar değişse de öncelikleri bozulmuyor.`,
         `Stay ${liste} in at least 90% of the scenarios. Their priority holds even when the assumptions change.`)}</div>
     </div>`;
+  sayaclariBaslat(document.getElementById("a-bulgular"));
+}
+
+// -- kaydirinca canlanma: kartlar belirir, sayilar artar, cubuklar dolar
+const hareketAz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let analizGoruldu = false;
+function sayaclariBaslat(kap) {
+  if (hareketAz || !analizGoruldu) { if (!analizGoruldu && !hareketAz) kap.querySelectorAll("[data-sayac]").forEach((e) => (e.textContent = "0")); return; }
+  kap.querySelectorAll("[data-sayac]").forEach((e) => {
+    const hedef = Number(e.dataset.sayac), bas = performance.now(), sure = 900;
+    (function ad(t) {
+      const k = Math.min(1, (t - bas) / sure), e3 = 1 - Math.pow(1 - k, 3);
+      e.textContent = tr(Math.round(hedef * e3));
+      if (k < 1) requestAnimationFrame(ad);
+    })(bas);
+  });
+}
+const analizBolum = document.getElementById("analiz");
+if (!hareketAz) {
+  analizBolum.classList.add("anim-hazir");
+  const analizGozcu = new IntersectionObserver((girdiler) => {
+    girdiler.forEach((g) => {
+      if (!g.isIntersecting) return;
+      g.target.classList.add("gorunur");
+      analizGozcu.unobserve(g.target);
+      if (g.target.id === "a-bulgular") { analizGoruldu = true; sayaclariBaslat(g.target); }
+    });
+  }, { threshold: 0.18 });
+  analizBolum.querySelectorAll(".a-bulgular, .a-kart").forEach((k) => analizGozcu.observe(k));
+} else analizGoruldu = true;
+// yontem hatti: gorununce cizgi soldan dolar, duraklar sirayla yanar
+{
+  const hat = document.getElementById("hat");
+  if (hareketAz) hat.classList.add("yandi");
+  else {
+    hat.classList.add("anim-hazir");
+    const g = new IntersectionObserver((x) => { if (x.some((y) => y.isIntersecting)) { hat.classList.add("yandi"); g.disconnect(); } }, { threshold: 0.25 });
+    g.observe(hat);
+  }
 }
 
 // -- butce senaryosu
@@ -659,6 +962,10 @@ function butceSecimi() {
 function butceHesapla() {
   const { secilen, harcanan } = butceSecimi();
   document.getElementById("butce-yazi").textContent = tr(Number(butceGirdi.value));
+  const dolu = ((butceGirdi.value - butceGirdi.min) / (butceGirdi.max - butceGirdi.min)) * 100;
+  butceGirdi.style.setProperty("--dolu", dolu.toFixed(1) + "%");
+  const dg = document.querySelector(".butce-deger");
+  dg.classList.remove("parla"); void dg.offsetWidth; dg.classList.add("parla");
   const [npvS, npvB] = para(toplam(secilen, (c) => c.npv_tl));
   document.getElementById("butce-sonuc").innerHTML = `
     <div><dt>${dl("Çatı", "Roofs")}</dt><dd>${tr(secilen.length)}</dd></div>
@@ -714,13 +1021,17 @@ function paretoCiz() {
   svg.append(izgara, eksen);
 
   const nokta = pay.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`);
-  svg.append(el("path", { d: `M${x(0)},${y(0)} L${nokta.join(" L")} L${x(n)},${y(0)} Z`, fill: "#ea580c", "fill-opacity": 0.1 }));
-  svg.append(el("path", { d: `M${nokta.join(" L")}`, fill: "none", stroke: "#ea580c", "stroke-width": 2, "stroke-linejoin": "round" }));
+  const tanim = el("defs"), dg = el("linearGradient", { id: "pareto-dolgu", x1: 0, y1: 0, x2: 0, y2: 1 });
+  dg.append(el("stop", { offset: 0, "stop-color": "#f97316", "stop-opacity": 0.24 }), el("stop", { offset: 1, "stop-color": "#fcd34d", "stop-opacity": 0.04 }));
+  tanim.append(dg); svg.append(tanim);
+  svg.append(el("path", { class: "pareto-alan", d: `M${x(0)},${y(0)} L${nokta.join(" L")} L${x(n)},${y(0)} Z`, fill: "url(#pareto-dolgu)" }));
+  svg.append(el("path", { class: "pareto-cizgi", pathLength: 1, d: `M${nokta.join(" L")}`, fill: "none", stroke: "#ea580c", "stroke-width": 2.25, "stroke-linejoin": "round" }));
 
   // %50 ve %80 esikleri: secici etiket
   for (const esik of [50, 80]) {
     const i = pay.findIndex((p) => p >= esik);
     svg.append(el("line", { x1: x(i), x2: x(i), y1: y(esik), y2: y(0), stroke: "#cbd5e1", "stroke-width": 1 }));
+    svg.append(el("circle", { class: "pareto-hale", cx: x(i), cy: y(esik), r: 9, fill: "#f97316", opacity: 0.18 }));
     svg.append(el("circle", { cx: x(i), cy: y(esik), r: 4.5, fill: "#ea580c", stroke: "#fff", "stroke-width": 2 }));
     const sagda = x(i) < G * 0.62;
     svg.append(el("text", { x: x(i) + (sagda ? 9 : -9), y: y(esik) + 4, "text-anchor": sagda ? "start" : "end", class: "g-etiket-metin" },
@@ -762,6 +1073,21 @@ function karsilastirmaCiz() {
         <div class="karsi-yol"><i style="width:${(d[g] / enB) * 100}%;background:${GRUP_RENK[g]}"></i>
         <b style="left:${(d[g] / enB) * 100}%">${o.yaz(d[g])}</b></div></div>`).join("")}</div>`;
   }).join("");
+  // gruplarin toplam icindeki payi: cati sayisi, kurulu guc, toplam NPV (karttaki bos alani anlamli doldurur)
+  const gruplar = ["sanayi", "kamu", "diger"].filter((g) => analizVeri.some((c) => c.grup === g));
+  const grupAd = { sanayi: dl("Sanayi", "Industrial"), kamu: dl("Kamu", "Public"), diger: dl("Diğer", "Other") };
+  const paylar = [
+    { ad: dl("Çatı sayısı", "Number of roofs"), f: () => 1, yaz: (v) => tr(v) + dl(" çatı", " roofs") },
+    { ad: dl("Kurulu güç", "Installed capacity"), f: (c) => c.kwp, yaz: (v) => tr(v / 1000, 1) + " MW" },
+    { ad: dl("Toplam NPV", "Total NPV"), f: (c) => c.npv_tl, yaz: (v) => tl(v) },
+  ];
+  html += `<div class="karsi-pay"><div class="karsi-baslik">${dl("Toplam içindeki pay", "Share of total")}<span>${dl("tüm uygun çatılar", "all suitable roofs")}</span></div>
+    ${paylar.map((p) => {
+      const d = gruplar.map((g) => ({ g, v: toplam(analizVeri.filter((c) => c.grup === g), p.f) }));
+      const t = d.reduce((a, x) => a + x.v, 0) || 1;
+      return `<div class="pay-satir"><span class="pay-ad">${p.ad}</span><span class="pay-bar">${d.map((x) =>
+        `<i style="flex:${x.v};background:${GRUP_RENK[x.g]}" title="${grupAd[x.g]}: ${p.yaz(x.v)}">${x.v / t >= 0.12 ? yuzde((x.v / t) * 100) : ""}</i>`).join("")}</span></div>`;
+    }).join("")}</div>`;
   const kat = olculer[0].f(gr.kamu) / olculer[0].f(gr.sanayi);
   html += `<div class="karsi-not">${dl(`Kamu binaları kurulan her kWp başına sanayinin <b>${tr(kat, 1)} katı</b> getiri sağlıyor.
     Kamu elektrik tarifesi daha yüksek olduğu için aynı üretim daha fazla tasarruf ediyor.`,
@@ -775,12 +1101,13 @@ function saglamlikCiz() {
   const kap = document.getElementById("saglamlik");
   const siraAl = (c) => (analizGrup ? c.sira_grup : c.sira_npv);
   const s = analizSatirlari().filter((c) => siraAl(c)).sort((a, b) => siraAl(a) - siraAl(b)).slice(0, 15);
+  const adlar = listeAdlari(s).map(kisaAd); // ayni kurumun catilari "(çatı 2)" ile ayrilir
   document.getElementById("saglam-aciklama").textContent =
     dl(`İlk 15 çatının olası NPV aralığı ve ${ON_BIN} senaryoda ${ORAN_KISA[analizGrup] || ORAN_KISA[""]} kalma oranı. Satıra tıklayınca çatı haritada açılır.`,
        `Likely NPV range of the top 15 roofs and the share of the ${ON_BIN} scenarios in which they stay ${ORAN_KISA[analizGrup] || ORAN_KISA[""]}. Click a row to open the roof on the map.`);
 
   const G = 520, satirY = 26, ust = 6, alt = 34, Y = ust + s.length * satirY + alt;
-  const sol = 168, sag = 92, xBas = sol, xSon = G - sag;
+  const sol = 188, sag = 48, xBas = sol, xSon = G - sag;
   const enB = Math.max(...s.map((c) => Math.max(c.npv_p90, c.npv_tl))) * 1.05;
   const enK = Math.min(0, ...s.map((c) => c.npv_p10));
   const x = (v) => xBas + ((v - enK) / (enB - enK)) * (xSon - xBas);
@@ -793,7 +1120,7 @@ function saglamlikCiz() {
     eksen.append(el("text", { x: x(v * 1e6), y: Y - alt + 15, "text-anchor": "middle" }, tr(v)));
   }
   eksen.append(el("text", { x: (xBas + xSon) / 2, y: Y - 4, "text-anchor": "middle" }, `${t("h_npv")} (${BIRIM.milyon})`));
-  eksen.append(el("text", { x: G - 4, y: Y - alt + 15, "text-anchor": "end" }, dl("kalma oranı", "share")));
+  eksen.append(el("text", { x: G - 4, y: Y - 4, "text-anchor": "end" }, dl("kalma oranı", "share")));
   svg.append(izgara, eksen);
 
   s.forEach((c, i) => {
@@ -801,15 +1128,15 @@ function saglamlikCiz() {
     const oran = oranAl(c);
     const g = el("g", { class: "saglam-satir" });
     g.append(el("rect", { class: "saglam-zemin", x: 0, y: yy - satirY / 2, width: G, height: satirY, fill: "transparent" }));
-    const isim = adi(c);
+    const isim = adi(c), gorunen = adlar[i];
     g.append(el("text", { x: 0, y: yy + 4, class: "g-etiket-soluk" }, `${siraAl(c)}.`));
-    g.append(el("text", { x: 22, y: yy + 4, class: "g-etiket-metin", style: "font-weight:500" }, isim.length > 22 ? isim.slice(0, 21) + "…" : isim));
+    g.append(el("rect", { x: 22, y: yy - 4, width: 8, height: 8, rx: 2, fill: GRUP_RENK[c.grup] || GRUP_RENK.diger }));
+    g.append(el("text", { x: 36, y: yy + 4, class: "g-etiket-metin", style: "font-weight:500" }, gorunen.length > 23 ? gorunen.slice(0, 22) + "…" : gorunen));
     g.append(el("rect", { x: x(c.npv_p10), y: yy - 4, width: Math.max(2, x(c.npv_p90) - x(c.npv_p10)), height: 8, rx: 4, fill: "#fdba74" }));
     g.append(el("circle", { cx: x(c.npv_tl), cy: yy, r: 4.5, fill: "#c2410c", stroke: "#fff", "stroke-width": 2 }));
-    // kalma orani: ince olcer + yuzde
-    g.append(el("rect", { x: xSon + 18, y: yy - 3, width: 36, height: 6, rx: 3, fill: "#e2e8f0" }));
-    g.append(el("rect", { x: xSon + 18, y: yy - 3, width: 36 * oran, height: 6, rx: 3, fill: "#0f172a" }));
-    g.append(el("text", { x: G - 4, y: yy + 4, "text-anchor": "end", class: "g-etiket-metin" }, yuzde(oran * 100)));
+    // kalma orani: oncelik listesiyle ayni renkli yuzde
+    const sev = saglamNokta(oran), renkS = ["#94a3b8", "#d97706", "#65a30d", "#15803d"][sev];
+    g.append(el("text", { x: G - 4, y: yy + 4, "text-anchor": "end", class: "g-etiket-metin", style: `fill:${renkS};font-weight:600` }, yuzde(oran * 100)));
     g.addEventListener("mousemove", (e) => ipucuGoster(e,
       `<b>${kacis(isim)}</b><br>${dl("Hesaplanan NPV", "Calculated NPV")} ${tl(c.npv_tl)}<br>${dl("Olası aralık", "Likely range")} ${aralikYazi(c.npv_p10, c.npv_p90)}<br>` +
       dl(`${ORAN_KISA[analizGrup] || ORAN_KISA[""]} kalma: %${Math.round(oran * 100)}`, `Share ${ORAN_KISA[analizGrup] || ORAN_KISA[""]}: ${Math.round(oran * 100)}%`) +
@@ -847,7 +1174,7 @@ const HAZIR_SORULAR = EN ? [
 ];
 
 // -- asistanin haritasi: cevaptaki catilari gormek icin yukari cikmak gerekmez
-const sHarita = L.map("sorgu-harita", { zoomControl: false, zoomSnap: 0.5, scrollWheelZoom: false, attributionControl: false });
+const sHarita = L.map("sorgu-harita", { zoomControl: false, zoomSnap: 1, scrollWheelZoom: false, attributionControl: false });
 L.control.zoom({ position: "topright" }).addTo(sHarita);
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
   maxZoom: 20, maxNativeZoom: 19,
@@ -865,9 +1192,9 @@ function sStil(p, nokta) {
   const s = {
     color: secili ? "#ffffff" : icinde ? SECIM_RENK : "#ffffff",
     weight: secili ? 3 : icinde ? 1.8 : 0.4,
-    opacity: icinde || secili ? 1 : 0.3,
+    opacity: icinde || secili ? 1 : sSonuc.size ? 0.3 : 0.55,
     fillColor: renk(p),
-    fillOpacity: icinde || secili ? 0.9 : 0.12,
+    fillOpacity: icinde || secili ? 0.9 : sSonuc.size ? 0.12 : 0.5,
   };
   if (nokta) s.radius = icinde || secili ? Math.max(4, yaricap(p)) : 2.5;
   return s;
@@ -891,6 +1218,7 @@ function sorguHaritasiKur() {
   sHarita.fitBounds(catiSiniri, { padding: [20, 20] });
   sHarita.setMaxBounds(catiSiniri.pad(0.12));
   sHarita.setMinZoom(sHarita.getZoom());
+  sHarita.fitBounds(cekirdekSinir(), { padding: [10, 10] }); // acilis: catilarin yogunlastigi alan
   sHarita.on("zoomend", sGorunum);
   sGorunum();
 }
@@ -916,7 +1244,7 @@ function sorguHaritasiGoster(idler) {
   const sinir = L.latLngBounds([]);
   sSonuc.forEach((id) => { const k = sKatman.get(id); if (k) sinir.extend(k.poligon.getBounds()); });
   if (sinir.isValid()) sHarita.flyToBounds(sinir, { padding: [40, 40], maxZoom: 17, duration: 0.7 });
-  else sHarita.flyToBounds(catiSiniri, { padding: [20, 20], duration: 0.7 });
+  else sHarita.flyToBounds(cekirdekSinir(), { padding: [10, 10], duration: 0.7 });
 }
 
 // cevaptaki bir cati etiketine ya da haritadaki catiya tiklaninca: kart asistan haritasinin icinde acilir
@@ -962,8 +1290,33 @@ document.getElementById("a-detay-kapat").addEventListener("click", aDetayKapat);
 const sohbetKutu = document.getElementById("sohbet-mesajlar");
 const sohbetForm = document.getElementById("sohbet-form");
 const sohbetGirdi = document.getElementById("sohbet-girdi");
+if (telefon()) sohbetGirdi.placeholder = dl("Sorunuzu yazın…", "Type your question…"); // uzun ornek dar ekranda kesiliyordu
 const sohbetGonder = document.getElementById("sohbet-gonder");
 const sohbetGecmis = []; // {rol, metin}
+
+const IK = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const BASLANGIC = [
+  { tur: "oncelik", sus: `<span class="bk-on bk-cubuklar"><i style="height:45%"></i><i style="height:70%"></i><i style="height:100%"></i></span>`, konu: "Öncelik", soru: HAZIR_SORULAR[0], ikon: IK('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') },
+  { tur: "kamu", sus: `<span class="bk-on bk-kareler"><i></i><i></i><i></i></span>`, konu: "Kamu", soru: HAZIR_SORULAR[1], ikon: IK('<path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/>') },
+  { tur: "butce", sus: `<span class="bk-on bk-kaydirici"><i></i></span>`, konu: "Bütçe", soru: HAZIR_SORULAR[2], ikon: IK('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>') },
+  { tur: "saglam", sus: `<span class="bk-on bk-nokta">%90+</span>`, konu: "Her koşulda", soru: HAZIR_SORULAR[3], ikon: IK('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>') },
+  { tur: "karsi", sus: `<span class="bk-on bk-ikili"><i></i><i></i></span>`, konu: "Karşılaştırma", soru: HAZIR_SORULAR[6], ikon: IK('<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>') },
+  { tur: "ges", sus: `<span class="bk-on bk-panel"></span>`, konu: "Mevcut GES", soru: HAZIR_SORULAR[7], ikon: IK('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') },
+];
+const hazirSatir = document.getElementById("hazir-sorular");
+function baslangicKartlari() {
+  const k = document.createElement("div");
+  k.className = "baslangic";
+  k.innerHTML = `<div class="baslangic-baslik">Buradan başlayabilirsiniz</div><div class="baslangic-izgara">${BASLANGIC.map((b, i) =>
+    `<button type="button" class="baslangic-kart bk-${b.tur}" style="--i:${i}">${b.sus}<span class="bk-ikon">${b.ikon}</span><span class="bk-konu">${b.konu}</span><span class="bk-soru">${kacis(b.soru)}</span></button>`).join("")}</div>`;
+  k.querySelectorAll(".baslangic-kart").forEach((b, i) => b.addEventListener("click", () => soruGonder(BASLANGIC[i].soru)));
+  sohbetKutu.append(k);
+  hazirSatir.classList.add("gizli");
+}
+function baslangicKaldir() {
+  sohbetKutu.querySelector(".baslangic")?.remove();
+  hazirSatir.classList.remove("gizli");
+}
 
 document.getElementById("hazir-sorular").innerHTML = HAZIR_SORULAR
   .map((s) => `<button type="button" class="hazir-soru">${kacis(s)}</button>`).join("");
@@ -994,6 +1347,7 @@ async function soruGonder(soru) {
   soru = soru.trim();
   if (!soru || sohbetGonder.disabled) return;
   sohbetGirdi.value = "";
+  baslangicKaldir();
   mesajEkle("kullanici", `<p>${kacis(soru)}</p>`);
   sohbetGecmis.push({ rol: "kullanici", metin: soru });
   const bekleyen = mesajEkle("asistan bekliyor", `<span class="nokta"></span><span class="nokta"></span><span class="nokta"></span>`);
@@ -1050,11 +1404,12 @@ document.getElementById("sohbet-temizle").addEventListener("click", () => {
 // karsilama, sohbetin basinda normal bir asistan mesaji olarak durur (soru sorulunca kaybolmaz)
 function karsilamaEkle() {
   mesajEkle("asistan", dl(`<p>Merhaba! Çatıların güneş enerjisi potansiyeli, yatırım önceliği ve ${ON_BIN} senaryo testi
-    hakkında soru sorabilirsiniz. Cevaplarım yalnızca projenin veritabanına dayanır; adı geçen çatıları yandaki
-    haritada gösteririm.</p><p>Aşağıdaki hazır sorulardan birini seçerek de başlayabilirsiniz.</p>`,
+    hakkında soru sorabilirsiniz. Cevaplarım yalnızca projenin veritabanına dayanır; adı geçen çatıları
+    haritada gösteririm.</p><p>Aşağıdaki konulardan birini seçin ya da kendi sorunuzu yazın.</p>`,
     `<p>Hello! You can ask about the roofs' solar potential, investment priority and the ${ON_BIN}-scenario test.
-    My answers come only from the project database, and I show the roofs I mention on the map next to this chat.</p>
-    <p>You can also start with one of the suggested questions below.</p>`));
+    My answers come only from the project database, and I show the roofs I mention on the map.</p>
+    <p>Pick one of the topics below or type your own question.</p>`));
+  baslangicKartlari();
 }
 karsilamaEkle();
 
@@ -1090,15 +1445,22 @@ async function baslat() {
   haritayiSinirla();
   sigdir(cekirdekSinir(), false, 16);
   girisGostergeleri();
+  requestAnimationFrame(() => girisGorseli(true));
   aracOzeti();
   listeCiz();
   analiziCiz();
   sorguHaritasiKur();
   const top = ozet.toplam;
-  document.getElementById("veri-etiket").textContent =
-    dl(`Veri: ${tr(top.cati)} çatı · ${tr(top.uygun_cati ?? top.potansiyelli_cati)} çatı panel kurulumuna uygun · ${tr(top.mevcut_ges_cati)} çatıda mevcut GES`,
-       `Data: ${tr(top.cati)} roofs · ${tr(top.uygun_cati ?? top.potansiyelli_cati)} suitable for panels · ${tr(top.mevcut_ges_cati)} with existing PV`) +
-    ` · ${TARAMA_AD[top.tarama] || top.tarama}`;
+  // yontem hattindaki sayilar: ozetten (IoU raporda olculen sabit deger)
+  const [npvS, npvB] = para(top.npv_tl);
+  const alanKm2 = ozet.satirlar.reduce((a, r) => a + r.cati_alan_m2, 0) / 1e6;
+  const yS = { cati: tr(top.cati), alan: `${tr(alanKm2, 2)}<em>km²</em>`, iou: tr(0.878, 3), ges: tr(top.mevcut_ges_cati), uygun: tr(top.uygun_cati ?? top.potansiyelli_cati),
+    uretim: `${tr(top.gwh_yil, 1)}<em>GWh</em>`, npv: `${npvS}<em>${npvB}</em>` };
+  document.querySelectorAll("#hat [data-y]").forEach((e) => (e.innerHTML = yS[e.dataset.y] || ""));
+  document.getElementById("veri-etiket").innerHTML =
+    [dl(`Veri: ${tr(top.cati)} çatı`, `Data: ${tr(top.cati)} roofs`), dl(`${tr(top.uygun_cati ?? top.potansiyelli_cati)} çatı panel kurulumuna uygun`, `${tr(top.uygun_cati ?? top.potansiyelli_cati)} suitable for panels`),
+     dl(`${tr(top.mevcut_ges_cati)} çatıda mevcut GES`, `${tr(top.mevcut_ges_cati)} with existing PV`), TARAMA_AD[top.tarama] || top.tarama]
+      .map((x) => `<span>${x}</span>`).join("<i></i>");
   await enAz;
   acilisiKapat();
 }

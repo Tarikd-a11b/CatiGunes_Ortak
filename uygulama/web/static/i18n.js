@@ -150,3 +150,36 @@ function dilDegistir(yeni) {
   adres.searchParams.set("lang", yeni);
   location.href = adres.toString();
 }
+
+// Ceviri sozlugu (ceviri_*.js, CEVIRI) olan sayfalarda data-i18n isareti olmayan sabit metinler.
+// Kural: alt elemanlari yalniz satir ici etiket olan eleman metniyle eslesir, innerHTML Ingilizcesiyle degisir.
+const SATIR_ICI = new Set(["b", "i", "em", "strong", "small", "sub", "sup", "br", "span", "a", "abbr", "code", "u", "mark"]);
+function metinleriCevir(kok = document.body) {
+  if (!EN || typeof CEVIRI === "undefined" || !kok) return;
+  const norm = (s) => s.replace(/\s+/g, " ").trim();
+  const satirIci = (el) => [...el.childNodes].every((c) => c.nodeType !== 1 || (SATIR_ICI.has(c.localName) && satirIci(c)));
+  const yuru = (el) => {
+    for (const c of [...el.childNodes]) {
+      if (c.nodeType === 3) {
+        const k = norm(c.nodeValue), en = CEVIRI.dugum[k];
+        if (en) c.nodeValue = c.nodeValue.replace(c.nodeValue.trim(), en);
+      } else if (c.nodeType === 1 && !["script", "style", "noscript", "template"].includes(c.localName)) {
+        const en = c.childNodes.length && satirIci(c) ? CEVIRI.eleman[norm(c.textContent)] : undefined;
+        if (en !== undefined) c.innerHTML = en;
+        else yuru(c);
+      }
+    }
+  };
+  yuru(kok);
+  for (const n of ["alt", "aria-label", "title", "placeholder"]) {
+    kok.querySelectorAll(`[${n}]`).forEach((e) => {
+      const en = CEVIRI.nitelik[norm(e.getAttribute(n))];
+      if (en) e.setAttribute(n, en);
+    });
+  }
+  // SVG ay bas harfleri sirayla, SVG icindeki ondalik sayilar Ingilizce bicimde
+  kok.querySelectorAll("g.g-ay").forEach((g) => [...g.children].forEach((e, i) => { if (i < 12) e.textContent = "JFMAMJJASOND"[i]; }));
+  kok.querySelectorAll("svg text").forEach((e) => {
+    if (e.children.length === 0 && /^\d+,\d+$/.test(e.textContent.trim())) e.textContent = e.textContent.replace(",", ".");
+  });
+}

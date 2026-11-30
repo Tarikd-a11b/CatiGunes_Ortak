@@ -30,7 +30,7 @@ DATABASE_URL=postgresql://postgres:<şifre>@localhost:5432/catigunes_web
 | Yol | İçerik |
 |---|---|
 | `api/main.py` | REST API |
-| `static/` | Harita sayfası (`index.html`, `app.js`, `style.css`) |
+| `static/` | Tanıtım sayfası `/` (`index.html`), karar destek sistemi `/sistem/` (`sistem/index.html`, `app.js`, `npv.js`, `style.css`), görseller `gorseller/`. Dil: `i18n.js` (EN varsayılan + TR) ve her sayfanın `ceviri.js` dosyası (sabit Türkçe metin → İngilizce) |
 
 ## API
 
