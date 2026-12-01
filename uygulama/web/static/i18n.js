@@ -121,7 +121,7 @@ const SOZLUK = {
 
   // dinamik metinler (app.js)
   yukleniyor: ["Yükleniyor…", "Loading…"],
-  bilgi_yok: ["Bilgi alınamadı: ", "Could not load details: "],
+  bilgi_yok: ["Bu çatının bilgileri şu an alınamadı. Biraz sonra tekrar deneyin.", "This roof's details could not be loaded right now. Please try again shortly."],
   sayfa_hata: ["Sayfa yüklenemedi: ", "The page could not load: "],
   sayfa_hata_son: [" · Ctrl+F5 ile yenileyin.", " · Reload with Ctrl+F5."],
   dosya_yok: ["bir dosya alınamadı", "a file could not be loaded"],

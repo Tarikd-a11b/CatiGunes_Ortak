@@ -103,7 +103,7 @@ a.cerceve:hover img { transform: scale(1.02); }
 .ust-etiket i { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
 .karsilama h1 { font-family: var(--baslik); font-size: clamp(40px, 6.4vw, 78px); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin: 22px 0 22px; }
 .karsilama .alt-baslik { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.65; color: #cbd5e1; max-width: 660px; margin: 0; }
-.karsilama .proje-adi { margin-top: 26px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--cok-soluk); font-weight: 600; line-height: 1.6; }
+.karsilama .proje-adi { max-width: 660px; margin-top: 26px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--cok-soluk); font-weight: 600; line-height: 1.6; }
 .dugmeler { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
 .dugme { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px; font-weight: 600; text-decoration: none; transition: transform .15s, filter .15s, background .15s; }
 .dugme:hover { transform: translateY(-1px); }
@@ -793,6 +793,9 @@ a.cerceve:hover img { transform: scale(1.02); }
     document.querySelectorAll("img").forEach(function (img) {
       var m = img.getAttribute("src").match(/^gorseller\/(site_giris|tam_ekran|analiz|harita_genel)\.jpg$/);
       if (m) img.setAttribute("src", "gorseller/" + m[1] + "_en.jpg");
+      // yontem figurleri (proje/scripts/site_gorselleri.py ile iki dilde uretilir)
+      var f = img.getAttribute("src").match(/^gorseller\/(geometri|iou|mevcut_ges)\.png$/);
+      if (f) img.setAttribute("src", "gorseller/" + f[1] + "_en.png");
     });
     var ETIKET_EN = { "Sistemi aç →": "Open the system →", "Haritayı aç →": "Open the map →", "Analiz panosunu aç →": "Open the analysis board →" };
     document.querySelectorAll("[data-etiket]").forEach(function (e) { e.dataset.etiket = ETIKET_EN[e.dataset.etiket] || e.dataset.etiket; });

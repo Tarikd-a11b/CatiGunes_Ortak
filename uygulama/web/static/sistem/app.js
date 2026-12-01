@@ -347,7 +347,8 @@ async function catiSec(id, yaklas) {
       detayIcerik.innerHTML = kartHtml(c);
     }
   } catch (e) {
-    detayIcerik.innerHTML = `<div class="d-ust"><p class="d-alt">${t("bilgi_yok")}${kacis(e.message)}</p></div>`;
+    console.error(e);
+    detayIcerik.innerHTML = `<div class="d-ust"><p class="d-alt">${t("bilgi_yok")}</p></div>`;
   }
 }
 
@@ -1274,7 +1275,8 @@ async function asistanCatiSec(id) {
       aDetayIcerik.innerHTML = kartHtml(c);
     }
   } catch (e) {
-    aDetayIcerik.innerHTML = `<div class="d-ust"><p class="d-alt">${t("bilgi_yok")}${kacis(e.message)}</p></div>`;
+    console.error(e);
+    aDetayIcerik.innerHTML = `<div class="d-ust"><p class="d-alt">${t("bilgi_yok")}</p></div>`;
   }
 }
 
@@ -1296,18 +1298,18 @@ const sohbetGecmis = []; // {rol, metin}
 
 const IK = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const BASLANGIC = [
-  { tur: "oncelik", sus: `<span class="bk-on bk-cubuklar"><i style="height:45%"></i><i style="height:70%"></i><i style="height:100%"></i></span>`, konu: "Öncelik", soru: HAZIR_SORULAR[0], ikon: IK('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') },
-  { tur: "kamu", sus: `<span class="bk-on bk-kareler"><i></i><i></i><i></i></span>`, konu: "Kamu", soru: HAZIR_SORULAR[1], ikon: IK('<path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/>') },
-  { tur: "butce", sus: `<span class="bk-on bk-kaydirici"><i></i></span>`, konu: "Bütçe", soru: HAZIR_SORULAR[2], ikon: IK('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>') },
-  { tur: "saglam", sus: `<span class="bk-on bk-nokta">%90+</span>`, konu: "Her koşulda", soru: HAZIR_SORULAR[3], ikon: IK('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>') },
-  { tur: "karsi", sus: `<span class="bk-on bk-ikili"><i></i><i></i></span>`, konu: "Karşılaştırma", soru: HAZIR_SORULAR[6], ikon: IK('<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>') },
-  { tur: "ges", sus: `<span class="bk-on bk-panel"></span>`, konu: "Mevcut GES", soru: HAZIR_SORULAR[7], ikon: IK('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') },
+  { tur: "oncelik", sus: `<span class="bk-on bk-cubuklar"><i style="height:45%"></i><i style="height:70%"></i><i style="height:100%"></i></span>`, konu: dl("Öncelik", "Priority"), soru: HAZIR_SORULAR[0], ikon: IK('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') },
+  { tur: "kamu", sus: `<span class="bk-on bk-kareler"><i></i><i></i><i></i></span>`, konu: dl("Kamu", "Public"), soru: HAZIR_SORULAR[1], ikon: IK('<path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/>') },
+  { tur: "butce", sus: `<span class="bk-on bk-kaydirici"><i></i></span>`, konu: dl("Bütçe", "Budget"), soru: HAZIR_SORULAR[2], ikon: IK('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>') },
+  { tur: "saglam", sus: `<span class="bk-on bk-nokta">${dl("%90+", "90%+")}</span>`, konu: dl("Her koşulda", "Every scenario"), soru: HAZIR_SORULAR[3], ikon: IK('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>') },
+  { tur: "karsi", sus: `<span class="bk-on bk-ikili"><i></i><i></i></span>`, konu: dl("Karşılaştırma", "Comparison"), soru: HAZIR_SORULAR[6], ikon: IK('<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>') },
+  { tur: "ges", sus: `<span class="bk-on bk-panel"></span>`, konu: dl("Mevcut GES", "Existing PV"), soru: HAZIR_SORULAR[7], ikon: IK('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') },
 ];
 const hazirSatir = document.getElementById("hazir-sorular");
 function baslangicKartlari() {
   const k = document.createElement("div");
   k.className = "baslangic";
-  k.innerHTML = `<div class="baslangic-baslik">Buradan başlayabilirsiniz</div><div class="baslangic-izgara">${BASLANGIC.map((b, i) =>
+  k.innerHTML = `<div class="baslangic-baslik">${dl("Buradan başlayabilirsiniz", "Start here")}</div><div class="baslangic-izgara">${BASLANGIC.map((b, i) =>
     `<button type="button" class="baslangic-kart bk-${b.tur}" style="--i:${i}">${b.sus}<span class="bk-ikon">${b.ikon}</span><span class="bk-konu">${b.konu}</span><span class="bk-soru">${kacis(b.soru)}</span></button>`).join("")}</div>`;
   k.querySelectorAll(".baslangic-kart").forEach((b, i) => b.addEventListener("click", () => soruGonder(BASLANGIC[i].soru)));
   sohbetKutu.append(k);

@@ -257,7 +257,9 @@ function npvTornadoCiz() {
     g.append(el("rect", { class: "tornado-eksi", x: x(az), y: yy - 7, width: x(NPV_TOPLAM_TABAN) - x(az), height: 14, rx: 3 }));
     g.append(el("rect", { class: "tornado-arti", x: x(NPV_TOPLAM_TABAN), y: yy - 7, width: x(cok) - x(NPV_TOPLAM_TABAN), height: 14, rx: 3 }));
     const azEt = nAlt < nUst ? altEt : ustEt, cokEt = nAlt < nUst ? ustEt : altEt;
-    g.append(el("text", { x: x(az) - 4, y: yy + 3.5, "text-anchor": "end", class: "tornado-uc" }, azEt));
+    // sol uc degeri kategori adina carpiyorsa (dar ekran, cubuk eksenin basinda) cubugun icine yazilir
+    const azIcte = x(az) - sol < 40;
+    g.append(el("text", azIcte ? { x: x(az) + 4, y: yy + 3.5, class: "tornado-uc tornado-uc-ic" } : { x: x(az) - 4, y: yy + 3.5, "text-anchor": "end", class: "tornado-uc" }, azEt));
     g.append(el("text", { x: x(cok) + 4, y: yy + 3.5, class: "tornado-uc" }, cokEt));
     g.addEventListener("mousemove", (e) => ipucuGoster(e,
       `<b>${ad}</b><br>${altEt} → ${tr(nAlt, 2)} ${BIRIM.milyar}<br>${ustEt} → ${tr(nUst, 2)} ${BIRIM.milyar}<br><span style="opacity:.7">${dl("taban", "base")} ${tr(NPV_TOPLAM_TABAN, 2)}</span>`));
@@ -301,5 +303,5 @@ window.addEventListener("resize", () => {
 });
 npvCatiSec(ORNEK_CATILAR[0].id).catch((e) => {
   console.error(e);
-  document.getElementById("npv-cati-ad").textContent = dl("Örnek çatı yüklenemedi: ", "Could not load the example roof: ") + e.message;
+  document.getElementById("npv-cati-ad").textContent = dl("Örnek çatı şu an yüklenemedi. Sayfayı yenileyip tekrar deneyin.", "The example roof could not be loaded right now. Refresh the page to try again.");
 });

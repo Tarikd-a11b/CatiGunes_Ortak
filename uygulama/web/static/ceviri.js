@@ -128,6 +128,12 @@ const CEVIRI = {
 "ÇatıGüneş · MIS412 Bitirme Projesi · 2026 Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft": "<span>ÇatıGüneş · MIS412 Capstone Project · 2026</span> <span>Imagery © Esri, Maxar · Building data © OpenStreetMap contributors, Microsoft</span>"
 },
 "dugum": {
+"0,878": "0.878",
+"~%40": "~40%",
+"%82": "82%",
+"%88": "88%",
+"%10": "10%",
+"%50": "50%",
 "Sistemi aç": "Open the system",
 "Projeyi keşfet": "Explore the project",
 "OSB yönetimi": "Zone management",

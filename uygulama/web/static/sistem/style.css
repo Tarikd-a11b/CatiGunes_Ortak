@@ -1023,6 +1023,7 @@ body.tam-ekran-acik { overflow: hidden; }
 .tornado-satir:hover .tornado-eksi { fill: #94a3b8; }
 .tornado-satir:hover .tornado-arti { fill: #fb923c; }
 .tornado-uc { font-size: 10px; fill: #64748b; }
+.tornado-uc-ic { fill: #334155; font-weight: 600; }
 .tornado-taban { stroke: var(--t-yatirim); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .tornado-taban-yazi { font: 600 10.5px "Inter", sans-serif; fill: var(--t-yatirim); }
 .npv-tablo { width: 100%; border-collapse: collapse; font-size: 12px; }
