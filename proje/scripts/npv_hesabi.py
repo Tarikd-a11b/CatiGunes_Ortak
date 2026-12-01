@@ -23,12 +23,12 @@ V = {
     'capex_kucuk_USD':   (550, 450, 850, 'USD/kWp (<100 kWp)', 'TR kurulumcu 2026 fiyatlari: 100 kW anahtar teslim 50-55 bin USD; 100 kW+ sanayi 600-850 USD/kW'),
     'capex_orta_USD':    (500, 400, 750, 'USD/kWp (100-1000 kWp)', 'TR kurulumcu 2026 fiyatlari (400-850 USD/kWp; sandvic cati ~400)'),
     'capex_buyuk_USD':   (450, 380, 650, 'USD/kWp (>=1000 kWp)', 'TR kurulumcu 2026 C&I cati 400-450 USD/kWp (MW sinifi); IRENA 2024 dunya ort. 691 USD/kW'),
-    'om_orani':          (0.015, 0.010, 0.020, 'yatirimin %/yil', 'literatur tipik %1-2 (varsayim)'),
+    'om_orani':          (0.015, 0.010, 0.020, 'yatirimin %/yil', 'SHURA 2020 s.25: isletme gideri yatirimin %2 si/yil, duyarlilikta %1 (kaynaklar/SHURA_2020_Rooftop_Solar_Turkey.pdf)'),
     'evirici_orani':     (0.08, 0.05, 0.12, 'yatirimin %', 'evirici yenileme tek seferlik (varsayim)'),
     'evirici_yili':      (13, 10, 15, 'yil', 'evirici omru 10-15 yil (varsayim)'),
     'bozunma':           (0.005, 0.004, 0.008, '1/yil', 'kristal Si modul garantisi ~%0,4-0,55/yil (varsayim)'),
     'omur':              (25, 20, 30, 'yil', 'modul guc garantisi 25-30 yil'),
-    'iskonto_reel':      (0.08, 0.05, 0.12, '1/yil reel', 'TR ulke riski yuksek; reel sermaye maliyeti varsayimi'),
+    'iskonto_reel':      (0.08, 0.05, 0.12, '1/yil reel', 'SHURA 2020 s.25: %8 (Turkiye enerji projelerinin ic verim orani), duyarlilikta %5; SHURA USD bazli, burada reel TL olarak kullanildi'),
     'fiyat_artisi_reel': (0.0, -0.02, 0.02, '1/yil reel', 'tarife enflasyonla ayni hizda artar (taban); aralik varsayim'),
     # OSB katilimcilari ulusal dagitim bedeli yerine OSB dagitim bedelini oder: EPDK 18.12.2025 tarihli 14049-111 sayili karar
     # (RG 28.12.2025/33121), Izmir Ataturk OSB TT-OG 43,7328 kr/kWh, sanayi ve sanayi harici ayni; CT-OG 0, emreamade 0.
@@ -96,9 +96,19 @@ if __name__ == '__main__':
     T = int(p['omur']); t = np.arange(1, T + 1); df = (1 + p['iskonto_reel']) ** -t
     gid = c0 + (-(ak[:, 1:] - (v.kwh_merkez.values[:, None] * (1 - p['bozunma']) ** (t - 1) * tar[:, None] / 100))) @ df
     v['lcoe_TL_kWh'] = (gid / ((v.kwh_merkez.values[:, None] * (1 - p['bozunma']) ** (t - 1)) @ df)).round(3)
-    v['sira_npv'] = v.npv_TL.rank(ascending=False, method='min').astype(int)
-    v['sira_npv_kWp'] = v.npv_TL_kWp.rank(ascending=False, method='min').astype(int)
-    v['sira_uretim'] = v.kwh_merkez.rank(ascending=False, method='min').astype(int)
+    # siralar yalniz Extra Trees'in uygun buldugu catilar arasinda (27 Kasim karari; monte_carlo.py ve v_cati ile ayni).
+    # Uygunluk dosyasi yoksa eski davranis: uretim yapan tum catilar. Uygun olmayan catilarda sira bos.
+    UYF = os.path.join(H, 'uygunluk', 'cati_uygunluk.csv')
+    if os.path.exists(UYF):
+        uy = pd.read_csv(UYF)
+        uy = uy[(uy.uygun_et == 1) & (~uy.cati_degil.astype(str).str.lower().eq('true'))]
+        s = v[v.cati_id.isin(uy.cati_id)]
+    else:
+        s = v
+    print('siralama: %d cati' % len(s))
+    v['sira_npv'] = s.npv_TL.rank(ascending=False, method='min').astype('Int64')
+    v['sira_npv_kWp'] = s.npv_TL_kWp.rank(ascending=False, method='min').astype('Int64')
+    v['sira_uretim'] = s.kwh_merkez.rank(ascending=False, method='min').astype('Int64')
     d = d.merge(v.drop(columns=d.columns.drop('cati_id')), on='cati_id', how='left')
 
     assert (d.loc[d.kwp_merkez > 0, 'npv_TL_uretim_alt'] <= d.loc[d.kwp_merkez > 0, 'npv_TL']).all()
@@ -138,7 +148,7 @@ if __name__ == '__main__':
              '**%%100 öz tüketim** (kaçınılan bedel, vergi hariç: OSB sanayi %.2f, OSB sanayi dışı %.2f [EPDK enerji + Atatürk OSB dağıtımı, 14049-111], Çiğli kamu %.2f kr/kWh); '
              'yasal kurulum sınırı uygulanmadı (sözleşme gücü verisi yok). Taban + Monte Carlo aralıkları + kaynaklar: `npv_varsayimlar.csv`.\n\n'
              'Sütunlar: `yatirim_TL`, `ilk_yil_tasarruf_TL`, `npv_TL` (+ `npv_TL_uretim_alt/ust` = üretim bandı), `npv_TL_kWp`, `irr_reel`, '
-             '`geri_odeme_yil` (iskontosuz), `lcoe_TL_kWh`, `sira_npv` / `sira_npv_kWp` / `sira_uretim`. Üretim yapmayan çatılarda boş.\n\n'
+             '`geri_odeme_yil` (iskontosuz), `lcoe_TL_kWh`, `sira_npv` / `sira_npv_kWp` / `sira_uretim` (yalnız uygunluk modelinin uygun bulduğu çatılar arasında; diğerlerinde boş). Üretim yapmayan çatılarda boş.\n\n'
              'Toplam (%d çatı): yatırım **%.0f milyon TL**, ilk yıl tasarruf %.0f milyon TL, **NPV %.0f milyon TL**; '
              'NPV > 0 olan %d çatı; medyan reel IRR %%%.1f, medyan geri ödeme %.0f yıl, medyan LCOE %.2f TL/kWh. '
              'Sıralama: Spearman (NPV ~ üretim) %.3f, ilk 50 ortak %d.\n'

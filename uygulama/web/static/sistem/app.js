@@ -1194,10 +1194,11 @@ const HAZIR_SORULAR = EN ? [
 ];
 
 // -- asistanin haritasi: cevaptaki catilari gormek icin yukari cikmak gerekmez
-const sHarita = L.map("sorgu-harita", { zoomControl: false, zoomSnap: 1, scrollWheelZoom: false, attributionControl: false });
+const sHarita = L.map("sorgu-harita", { zoomControl: false, zoomSnap: 1, scrollWheelZoom: false });
 L.control.zoom({ position: "topright" }).addTo(sHarita);
+// Esri kullanim kosulu: goruntu kaynagi her haritada gorunmeli
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-  maxZoom: 20, maxNativeZoom: 19,
+  maxZoom: 20, maxNativeZoom: 19, attribution: dl("Görüntü", "Imagery") + " © Esri, Maxar, Earthstar Geographics",
 }).addTo(sHarita);
 sHarita.getContainer().classList.add("uydu-koyu");
 sHarita.on("click focus", () => sHarita.scrollWheelZoom.enable());
