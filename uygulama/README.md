@@ -39,14 +39,18 @@ API uç noktaları ve alanlar kök dizindeki `API.md` dosyasındadır.
 
 ## Yapay zekâ yorumları
 
-Şimdilik yalnız 10 deneme çatısında var (sayfada Asistan'a "Yapay zekâ yorumu olan çatılar hangileri?" diye sorarak görebilirsiniz). Hepsini üretmek için:
+Her çatı için İngilizce ve Türkçe ayrı yorum yazılır (Claude Haiku). Şimdilik yalnız 10 deneme çatısında Türkçe yorum var. Üretmek için:
 
 ```
 cd uygulama\veritabani
-..\web\.venv\Scripts\python aciklama_uret.py --hepsi
+..\web\.venv\Scripts\python aciklama_uret.py --deneme --kuru      # 10 çatı, veritabanına yazmaz (aciklama_kuru.jsonl)
+..\web\.venv\Scripts\python aciklama_uret.py --deneme             # 10 çatı, veritabanına
+..\web\.venv\Scripts\python aciklama_uret.py --hepsi              # 1.085 çatı, iki dil
+..\web\.venv\Scripts\python aciklama_uret.py --hepsi --eksikler   # yarıda kaldıysa kalan yerden
+..\web\.venv\Scripts\python aciklama_uret.py --hepsi --sablon     # anahtarsız, LLM'siz şablon metin
 ```
 
-Claude ile 848 uygun çatı yaklaşık 15–30 dakika sürer, ücretlidir (Claude API hesabından). Metindeki her sayı veritabanındaki değerle karşılaştırılır; uyuşmayan yorum sayfada gösterilmez.
+Uygun çatıya ekonomi ve sıra, uygun olmayana model nedenleri (SHAP) yazılır; mevcut GES ve çatı olmayan kayıtlar LLM'e gitmez. Metindeki her sayı veritabanındaki değerle karşılaştırılır; tutmazsa bir kez daha denenir, yine tutmazsa şablon yazılır (sitede "otomatik üretildi" diye görünür). Ücretlidir (Claude API hesabından). Veritabanı olmadan deneme: `python test_aciklama_csv.py ..\.. ..\..\model_verisi\uygunluk\uygunluk_nedenleri.csv` (pandas gerekir).
 
 ## Yeni veri yükleme
 
@@ -59,5 +63,7 @@ docker exec -i catigunes_db psql -U postgres -d catigunes_web -v ON_ERROR_STOP=1
 ```
 
 Eski tarama silinmez; sayfa en yeni taramayı gösterir. `model_verisi/uygunluk/cati_uygunluk.csv` varsa `uygun_et` kararı okunur; uygun olmayan çatılarda ekonomi alanları boş yazılır.
+
+1 Aralık'tan önce kurduysanız yorum tablosunda dil sütunu yoktur: `kur.bat`'ı yeniden çalıştırıp E deyin (ya da `veritabani/guncelleme_aciklama_dil.sql`'i çalıştırın).
 
 Veritabanını 25 Kasım dökümüyle kurduysanız `kur.bat`'ı yeniden çalıştırıp "yeniden kurulsun mu" sorusuna E deyin (ya da `veritabani/guncelleme_uygunluk.sql` ile şemayı güncelleyip yeni veriyi yükleyin).

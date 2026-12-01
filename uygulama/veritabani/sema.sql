@@ -138,9 +138,10 @@ CREATE TABLE cati_aciklama (
     belirsizlik        TEXT NOT NULL,
     veri_guvenilirligi TEXT NOT NULL,
     sayilar_tutarli    BOOLEAN NOT NULL,
-    model              TEXT NOT NULL,
+    model              TEXT NOT NULL,             -- LLM modeli ya da 'sablon' (LLM'siz, sayilari kayittan)
     olusturma          TIMESTAMPTZ NOT NULL DEFAULT now(),
-    PRIMARY KEY (cati_id, tarama_id),
+    dil                TEXT NOT NULL DEFAULT 'tr' CONSTRAINT cati_aciklama_dil_kontrol CHECK (dil IN ('en', 'tr')),
+    PRIMARY KEY (cati_id, tarama_id, dil),
     FOREIGN KEY (cati_id, tarama_id) REFERENCES cati_sonuc (cati_id, tarama_id) ON DELETE CASCADE
 );
 
@@ -180,14 +181,14 @@ SELECT c.cati_id, c.osm, c.bolge_kod, c.tur, c.grup, c.kurum_ad,
        g.geri_odeme_yil,
        g.npv_p10, g.npv_p50, g.npv_p90, g.p_npv_poz, g.ilk100_orani, g.grup_ilk_orani,
        r.sira_npv, r.sira_uretim, r.sira_npv_kwp, r.sira_grup,
-       (a.cati_id IS NOT NULL AND a.sayilar_tutarli) AS aciklama_var,
+       EXISTS (SELECT 1 FROM cati_aciklama a
+               WHERE a.cati_id = g.cati_id AND a.tarama_id = g.tarama_id AND a.sayilar_tutarli) AS aciklama_var,
        ST_PointOnSurface(g.geom) AS konum,
        g.geom, g.geom_uygun
 FROM guncel g
 JOIN cati c   USING (cati_id)
 JOIN tarama t ON t.tarama_id = g.tarama_id
-LEFT JOIN siralar r USING (cati_id)
-LEFT JOIN cati_aciklama a ON a.cati_id = g.cati_id AND a.tarama_id = g.tarama_id;
+LEFT JOIN siralar r USING (cati_id);
 
 -- Bolge x tur toplamlari. Guc, uretim, yatirim ve NPV yalniz uygun catilardan.
 CREATE VIEW v_ozet AS

@@ -79,7 +79,7 @@ Kurulum ve çalıştırma `uygulama/README.md`'de. API veritabanındaki `v_cati`
 | Uç nokta | Döndürdüğü |
 |---|---|
 | `GET /api/catilar?grup=sanayi\|kamu\|diger` | GeoJSON, harita için özet alanlar |
-| `GET /api/catilar/{cati_id}` | Tek çatının tüm alanları; `aciklama` alanında LLM yorumu (yoksa `null`) |
+| `GET /api/catilar/{cati_id}` | Tek çatının tüm alanları; `aciklama` alanında yorum, dile göre: `{"en": {...}, "tr": {...}}` (yalnız olan diller; hiç yoksa `null`). Her dilde `ozet`, `sira_nedeni`, `belirsizlik`, `veri_guvenilirligi` ve `model` (LLM adı ya da LLM'siz şablon için `sablon`). İki dil birlikte döner, site seçili dili gösterir |
 | `GET /api/siralama?olcut=npv\|npv_kwp\|uretim&grup=sanayi\|kamu&limit=` | Sıralı liste (grup verilirse grup içi sıra) |
 | `GET /api/ozet` | Bölge ve tür toplamları |
 | `GET /api/analiz` | Analiz panosu için sıralamaya giren (uygun) 848 çatının özet satırları |
@@ -87,6 +87,12 @@ Kurulum ve çalıştırma `uygulama/README.md`'de. API veritabanındaki `v_cati`
 | `POST /api/sohbet` | Asistan: soru Claude'a gider, Claude gerekirse salt okunur kullanıcıyla SQL çalıştırır. Gövde `{mesajlar, dil}`; `dil` `en` ya da `tr` (varsayılan `tr`), cevap ve hata metinleri bu dilde |
 
 LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve metindeki sayılar kayıtla eşleşmelidir (`uygulama/veritabani/aciklama_uret.py` bunu denetler; uyuşmayan yorum gösterilmez).
+
+### Yorumlar iki dilde (`cati_aciklama.dil`, 2026-12-01)
+- `cati_aciklama` anahtarı `(cati_id, tarama_id, dil)`; `dil` `en` ya da `tr`. Eski Türkçe yorumlar `tr` olarak kaldı. `v_cati.aciklama_var` yoruma `EXISTS` ile bakar, iki dil satırı çatıyı ikilemez.
+- `aciklama_uret.py` (Haiku, EN + TR): uygun çatıya ekonomi ve sıra; uygun olmayana SHAP nedenleri (`uygunluk_nedenleri.csv`) ve model olasılığı; mevcut GES ve çatı olmayan kayda LLM'siz şablon. Sayı tutmazsa bir kez daha sorar, yine tutmazsa ya da servis hata verirse şablon yazar (`model` = `sablon`). Kullanılabilir alan olarak `net_alan_m2` kullanılır.
+- Uygun olmayan çatının olasılığı yuvarlanınca %50 çıkıyorsa (397, 648, 879, 1356, 1469; gerçek değer 0,5'in hemen altında) metin ve kart "%50'nin hemen altında / below 50%" yazar.
+- Eski kurulum: `uygulama/veritabani/guncelleme_aciklama_dil.sql` (net alan güncellemesinden sonra). Yeni kurulumda gerekmez.
 
 ### Uygunluk alanları veritabanında (29 Kasım 2026)
 `v_cati` ve API'de `uygun_et` → `uygun`, `p_uygun_et` → `p_uygun`, `karar_kaynagi` → `uygunluk_kaynagi`, `cati_degil` → `cati_degil` olarak durur. Bunlardan türetilen `durum` alanı:

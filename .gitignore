@@ -24,3 +24,6 @@ dist/
 Thumbs.db
 desktop.ini
 ~$*
+
+# aciklama_uret.py calisma ciktilari
+uygulama/veritabani/aciklama_*.jsonl

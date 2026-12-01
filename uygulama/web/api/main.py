@@ -86,15 +86,20 @@ def catilar(grup: str | None = Query(None, description="sanayi, kamu veya diger"
 
 @app.get("/api/catilar/{cati_id}")
 def cati(cati_id: int):
-    """Tek catinin tum bilgileri (geometri haric) ve varsa LLM aciklamasi."""
+    """Tek catinin tum bilgileri (geometri haric) ve varsa aciklamasi.
+    aciklama: {"en": {...}, "tr": {...}} (yalniz olan diller); her dilde dort baslik ve model
+    (LLM adi ya da LLM'siz sablon icin "sablon"). Iki dil birlikte doner, site secili dili gosterir
+    (GitHub Pages surumu her catiyi tek dosya olarak sakladigi icin dil parametresi kullanilmaz)."""
     metin = json_sorgu("""
         SELECT (to_jsonb(v) - 'geom' - 'geom_uygun' - 'konum'
                 || jsonb_build_object(
                      'lon', ST_X(v.konum), 'lat', ST_Y(v.konum),
                      'grup_cati_sayisi', (SELECT count(*) FROM v_cati x
                                           WHERE x.grup = v.grup AND x.sira_grup IS NOT NULL),
-                     'aciklama', (SELECT jsonb_build_object('ozet', a.ozet, 'sira_nedeni', a.sira_nedeni,
-                                         'belirsizlik', a.belirsizlik, 'veri_guvenilirligi', a.veri_guvenilirligi)
+                     'aciklama', (SELECT jsonb_object_agg(a.dil, jsonb_build_object(
+                                         'ozet', a.ozet, 'sira_nedeni', a.sira_nedeni,
+                                         'belirsizlik', a.belirsizlik, 'veri_guvenilirligi', a.veri_guvenilirligi,
+                                         'model', a.model))
                                   FROM cati_aciklama a
                                   WHERE a.cati_id = v.cati_id AND a.tarama_id = v.tarama_id
                                     AND a.sayilar_tutarli)))::text
@@ -230,8 +235,12 @@ v_cati: her çatının güncel hali, bir satır = bir çatı.
 v_ozet: bolge_kod, tur, cati, uygun_cati, uygun_degil_cati, mevcut_ges_cati, cati_alan_m2, uygun_alan_m2, net_alan_m2, mwp,
   gwh_yil, yatirim_milyon_tl, npv_milyon_tl (alan, güç, üretim ve ekonomi yalnız uygun çatılardan).
 bolge: bolge_kod, ad, ozgul_uretim_kwh_kwp, sinir (PostGIS geometri).
-cati_aciklama: cati_id, tarama_id, ozet, sira_nedeni, belirsizlik, veri_guvenilirligi, sayilar_tutarli
-  (yapay zekâ yorumları; şimdilik yalnızca birkaç çatıda var).
+cati_aciklama: cati_id, tarama_id, dil ('en','tr'), ozet, sira_nedeni, belirsizlik, veri_guvenilirligi,
+  sayilar_tutarli, model (LLM adı ya da 'sablon'). Çatı başına her dilde bir yorum; v_cati ile
+  cati_id VE tarama_id üzerinden birleştir, cevap dilindeki satırı al (dil = 'tr' ya da 'en'), yalnız
+  sayilar_tutarli satırları kullan. uygun_degil çatılarda sira_nedeni, modelin kararını en çok etkileyen
+  nedenleri (SHAP) yazar; "neden uygun değil" sorusunda bunu kullan, kendi neden uydurma. Yorum her çatıda
+  olmayabilir; yoksa yalnız v_cati sayılarıyla cevap ver.
 PostGIS kullanılabilir (v_cati.geom, bolge.sinir; mesafe için ::geography).
 
 KURALLAR

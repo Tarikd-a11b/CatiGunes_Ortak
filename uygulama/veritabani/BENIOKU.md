@@ -10,7 +10,7 @@ Web haritası ve REST API'nin okuduğu PostgreSQL + PostGIS veritabanı. Veri `C
 | `tarama` | 1 | Bir veri yüklemesi. Aynı bölge yeniden taranırsa yeni satır eklenir, eskisi kalır |
 | `cati` | 1.085 | Çatının değişmeyen kimliği: OSM numarası, bölge, tür, kurum adı |
 | `cati_sonuc` | 1.085 | Çatının o taramadaki geometrisi, kullanılabilir alanı, kWp, kWh, NPV ve Monte Carlo aralığı |
-| `cati_aciklama` | 10 | LLM yorumu (özet, sıra nedeni, belirsizlik, veri güvenilirliği). Şimdilik 10 deneme çatısında; `aciklama_uret.py` ile üretilir |
+| `cati_aciklama` | 10 | Çatı yorumu (özet, sıra nedeni, belirsizlik, veri güvenilirliği), dil başına bir satır (`dil`: en / tr). Şimdilik 10 deneme çatısında Türkçe; `aciklama_uret.py` ile üretilir |
 
 | Görünüm | İçerik |
 |---|---|
