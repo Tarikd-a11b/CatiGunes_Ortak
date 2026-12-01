@@ -1,0 +1,32 @@
+# Render Blueprint: New > Blueprint > bu repo. Elle girilecek tek deger ANTHROPIC_API_KEY.
+databases:
+  - name: catigunes-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+    databaseName: catigunes
+    ipAllowList: []   # yalniz Render icinden erisilir
+
+services:
+  - type: web
+    name: catigunes-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn sunucu:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: catigunes-db
+          property: connectionString
+      - key: SORGU_SIFRE
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GUNLUK_SINIR
+        value: "100"
+      - key: IP_SINIR
+        value: "15"
