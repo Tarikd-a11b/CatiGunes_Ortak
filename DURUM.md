@@ -2,11 +2,13 @@
 
 Her üye kendi bölümünün en üstüne tarihli madde ekler. Başkasının bölümüne yazılmaz.
 
-## Genel durum (8 Kasım 2026)
-- **Veri aşaması bitti (30 Ekim):** 1.085 çatı, toplam çatı alanı 2.244.145 m², kullanılabilir alan 1.963.378 m².
-- **Üretim ve ekonomi bitti (8 Kasım):** 1.021 çatıda 177,7 MWp, 263 GWh/yıl, yatırım 4,40 milyar TL, NPV 4,17 milyar TL.
-- **Belirsizlik:** 10.000 senaryoda NPV ortanca değeri 2,47 milyar TL, senaryoların %80'i 0,71–4,47 milyar TL arasında.
+## Genel durum (1 Aralık 2026)
+- **Veri aşaması bitti (30 Ekim):** 1.085 çatı, toplam çatı alanı 2.244.145 m²; mevcut GES düşülmüş alan 1.963.378 m², kenar boşluğu da düşülmüş kullanılabilir (net) alan 1.610.184 m².
+- **Uygunluk (27 Kasım, Extra Trees):** 848 çatı uygun; üretim ve ekonomi yalnız bunlardan.
+- **Üretim ve ekonomi (848 uygun çatı, veritabanı v_cati):** 174,5 MWp, 258,3 GWh/yıl, yatırım 4,31 milyar TL, NPV 4,10 milyar TL. (Ara rapordaki 1.021 çatılık değerler: 177,7 MWp, 263 GWh, NPV 4,17.)
+- **Belirsizlik (30 Kasım, 848 çatı, `ekonomi/mc_ozet.csv`):** 10.000 senaryoda NPV ortanca değeri 2,42 milyar TL, senaryoların %80'i 0,69–4,41 milyar TL arasında, %96,6'sında pozitif.
 - **Ara rapor:** Teslim edildi, hoca onayladı (14 Kasım). İngilizcesi `raporlar/Bitirme_Interim_Report_EN.docx/.pdf`, ödev sistemine bir kişinin yüklemesi yeterli.
+- **Canlı site:** https://tarikd-a11b.github.io/catigunes/ (asistan Render'da; yayın `uygulama/yayin/README.md`).
 
 ## Takvim
 | Tarih | İş |
