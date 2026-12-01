@@ -34,9 +34,6 @@ const TUR_AD = EN
   ? { sanayi: "Industrial roof", sanayi_disi: "Non-industrial building", okul: "School", hastane: "Hospital", universite: "University" }
   : { sanayi: "Sanayi çatısı", sanayi_disi: "Sanayi dışı bina", okul: "Okul", hastane: "Hastane", universite: "Üniversite" };
 const BOLGE_AD = { ataturk_osb: dl("Atatürk OSB", "Atatürk OIZ"), cigli_kamu: "Çiğli" };
-const KAYNAK_AD = EN
-  ? { sam: "extracted automatically from satellite imagery (SAM)", insan: "drawn by hand", ayak_izi: "taken from the registered building footprint" }
-  : { sam: "uydu görüntüsünden otomatik çıkarıldı (SAM)", insan: "elle çizildi", ayak_izi: "kayıtlı bina ayak izinden alındı" };
 const GRUP_AD = { sanayi: dl("Sanayide", "Industrial"), kamu: dl("Kamuda", "Public") };
 const GRUP_TURLER = { sanayi: ["sanayi"], kamu: ["okul", "hastane", "universite"] };
 // sira saglamligi: hangi listede kalma orani gosteriliyor
@@ -493,10 +490,9 @@ function aralikHtml(c) {
 }
 
 function notlar(c) {
-  let n = `<div class="d-not">${dl("Çatı sınırı", "Roof outline")} ${KAYNAK_AD[c.geometri_kaynagi]}.`;
-  if (uygunMu(c)) n += ` ${dl("Elektrik fiyatı", "Electricity price")} ${tr(c.tarife_kr_kwh, 1)} ${dl("kr/kWh", "kuruş/kWh")}.`;
-  if (c.supheli) n += `<span class="uyari">${dl("Otomatik çıkarım (SAM) şüpheli bulunduğu için kullanılmadı.", "The automatic extraction (SAM) was flagged as doubtful and not used.")}</span>`;
-  return n + "</div>";
+  // cati siniri kaynagi (elle / SAM) kullaniciya gosterilmez (2026-12-01)
+  if (!uygunMu(c)) return "";
+  return `<div class="d-not">${dl("Elektrik fiyatı", "Electricity price")} ${tr(c.tarife_kr_kwh, 1)} ${dl("kr/kWh", "kuruş/kWh")}.</div>`;
 }
 
 // ---- gostergeler ----------------------------------------------------
