@@ -30,7 +30,7 @@ Tüm dosyalar `cati_id` (tam sayı) ile birleşir.
 ## Arayüzde gösterilecek ana alanlar
 | Alan | Birim | Anlamı |
 |---|---|---|
-| `cati_alan_m2`, `uygun_alan_m2` | m² | Çatı alanı, kullanılabilir alan |
+| `cati_alan_m2`, `uygun_alan_m2`, `net_alan_m2` | m² | Çatı alanı; mevcut GES düşülmüş alan; kenar boşluğu da düşülmüş kullanılabilir alan (kamu 1,2 m, sanayi 2 m; kWp bundan, sitede "Kullanılabilir alan"). Veritabanında 2026-12-01'den beri (`uygulama/veritabani/guncelleme_net_alan.py`). |
 | `kwp_merkez` | kWp | Kurulu güç (temel senaryo) |
 | `kwh_merkez` | kWh/yıl | Yıllık üretim |
 | `yatirim_TL` | TL | Kurulum maliyeti |

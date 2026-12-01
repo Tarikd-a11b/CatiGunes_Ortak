@@ -431,6 +431,7 @@ function kartHtml(c) {
     h += `<p class="d-uygun-degil">${neden}</p>
       <dl class="d-izgara">
         <div><dt>${dl("Çatı alanı", "Roof area")}</dt><dd>${tr(c.cati_alan_m2)} m²</dd></div>
+        ${c.durum === "cati_degil" || c.net_alan_m2 == null ? "" : `<div><dt>${dl("Kullanılabilir alan", "Usable area")}</dt><dd>${tr(c.net_alan_m2)} m²<small>${dl(`Kenar boşluğu düşüldü · çatının %${Math.round(c.net_alan_m2 / c.cati_alan_m2 * 100)}'i`, `Edge setback deducted · ${Math.round(c.net_alan_m2 / c.cati_alan_m2 * 100)}% of the roof`)}</small></dd></div>`}
         ${c.durum === "cati_degil" || c.p_uygun == null ? "" : uygunlukSatiri(c)}
       </dl>`;
     return h + notlar(c);
@@ -447,8 +448,8 @@ function kartHtml(c) {
       <div><dt>${dl("Geri ödeme", "Payback")}</dt><dd>${c.geri_odeme_yil} ${dl("yıl", "years")}</dd></div>
       <div><dt>${t("h_guc")}</dt><dd>${guc(c.kwp)}</dd></div>
       <div><dt>${t("h_uretim")}</dt><dd>${enerji(c.kwh_yil)}<small>${enerji(c.kwh_alt)} – ${enerji(c.kwh_ust)}</small></dd></div>
-      <div><dt>${dl("Kullanılabilir alan", "Usable area")}</dt><dd>${tr(c.uygun_alan_m2)} m²${
-        c.panel_durumu === "kismi_panel_dusuldu" ? `<small>${dl("Mevcut paneller düşüldü", "Existing panels deducted")}</small>` : ""}</dd></div>
+      <div><dt>${dl("Kullanılabilir alan", "Usable area")}</dt><dd>${tr(c.net_alan_m2 ?? c.uygun_alan_m2)} m²<small>${
+        c.panel_durumu === "kismi_panel_dusuldu" ? dl("Kenar boşluğu ve mevcut paneller düşüldü", "Edge setback and existing panels deducted") : dl("Kenar boşluğu düşüldü", "Edge setback deducted")}</small></dd></div>
       <div><dt>${dl("Kârlı senaryo", "Profitable scenarios")}</dt><dd>${dl(`100'de ${Math.round(c.p_npv_poz * 100)}`, `${Math.round(c.p_npv_poz * 100)} in 100`)}<small>${dl(`${ON_BIN} senaryodan`, `of ${ON_BIN} scenarios`)}</small></dd></div>
       ${c.p_uygun != null ? uygunlukSatiri(c) : ""}
     </dl>`;

@@ -15,7 +15,7 @@ Davranis:
 - Bolge sinirlari ve 1 kWp uretim degerleri her yuklemede klasordeki hale getirilir.
 Kaynak dosyalara dokunmaz. Okunan dosyalar:
     catilar.gpkg (sinirlar, cati_son, uygun_alan), master_veriseti.csv,
-    ekonomi/cati_npv.csv, ekonomi/mc_cati.csv, uretim/yillik_ozet.csv,
+    ekonomi/cati_npv.csv, uretim/cati_uretim.csv (net_alan_m2: kenar boslugu dusulmus alan), ekonomi/mc_cati.csv, uretim/yillik_ozet.csv,
     uygunluk/cati_uygunluk.csv (varsa; Extra Trees karari. Uygun olmayan ve cati
     olmayan kayitlarda ekonomi ve Monte Carlo alanlari bos yazilir)
 """
@@ -82,6 +82,7 @@ son_bilgi = {i: (k, a, p, u) for i, k, a, p, u in gp.execute(
 
 master = oku("master_veriseti.csv")
 npv = oku("ekonomi/cati_npv.csv")
+uretim = oku("uretim/cati_uretim.csv")
 mc = oku("ekonomi/mc_cati.csv")
 yillik = {(r["bolge"], r["senaryo"]): r["E_y_kWh_per_kWp"] for r in oku("uretim/yillik_ozet.csv").values()}
 # uygunluk (Extra Trees, KARARLAR.md 27 Kasim 2026): dosya yoksa eski davranis (tum catilar uygun sayilir)
@@ -91,7 +92,7 @@ if uyg and set(uyg) != set(master):
     sys.exit("cati_uygunluk.csv ile master_veriseti.csv cati_id kumeleri farkli")
 
 idler = sorted(master)
-for ad, d in [("cati_son", cati_son), ("cati_npv.csv", npv)]:
+for ad, d in [("cati_son", cati_son), ("cati_npv.csv", npv), ("cati_uretim.csv", uretim)]:
     if set(d) != set(idler):
         sys.exit(f"{ad} ile master_veriseti.csv cati_id kumeleri farkli")
 def mc_gerekli(i):
@@ -135,7 +136,7 @@ for i in idler:
 
 w("\n-- sonuclar\n")
 kolonlar = ("cati_id, tarama_id, geom, geom_uygun, geometri_kaynagi, supheli, panel_durumu, "
-            "cati_alan_m2, uygun_alan_m2, kwp, kwh_yil, kwh_alt, kwh_ust, tarife_kr_kwh, "
+            "cati_alan_m2, uygun_alan_m2, net_alan_m2, kwp, kwh_yil, kwh_alt, kwh_ust, tarife_kr_kwh, "
             "yatirim_tl, npv_tl, geri_odeme_yil, npv_p10, npv_p50, npv_p90, p_npv_poz, "
             "ilk100_orani, grup_ilk_orani, uygun, p_uygun, uygunluk_kaynagi, cati_degil")
 sayac = {"uygun": 0, "uygun_degil": 0, "cati_degil": 0}
@@ -157,7 +158,7 @@ for i in idler:
         str(i), f"(SELECT tarama_id FROM tarama WHERE kod = {q(TARAMA)})",
         geom(cati_son[i]), geom(uygun.get(i)),
         q(kaynak), bool_(m["supheli"]), q(panel),
-        sayi(cati_alan), sayi(uygun_alan),
+        sayi(cati_alan), sayi(uygun_alan), sayi(uretim[i]["net_alan_m2"]),
         sayi(n["kwp_merkez"]), sayi(n["kwh_merkez"], True), sayi(n["kwh_alt"], True), sayi(n["kwh_ust"], True),
         sayi(n["tarife_kr_kWh"]), sayi(n["yatirim_TL"], True), sayi(n["npv_TL"], True), sayi(n["geri_odeme_yil"], True),
         sayi(r.get("npv_p10"), True), sayi(r.get("npv_p50"), True), sayi(r.get("npv_p90"), True),

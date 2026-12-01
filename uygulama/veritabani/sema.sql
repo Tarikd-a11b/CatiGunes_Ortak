@@ -79,7 +79,8 @@ CREATE TABLE cati_sonuc (
     supheli           BOOLEAN NOT NULL,                        -- SAM maskesi supheli isaretli
     panel_durumu      TEXT NOT NULL CHECK (panel_durumu IN ('panel_yok', 'kismi_panel_dusuldu', 'tam_dolu')),
     cati_alan_m2      NUMERIC(10,1) NOT NULL CHECK (cati_alan_m2 > 0),
-    uygun_alan_m2     NUMERIC(10,1) NOT NULL CHECK (uygun_alan_m2 >= 0),
+    uygun_alan_m2     NUMERIC(10,1) NOT NULL CHECK (uygun_alan_m2 >= 0),   -- mevcut GES dusulmus
+    net_alan_m2       NUMERIC(10,1) CHECK (net_alan_m2 >= 0),  -- kenar boslugu da dusulmus (kamu 1,2 m, sanayi 2 m); kWp bundan
 
     -- uretim (temel senaryo, alt-ust: kurulum varsayimlarina gore aralik)
     kwp               NUMERIC(9,1)  NOT NULL CHECK (kwp >= 0),
@@ -110,6 +111,7 @@ CREATE TABLE cati_sonuc (
     PRIMARY KEY (cati_id, tarama_id),
     CHECK (kwh_alt <= kwh_yil AND kwh_yil <= kwh_ust),
     CHECK (uygun_alan_m2 <= cati_alan_m2),
+    CONSTRAINT cati_sonuc_net_alan CHECK (net_alan_m2 <= uygun_alan_m2),
     CHECK (panel_durumu <> 'tam_dolu'
            OR (uygun_alan_m2 = 0 AND kwp = 0 AND kwh_yil = 0 AND npv_tl IS NULL AND geom_uygun IS NULL)),
     CONSTRAINT cati_sonuc_ekonomi_zorunlu CHECK (
@@ -171,7 +173,7 @@ SELECT c.cati_id, c.osm, c.bolge_kod, c.tur, c.grup, c.kurum_ad,
        t.kod AS tarama, g.tarama_id,
        g.durum, g.uygun, g.p_uygun, g.uygunluk_kaynagi, g.cati_degil,
        g.geometri_kaynagi, g.supheli, g.panel_durumu,
-       g.cati_alan_m2, g.uygun_alan_m2,
+       g.cati_alan_m2, g.uygun_alan_m2, g.net_alan_m2,
        g.kwp, g.kwh_yil, g.kwh_alt, g.kwh_ust,
        g.tarife_kr_kwh, g.yatirim_tl, g.npv_tl,
        round(g.npv_tl::numeric / nullif(g.kwp, 0)) AS npv_tl_kwp,
@@ -196,6 +198,7 @@ SELECT bolge_kod, tur,
        count(*) FILTER (WHERE panel_durumu <> 'panel_yok') AS mevcut_ges_cati,
        round(sum(cati_alan_m2))                            AS cati_alan_m2,
        round(sum(uygun_alan_m2) FILTER (WHERE durum = 'uygun'))     AS uygun_alan_m2,
+       round(sum(net_alan_m2) FILTER (WHERE durum = 'uygun'))       AS net_alan_m2,
        round(sum(kwp) FILTER (WHERE durum = 'uygun') / 1000, 2)     AS mwp,
        round(sum(kwh_yil) FILTER (WHERE durum = 'uygun') / 1e6, 2)  AS gwh_yil,
        round(sum(yatirim_tl) / 1e6, 1)                     AS yatirim_milyon_tl,

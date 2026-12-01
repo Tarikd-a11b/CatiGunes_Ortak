@@ -215,7 +215,9 @@ v_cati: her çatının güncel hali, bir satır = bir çatı.
   aslında çatı değil. uygun (bool), p_uygun (modelin uygunluk olasılığı, 0–1), uygunluk_kaynagi ('model',
   'kural_tam_dolu_GES'), cati_degil (bool).
   panel_durumu ('panel_yok','kismi_panel_dusuldu','tam_dolu'), geometri_kaynagi ('sam','insan','ayak_izi'),
-  supheli (bool), cati_alan_m2, uygun_alan_m2 (panel konabilir alan), kwp (kurulabilir güç),
+  supheli (bool), cati_alan_m2, uygun_alan_m2 (mevcut paneller düşülmüş alan),
+  net_alan_m2 (kenar boşluğu da düşülmüş, panellerin gerçekten konabildiği kullanılabilir alan; kwp bundan),
+  kwp (kurulabilir güç),
   kwh_yil, kwh_alt, kwh_ust (yıllık üretim ve aralığı), tarife_kr_kwh (elektrik fiyatı, kuruş),
   yatirim_tl, npv_tl (net bugünkü değer), npv_tl_kwp, geri_odeme_yil,
   npv_p10, npv_p50, npv_p90 (10.000 senaryoluk Monte Carlo; p10–p90 senaryoların %80'inin aralığı),
@@ -225,7 +227,7 @@ v_cati: her çatının güncel hali, bir satır = bir çatı.
   Yalnız durum='uygun' çatılarda ekonomi alanları (yatirim_tl, npv_tl, geri_odeme_yil, npv_p10/p50/p90,
   p_npv_poz, ilk100_orani, grup_ilk_orani) ve sıralar dolu; diğerlerinde NULL. uygun_degil çatılarda kwp ve
   kwh_yil fiziksel potansiyel olarak durur ama toplam güç/üretim hesabına katılmaz.
-v_ozet: bolge_kod, tur, cati, uygun_cati, uygun_degil_cati, mevcut_ges_cati, cati_alan_m2, uygun_alan_m2, mwp,
+v_ozet: bolge_kod, tur, cati, uygun_cati, uygun_degil_cati, mevcut_ges_cati, cati_alan_m2, uygun_alan_m2, net_alan_m2, mwp,
   gwh_yil, yatirim_milyon_tl, npv_milyon_tl (alan, güç, üretim ve ekonomi yalnız uygun çatılardan).
 bolge: bolge_kod, ad, ozgul_uretim_kwh_kwp, sinir (PostGIS geometri).
 cati_aciklama: cati_id, tarama_id, ozet, sira_nedeni, belirsizlik, veri_guvenilirligi, sayilar_tutarli
