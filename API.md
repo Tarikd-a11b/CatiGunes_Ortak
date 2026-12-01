@@ -94,6 +94,9 @@ LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve me
 - Uygun olmayan çatının olasılığı yuvarlanınca %50 çıkıyorsa (397, 648, 879, 1356, 1469; gerçek değer 0,5'in hemen altında) metin ve kart "%50'nin hemen altında / below 50%" yazar.
 - Eski kurulum: `uygulama/veritabani/guncelleme_aciklama_dil.sql` (net alan güncellemesinden sonra). Yeni kurulumda gerekmez.
 
+### `v_cati` hazır kopya (2026-12-02)
+`v_cati` artık hazır tutulan bir kopya (materialized view, `cati_id` indeksli); hesap `v_cati_hesap` görünümünde. Kolonlar ve satırlar aynı, API değişmedi. Haritada bir çatıya basınca (`GET /api/catilar/{id}`) veritabanı yalnız o çatının satırını okur; önceden sıraları her istekte 1.085 çatının hepsi için yeniden hesaplıyordu (yerel ölçüm, aynı sorgu: önce 43–174 ms, sonra 2,5–13 ms). Veri ya da yorum değişince `REFRESH MATERIALIZED VIEW v_cati;` gerekir; `yukle.py` ve `aciklama_uret.py` bunu yapar. Eski kurulum: `uygulama/veritabani/guncelleme_v_cati_hazir.sql`.
+
 ### Uygunluk alanları veritabanında (29 Kasım 2026)
 `v_cati` ve API'de `uygun_et` → `uygun`, `p_uygun_et` → `p_uygun`, `karar_kaynagi` → `uygunluk_kaynagi`, `cati_degil` → `cati_degil` olarak durur. Bunlardan türetilen `durum` alanı:
 

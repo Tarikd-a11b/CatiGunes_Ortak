@@ -40,10 +40,10 @@ w("ALTER TABLE cati_sonuc ADD CONSTRAINT cati_sonuc_net_alan CHECK (net_alan_m2 
 w("UPDATE cati_sonuc s SET net_alan_m2 = d.net\nFROM (VALUES\n")
 w(",\n".join(f"  ({i}, {u!r}, {n!r})" for i, u, n in satirlar))
 w("\n) AS d(cati_id, uygun, net)\nWHERE s.cati_id = d.cati_id AND s.uygun_alan_m2 = d.uygun;\n\n")
-w("DROP VIEW v_ozet;\nDROP VIEW v_cati;\n\n")
+w("-- eski gorunumler kaldirilir (v_cati duz gorunum ya da hazir kopya olabilir)\nDO $$ BEGIN\n  DROP VIEW IF EXISTS v_ozet;\n  IF EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace\n             WHERE n.nspname = 'public' AND c.relname = 'v_cati' AND c.relkind = 'm') THEN\n    DROP MATERIALIZED VIEW v_cati;\n  ELSIF EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace\n                WHERE n.nspname = 'public' AND c.relname = 'v_cati' AND c.relkind = 'v') THEN\n    DROP VIEW v_cati;\n  END IF;\n  DROP VIEW IF EXISTS v_cati_hesap;\nEND $$;\n\n")
 w(m.group(0))
 w("\nDO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'sorgu_okur') THEN\n"
-  "    GRANT SELECT ON v_cati, v_ozet TO sorgu_okur;\n  END IF;\nEND $$;\n\n")
+  "    GRANT SELECT ON v_cati_hesap, v_cati, v_ozet TO sorgu_okur;\n  END IF;\nEND $$;\n\n")
 w("-- guncel taramada her cati dolmus olmali\n"
   "DO $$ DECLARE eksik int; BEGIN\n"
   "  SELECT count(*) INTO eksik FROM v_cati WHERE net_alan_m2 IS NULL;\n"

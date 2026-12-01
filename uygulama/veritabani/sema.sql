@@ -150,7 +150,8 @@ CREATE TABLE cati_aciklama (
 -- ---------------------------------------------------------------------
 
 -- Her catinin en guncel hali + durum + siralar. Siralar yalniz durum = 'uygun' catilar arasinda.
-CREATE VIEW v_cati AS
+-- v_cati_hesap hesabi yapar; site ve asistan hazir tutulan v_cati'yi okur (asagida).
+CREATE VIEW v_cati_hesap AS
 WITH guncel AS (
     SELECT DISTINCT ON (s.cati_id) s.*,
            CASE WHEN s.panel_durumu = 'tam_dolu' THEN 'mevcut_ges'
@@ -189,6 +190,14 @@ FROM guncel g
 JOIN cati c   USING (cati_id)
 JOIN tarama t ON t.tarama_id = g.tarama_id
 LEFT JOIN siralar r USING (cati_id);
+
+-- v_cati: v_cati_hesap'in hazir (materialized) kopyasi, cati_id indeksli.
+-- Siralar tum catilara gore hesaplandigi icin v_cati_hesap tek cati istense de hepsini isler
+-- (~0,4 sn). Hazir kopyada bir cati istegi yalniz o satiri okur. Veri ya da yorum degisince
+-- yenilenmelidir: REFRESH MATERIALIZED VIEW v_cati; (yukle.py ve aciklama_uret.py bunu yapar).
+CREATE MATERIALIZED VIEW v_cati AS SELECT * FROM v_cati_hesap;
+CREATE UNIQUE INDEX v_cati_cati_id ON v_cati (cati_id);
+CREATE INDEX v_cati_sira_npv ON v_cati (sira_npv);
 
 -- Bolge x tur toplamlari. Guc, uretim, yatirim ve NPV yalniz uygun catilardan.
 CREATE VIEW v_ozet AS

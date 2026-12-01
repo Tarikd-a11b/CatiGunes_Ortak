@@ -64,6 +64,6 @@ docker exec -i catigunes_db psql -U postgres -d catigunes_web -v ON_ERROR_STOP=1
 
 Eski tarama silinmez; sayfa en yeni taramayı gösterir. `model_verisi/uygunluk/cati_uygunluk.csv` varsa `uygun_et` kararı okunur; uygun olmayan çatılarda ekonomi alanları boş yazılır.
 
-1 Aralık'tan önce kurduysanız yorum tablosunda dil sütunu yoktur: `kur.bat`'ı yeniden çalıştırıp E deyin (ya da `veritabani/guncelleme_aciklama_dil.sql`'i çalıştırın).
+2 Aralık'tan önce kurduysanız `kur.bat`'ı yeniden çalıştırıp E deyin. Ya da sırayla: `guncelleme_net_alan.py` çıktısı (net alan yoksa), `guncelleme_aciklama_dil.sql` (yorum dil sütunu), `guncelleme_v_cati_hazir.sql` (`v_cati` hazır kopya). Hepsi tekrar çalıştırılabilir; sırası yanlışsa açık bir mesajla durur.
 
 Veritabanını 25 Kasım dökümüyle kurduysanız `kur.bat`'ı yeniden çalıştırıp "yeniden kurulsun mu" sorusuna E deyin (ya da `veritabani/guncelleme_uygunluk.sql` ile şemayı güncelleyip yeni veriyi yükleyin).

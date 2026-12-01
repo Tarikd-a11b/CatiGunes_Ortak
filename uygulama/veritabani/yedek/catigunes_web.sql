@@ -176,10 +176,10 @@ ALTER SEQUENCE public.tarama_tarama_id_seq OWNED BY public.tarama.tarama_id;
 
 
 --
--- Name: v_cati; Type: VIEW; Schema: public; Owner: -
+-- Name: v_cati_hesap; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public.v_cati AS
+CREATE VIEW public.v_cati_hesap AS
  WITH guncel AS (
          SELECT DISTINCT ON (s.cati_id) s.cati_id,
             s.tarama_id,
@@ -278,6 +278,57 @@ CREATE VIEW public.v_cati AS
      JOIN public.cati c USING (cati_id))
      JOIN public.tarama t ON ((t.tarama_id = g.tarama_id)))
      LEFT JOIN siralar r USING (cati_id));
+
+
+--
+-- Name: v_cati; Type: MATERIALIZED VIEW; Schema: public; Owner: -
+--
+
+CREATE MATERIALIZED VIEW public.v_cati AS
+ SELECT cati_id,
+    osm,
+    bolge_kod,
+    tur,
+    grup,
+    kurum_ad,
+    tarama,
+    tarama_id,
+    durum,
+    uygun,
+    p_uygun,
+    uygunluk_kaynagi,
+    cati_degil,
+    geometri_kaynagi,
+    supheli,
+    panel_durumu,
+    cati_alan_m2,
+    uygun_alan_m2,
+    net_alan_m2,
+    kwp,
+    kwh_yil,
+    kwh_alt,
+    kwh_ust,
+    tarife_kr_kwh,
+    yatirim_tl,
+    npv_tl,
+    npv_tl_kwp,
+    geri_odeme_yil,
+    npv_p10,
+    npv_p50,
+    npv_p90,
+    p_npv_poz,
+    ilk100_orani,
+    grup_ilk_orani,
+    sira_npv,
+    sira_uretim,
+    sira_npv_kwp,
+    sira_grup,
+    aciklama_var,
+    konum,
+    geom,
+    geom_uygun
+   FROM public.v_cati_hesap
+  WITH NO DATA;
 
 
 --
@@ -3721,6 +3772,20 @@ CREATE INDEX cati_sonuc_tarama_idx ON public.cati_sonuc USING btree (tarama_id);
 
 
 --
+-- Name: v_cati_cati_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX v_cati_cati_id ON public.v_cati USING btree (cati_id);
+
+
+--
+-- Name: v_cati_sira_npv; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX v_cati_sira_npv ON public.v_cati USING btree (sira_npv);
+
+
+--
 -- Name: cati_aciklama cati_aciklama_cati_id_tarama_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3750,6 +3815,13 @@ ALTER TABLE ONLY public.cati_sonuc
 
 ALTER TABLE ONLY public.cati_sonuc
     ADD CONSTRAINT cati_sonuc_tarama_id_fkey FOREIGN KEY (tarama_id) REFERENCES public.tarama(tarama_id) ON DELETE CASCADE;
+
+
+--
+-- Name: v_cati; Type: MATERIALIZED VIEW DATA; Schema: public; Owner: -
+--
+
+REFRESH MATERIALIZED VIEW public.v_cati;
 
 
 --

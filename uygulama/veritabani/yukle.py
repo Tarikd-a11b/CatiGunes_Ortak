@@ -169,5 +169,8 @@ for i in idler:
     ]
     w(f"INSERT INTO cati_sonuc ({kolonlar}) VALUES ({', '.join(degerler)});\n")
 
+# v_cati hazir kopya (sema.sql): yeni veri ancak yenilenince gorunur. Eski kurulumda (duz gorunum) atlanir.
+w("\n-- v_cati hazir kopyasi yenilenir\n"
+  "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_matviews WHERE schemaname = 'public' AND matviewname = 'v_cati') THEN\n    REFRESH MATERIALIZED VIEW v_cati;\n  END IF;\nEND $$;\n")
 w("\nCOMMIT;\n")
 print(f"{len(idler)} cati, tarama {TARAMA}; tam_dolu disi: {sayac}", file=sys.stderr)

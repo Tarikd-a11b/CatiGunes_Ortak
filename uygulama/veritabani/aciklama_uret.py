@@ -656,6 +656,13 @@ def var_olanlar_db(db):
         return {(r[0], r[1], r[2]) for r in c.execute("SELECT cati_id, tarama_id, dil FROM cati_aciklama")}
 
 
+def v_cati_yenile(conn):
+    """v_cati hazir kopyasini yeniler (aciklama_var alani yorumlara bakar). Eski kurulumda (duz gorunum) bir sey yapmaz."""
+    if conn.execute("SELECT 1 FROM pg_matviews WHERE schemaname = 'public' AND matviewname = 'v_cati'").fetchone():
+        conn.execute("REFRESH MATERIALIZED VIEW v_cati")
+        conn.commit()
+
+
 def yaz_db(conn, s):
     conn.execute("""
         INSERT INTO cati_aciklama (cati_id, tarama_id, dil, ozet, sira_nedeni, belirsizlik, veri_guvenilirligi,
@@ -743,8 +750,12 @@ def main():
         def kaydet(s):
             yaz_db(conn, s)
 
-    sayac = calistir(kayitlar, diller, istemci, kaydet, var_olanlar, a.sablon,
-                     rapor_yolu=KOK / "aciklama_rapor.jsonl", bekle=a.bekle)
+    try:
+        sayac = calistir(kayitlar, diller, istemci, kaydet, var_olanlar, a.sablon,
+                         rapor_yolu=KOK / "aciklama_rapor.jsonl", bekle=a.bekle)
+    finally:  # yarida kesilse de yazilanlar v_cati'ye yansisin
+        if not a.kuru:
+            v_cati_yenile(conn)
     (cikti if a.kuru else conn).close()
     print(f"bitti: LLM {sayac['llm']}, sablon (durum geregi) {sayac['sablon_durum']}, "
           f"sablon (LLM basarisiz) {sayac['sablon_yedek']}, atlandi {sayac['atlandi']}", file=sys.stderr)

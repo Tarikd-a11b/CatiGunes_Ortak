@@ -14,10 +14,11 @@ Web haritası ve REST API'nin okuduğu PostgreSQL + PostGIS veritabanı. Veri `C
 
 | Görünüm | İçerik |
 |---|---|
-| `v_cati` | Her çatının en güncel hali ve sıraları (`sira_npv`, `sira_uretim`, `sira_npv_kwp`, `sira_grup`). API ve harita bunu okur |
+| `v_cati` | Her çatının en güncel hali ve sıraları (`sira_npv`, `sira_uretim`, `sira_npv_kwp`, `sira_grup`). API ve harita bunu okur. Hazır tutulan kopya (materialized view), `cati_id` indeksli |
+| `v_cati_hesap` | `v_cati`'nin hesabı (sıralar dahil); `v_cati` bundan yenilenir |
 | `v_ozet` | Bölge × tür toplamları |
 
-Sıralar tabloda saklanmaz, `v_cati` içinde güncel veriden hesaplanır. Yeni tarama yüklenince kendiliğinden güncellenir.
+Sıralar tabloda saklanmaz, `v_cati_hesap` içinde güncel veriden hesaplanır. Sıralar bütün çatılara göre hesaplandığı için bu hesap tek çatı istense de hepsini işler; bu yüzden site ve asistan hazır kopya `v_cati`'yi okur ve haritada bir çatıya basınca yalnız o çatının satırı okunur. Veri ya da yorum değişince kopya yenilenir: `REFRESH MATERIALIZED VIEW v_cati;`. `yukle.py` çıktısı ve `aciklama_uret.py` bunu kendisi yapar; elle SQL ile veri değiştirirseniz bu satırı siz çalıştırın.
 
 Tamamen panelli 64 çatıda `kwp` ve `kwh_yil` 0, ekonomi alanları NULL ve sıra yok. Harita bunları "mevcut GES" diye göstermeli.
 

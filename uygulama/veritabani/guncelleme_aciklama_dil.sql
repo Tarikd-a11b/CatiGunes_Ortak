@@ -29,7 +29,12 @@ ALTER TABLE cati_aciklama ADD CONSTRAINT cati_aciklama_dil_kontrol CHECK (dil IN
 ALTER TABLE cati_aciklama DROP CONSTRAINT IF EXISTS cati_aciklama_pkey;
 ALTER TABLE cati_aciklama ADD PRIMARY KEY (cati_id, tarama_id, dil);
 
--- sema.sql'deki tanimin aynisi
+-- v_cati hala duz gorunumse (guncelleme_v_cati_hazir.sql'den once) yorum baglantisi EXISTS'e cevrilir.
+-- Hazir kopyaya cevrilmisse (v_cati_hesap var) bu adim atlanir; orada zaten EXISTS kullaniliyor.
+DO $do$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'public' AND c.relname = 'v_cati' AND c.relkind = 'v') THEN
+    EXECUTE $g$
 CREATE OR REPLACE VIEW v_cati AS
 WITH guncel AS (
     SELECT DISTINCT ON (s.cati_id) s.*,
@@ -68,6 +73,9 @@ SELECT c.cati_id, c.osm, c.bolge_kod, c.tur, c.grup, c.kurum_ad,
 FROM guncel g
 JOIN cati c   USING (cati_id)
 JOIN tarama t ON t.tarama_id = g.tarama_id
-LEFT JOIN siralar r USING (cati_id);
+LEFT JOIN siralar r USING (cati_id)
+$g$;
+  END IF;
+END $do$;
 
 COMMIT;
