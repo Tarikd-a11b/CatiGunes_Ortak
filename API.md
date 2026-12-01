@@ -12,6 +12,7 @@ Veri klasörü: bu repoda `model_verisi/`.
 | `ekonomi/cati_npv.csv` | 1.085 | Çatı başına ekonomi sonuçları ve sıralar |
 | `ekonomi/mc_cati.csv` | 848 | Çatı başına belirsizlik sonuçları (yalnız `uygun_et` = 1 çatılar, 2026-11-30) |
 | `uygunluk/cati_uygunluk.csv` | 1.085 | Çatı başına uygunluk sonucu ("panel kurulabilir mi?") |
+| `uygunluk/uygunluk_nedenleri.csv` | 171 | Extra Trees'in uygun bulmadığı çatılarda kararı en çok etkileyen en fazla 2 neden (SHAP) |
 | `uretim/cati_uretim.csv` | 1.085 | Alan ve üretim |
 | `firmalar/firma_cati_eslesme.csv` | | Firma–çatı eşleşmesi |
 
@@ -61,6 +62,16 @@ Betikle üretilir: `proje/uygunluk_modeli/predict_all_roofs.py`. Elle değiştir
 - Uygulamada ana model Extra Trees'tir: karar için `uygun_et`, olasılık için `p_uygun_et` kullanılır (KARARLAR.md, 27 Kasım 2026). RF ve XGBoost sütunları karşılaştırma içindir.
 - `cati_degil` true olan kayıtlar haritada uygunluk rengiyle gösterilmemeli.
 - Eğitim çatılarındaki model tahmini, modelin bu çatıları görmüş olması nedeniyle başarı göstergesi değildir.
+
+### Uygun olmama nedenleri (`uygunluk/uygunluk_nedenleri.csv`, 2026-12-01)
+Betikle üretilir: `proje/uygunluk_modeli/suitability_reasons.py`. Satırlar yalnız `uygun_et` = 0 olan 171 gerçek çatı (tam dolu GES ve çatı olmayan kayıtlar yok). LLM açıklaması uygun olmayan çatıda yalnız bu nedenleri kullanır.
+
+| Alan | Anlamı |
+|---|---|
+| `neden_1`, `neden_2` | Neden anahtarı; ikinci neden yoksa boş |
+| `deger_1`, `deger_2` | Metinde yazılabilecek değer; değeri olmayan nedende boş |
+
+Anahtarlar ve değer birimi: `small_usable_area` (net alan, m²), `small_roof` (çatı alanı, m²), `narrow_roof` (genişlik, m), `setbacks_take_large_share` (net alanın çatı alanına oranı, %), `split_into_parts` (parça sayısı), `partly_covered_by_pv` (mevcut panel payı, %), `long_narrow_shape`, `irregular_shape`, `openings_in_roof` (değersiz).
 
 ## Uç noktalar (uygulandı, `uygulama/web/api/main.py`)
 Kurulum ve çalıştırma `uygulama/README.md`'de. API veritabanındaki `v_cati` görünümünü okur; alan adları buradaki CSV adlarından biraz farklıdır (`kwp`, `kwh_yil`, `yatirim_tl`, `npv_tl`, `sira_grup` vb.).

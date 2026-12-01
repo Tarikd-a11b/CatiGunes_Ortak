@@ -12,6 +12,7 @@ Advisor decision (27 November 2026): report the results of all models; use the b
 pip install -r requirements.txt
 python suitability_model.py results
 python make_figures.py results
+python suitability_reasons.py ../../model_verisi/uygunluk   # reasons for the LLM layer
 ```
 
 Outputs are written to `results/`. Input files are never modified.
@@ -25,6 +26,7 @@ Outputs are written to `results/`. Input files are never modified.
 | `egitim_etiket_v2.csv` | 200 hand-labelled training roofs (roof 1391 is not a roof and is not used) |
 | `test_etiketli_birlesik.csv` | 111 hand-labelled test roofs (original labels) |
 | `predict_all_roofs.py` | Applies the same models to all 1,085 roofs and writes `model_verisi/uygunluk/cati_uygunluk.csv` for the API, web map and LLM layer (does not change any score) |
+| `suitability_reasons.py` | For every roof that Extra Trees rates not suitable, writes up to two reasons from SHAP (e.g. narrow roof, setbacks take a large share) to `model_verisi/uygunluk/uygunluk_nedenleri.csv`; the LLM explanations use only these reasons. Orientation, specific yield and pitched roof are not used as reasons (they only mark the region). Stops if the refitted model does not reproduce `cati_uygunluk.csv` |
 | `make_figures.py` | Draws the confusion matrices, SHAP explanations and permutation importance (uses the same data, features and model settings) |
 | `results/results.json` | All scores, including confusion matrices |
 | `results/test_predictions.csv` | Per-roof labels (three versions) and predictions |
