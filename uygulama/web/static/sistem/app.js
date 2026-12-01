@@ -14,11 +14,13 @@ document.querySelectorAll("#dil-sec button").forEach((b) => {
 // Tum catilarda NPV pozitif; kirmizi zarar degil, en dusuk getiri sinifi.
 // Komsu siniflar renk korlugunde de ayrisiyor (validate_palette.js: CVD dE 15.0, normal dE 19.4).
 const SINIFLAR = [
-  { ust: 1e6, renk: "#c62828" },
-  { ust: 5e6, renk: "#f57c00" },
-  { ust: 10e6, renk: "#fdd835" },
-  { ust: 25e6, renk: "#7cb342" },
-  { ust: Infinity, renk: "#1b5e20" },
+  // tek tonlu sirali skala (tanitim sayfasindaki lejantla ayni yon): tum uygun catilarda NPV pozitif,
+  // kirmizi "zarar" gibi okunuyordu; renk koru kullanicilar icin acikliktan ayrilir
+  { ust: 1e6, renk: "#7c2d12" },
+  { ust: 5e6, renk: "#c2410c" },
+  { ust: 10e6, renk: "#ea580c" },
+  { ust: 25e6, renk: "#f59e0b" },
+  { ust: Infinity, renk: "#fde047" },
 ];
 const SINIF_ETIKET = ["0", "1", "5", "10", "25", "+"];
 // NPV skalasinda olmayan renkler: mevcut GES mor, uygun bulunmayan notr gri
@@ -114,6 +116,26 @@ haritaKap.addEventListener("wheel", () => {
   clearTimeout(ipucuZamani);
   ipucuZamani = setTimeout(() => { tekerlekIpucu.hidden = true; }, 1100);
 }, { passive: true });
+
+// telefonda tek parmak sayfayi kaydirsin: harita surukleme ilk dokunusla acilir,
+// harita buyuk olcude ekrandan cikinca yeniden kapanir (iki parmakla yakinlastirma her zaman acik)
+const dokunmatik = window.matchMedia("(pointer: coarse)").matches;
+function dokunmaKorumasi(m, kap) {
+  if (!dokunmatik) return;
+  m.dragging.disable();
+  const ipucu = document.createElement("div");
+  ipucu.className = "tekerlek-ipucu"; ipucu.hidden = true; ipucu.textContent = t("dokun_ipucu");
+  kap.appendChild(ipucu);
+  let zaman = null;
+  m.on("click", () => { m.dragging.enable(); ipucu.hidden = true; });
+  kap.addEventListener("touchmove", (e) => {
+    if (m.dragging.enabled() || e.touches.length > 1) return;
+    ipucu.hidden = false; clearTimeout(zaman);
+    zaman = setTimeout(() => { ipucu.hidden = true; }, 1200);
+  }, { passive: true });
+  new IntersectionObserver((g) => { if (g[0].intersectionRatio < 0.4) m.dragging.disable(); }, { threshold: [0, 0.4] }).observe(kap);
+}
+dokunmaKorumasi(harita, haritaKap);
 
 const ALTLIKLAR = {
   uydu: [
@@ -589,7 +611,7 @@ window.addEventListener("resize", () => {
 function aracOzeti() {
   const t = ozetToplam(durum.grup);
   document.getElementById("arac-ozet").innerHTML =
-    `<span><b>${tr(t.uygun)}</b>${dl("uygun çatı", "suitable roofs")}</span><span><b>${tr(t.mwp, 1)}</b>MWp</span><span><b>${para(t.npv)[0]}</b>${para(t.npv)[1]}</span>`;
+    `<span class="arac-ozet-etiket">${dl("Gösterilen", "Shown")}</span><span><b>${tr(t.uygun)}</b>${dl("uygun çatı", "suitable roofs")}</span><span><b>${tr(t.mwp, 1)}</b>MWp</span><span><b>${para(t.npv)[0]}</b>${para(t.npv)[1]}</span>`;
 }
 
 function lejantCiz() {
@@ -1183,6 +1205,7 @@ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/
 sHarita.getContainer().classList.add("uydu-koyu");
 sHarita.on("click focus", () => sHarita.scrollWheelZoom.enable());
 document.getElementById("sorgu-harita").addEventListener("mouseleave", () => sHarita.scrollWheelZoom.disable());
+dokunmaKorumasi(sHarita, sHarita.getContainer());
 let sSonuc = new Set();
 let sSecili = null;
 const sKatman = new Map(); // cati_id -> { poligon, nokta, p }
@@ -1424,6 +1447,14 @@ const bolumGozcu = new IntersectionObserver((girdiler) => {
   });
 }, { rootMargin: "-45% 0px -50% 0px" });
 document.querySelectorAll("main > section").forEach((s) => bolumGozcu.observe(s));
+
+// ---- telefonda acilir bolum menusu ----------------------------------
+const menuEl = document.getElementById("menu"), menuAc = document.getElementById("menu-ac");
+function menuKapat() { menuEl.classList.remove("acik"); menuAc.setAttribute("aria-expanded", "false"); }
+menuAc.addEventListener("click", () => menuAc.setAttribute("aria-expanded", menuEl.classList.toggle("acik") ? "true" : "false"));
+menuBaglanti.forEach((a) => a.addEventListener("click", menuKapat));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") menuKapat(); });
+document.addEventListener("click", (e) => { if (!menuEl.contains(e.target)) menuKapat(); });
 
 // ---- baslangic ------------------------------------------------------
 function acilisiKapat() {

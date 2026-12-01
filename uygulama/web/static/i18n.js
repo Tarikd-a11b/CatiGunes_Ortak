@@ -26,6 +26,7 @@ const SOZLUK = {
   m_asistan: ["Asistan", "Assistant"],
   m_yontem: ["Yöntem", "Method"],
   dil_secimi: ["Dil", "Language"],
+  menu_ac: ["Bölümler menüsü", "Sections menu"],
 
   g_baslik: ["Hangi çatıdan başlamalı?", "Which roof should come first?"],
   g_metin: [
@@ -58,6 +59,7 @@ const SOZLUK = {
   liste_ak_deger: ["hesaplanan değer", "calculated value"],
   vurgu_kaldir: ["Vurguyu kaldır", "Clear highlight"],
   tekerlek: ["Yakınlaştırmak için haritaya tıklayın", "Click the map to enable zoom"],
+  dokun_ipucu: ["Haritayı kaydırmak için önce bir kez dokunun", "Tap the map once to move it"],
   renk_aciklama: ["Renk açıklaması", "Colour legend"],
   milyon_tl: ["milyon TL", "million TL"],
   mevcut_ges: ["Mevcut GES", "Existing PV"],
@@ -115,6 +117,7 @@ const SOZLUK = {
   yt_epdk: ["EPDK tarifeleri", "EPDK tariffs"],
   yt_tcmb: ["TCMB kurları", "CBRT exchange rates"],
   yt_ekip: ["Proje ekibi", "Project team"],
+  yt_tanitim: ["Adım adım anlatım tanıtım sayfasında →", "Step-by-step walkthrough on the overview page →"],
   yt_danisman: ["Danışman", "Advisor"],
   yt_unvan: ["Doç. Dr. Emine Uçar", "Assoc. Prof. Emine Uçar"],
   alt_bilgi: ["İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri · MIS412 Bitirme Projesi · 2026", "İzmir Bakırçay University · Management Information Systems · MIS412 Capstone Project · 2026"],

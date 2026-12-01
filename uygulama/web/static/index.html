@@ -375,8 +375,18 @@ a.cerceve:hover img { transform: scale(1.02); }
   .karsilama-zemin { background-position: 70% center; }
   .karsilama-zemin::after { background: linear-gradient(180deg, rgba(11,18,32,.55), rgba(11,18,32,.88) 55%, rgba(11,18,32,.97)); }
   .harita-lejant { display: none; }
-  .bento { grid-template-columns: 1fr; }
-  .kart-npv, .kart.genis { grid-column: auto; grid-row: auto; }
+  /* sonuc kartlari telefonda 2x2: NPV ve genis kartlar tam satir, kucuk kartlar yan yana */
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .kart-npv, .kart.genis { grid-column: 1 / -1; grid-row: auto; }
+  .kart { padding: 18px 16px; }
+  .kart-ikon { width: 34px; height: 34px; margin-bottom: 12px; }
+  .kart-ikon svg { width: 18px; height: 18px; }
+  .kart .rakam-deger { font-size: 28px; }
+  .kart .rakam-deger small { display: block; margin: 4px 0 0; font-size: 12px; }
+  .kart .kart-yorum { font-size: 13px; line-height: 1.5; margin-top: 8px; }
+  .halka { width: 46px; height: 46px; right: 14px; top: 14px; }
+  .halka span { font-size: 11px; }
+  .kart:has(.halka) .rakam-deger { margin-top: 46px; }
   .kart-npv { padding: 26px; }
   .yogunluk-satir { grid-template-columns: 104px 1fr 44px; }
   .izgara-100 { gap: 4px; }
