@@ -1,10 +1,17 @@
 """Her catinin sonuclarini Claude ile sade bir aciklamaya cevirir (Ingilizce ve Turkce) ve cati_aciklama tablosuna yazar.
 
-LLM yeni hesap yapmaz ve karar vermez; yalnizca v_cati'deki kaydi okunur metne cevirir.
-- Uygun catilar (durum = uygun): ozet, sira, belirsizlik (Monte Carlo), veri guvenilirligi.
-- Uygun olmayan catilar (durum = uygun_degil): ozet, neden uygun bulunmadigi (SHAP nedenleri,
-  uygunluk_nedenleri.csv), modelin uygunluk olasiligi, veri guvenilirligi. Ekonomi ve sira yok.
+LLM yeni hesap yapmaz ve karar vermez; yalnizca v_cati'deki kaydi karar vericiye kisa, sade bir metne cevirir.
+Metin teknik ayrinti yerine kararla ilgili olani one cikarir: uygun mu, ekonomik potansiyeli ne, ne kadar riskli;
+uygun degilse neden.
+- Uygun catilar (durum = uygun): ozet (degerlendirme ve sira), sira_nedeni (ekonomik potansiyel),
+  belirsizlik (risk: senaryo araligi ve karlilik).
+- Uygun olmayan catilar (durum = uygun_degil): ozet (karar), sira_nedeni (neden uygun degil: SHAP nedenleri,
+  uygunluk_nedenleri.csv), belirsizlik (modelin uygunluk olasiligi). Ekonomi ve sira yok.
+- veri_guvenilirligi bos yazilir: cati sininin nasil cizildigi kartta gosterilmiyor (ekip karari, 2 Aralik).
+  Sutun veritabaninda zorunlu oldugu icin bos metin. Bu bilgi v_cati.geometri_kaynagi'nda; asistan sorulursa getirir.
 - Tam dolu GES (mevcut_ges) ve cati olmayan kayitlar (cati_degil): LLM'e gitmez, sablon metin.
+Model: Claude Haiku 5.5, effort medium (temperature gonderilmez; Haiku 5.5 varsayilan disi degeri reddeder).
+Her cagrinin token kullanimi aciklama_rapor.jsonl'a yazilir; sonunda maliyet ve tum catilar icin tahmin yazilir.
 
 Her dil icin ayri istek gider. Metindeki her sayi kayittaki bir degerle karsilastirilir; tutmazsa
 bir kez daha denenir, yine tutmazsa ya da servis hata verirse o cati icin sablon metin yazilir.
@@ -40,14 +47,18 @@ VERI = REPO / "model_verisi"
 
 MODEL = "claude-haiku-5-5"
 DILLER = ("en", "tr")
-DENEME_CATILARI = [47, 1493, 1415, 1432, 1230, 33, 816, 647, 988, 871]  # 871: uygun catilarda sondan siralarda
-ALANLAR = ["ozet", "sira_nedeni", "belirsizlik", "veri_guvenilirligi"]
+# 7 uygun (sanayi 1., universite, okul, sanayi disi, orta ve son siralar) + 3 uygun olmayan (farkli nedenler)
+DENEME_CATILARI = [47, 1493, 1415, 1230, 816, 988, 871, 17, 1469, 20]
+ALANLAR = ["ozet", "sira_nedeni", "belirsizlik", "veri_guvenilirligi"]   # veritabanindaki dort baslik
+LLM_ALANLARI = ["ozet", "sira_nedeni", "belirsizlik"]                     # LLM'in yazdigi; veri_guvenilirligi bos
 SEMA = {
     "type": "object",
-    "properties": {k: {"type": "string"} for k in ALANLAR},
-    "required": ALANLAR,
+    "properties": {k: {"type": "string"} for k in LLM_ALANLARI},
+    "required": LLM_ALANLARI,
     "additionalProperties": False,
 }
+# Claude Haiku 5.5 fiyati (USD / 1 milyon token; 100 bin token'a kadar istem)
+FIYAT_GIRIS, FIYAT_CIKIS = 0.10, 0.50
 LLM_DURUMLARI = ("uygun", "uygun_degil")      # digerleri dogrudan sablon
 GRUP_UST = {"sanayi": 50, "kamu": 20}         # grup ici "ilk N" esikleri (Monte Carlo)
 DENEME_SAYISI = 2                             # sayi tutmazsa LLM'e en fazla bu kadar sorulur
@@ -113,115 +124,91 @@ NEDEN_AD = {
 # Talimatlar (system prompt)
 # =====================================================================
 ORTAK = {
-    "en": """You are the explanation layer of the ÇatıGüneş decision support system. You explain the rooftop
-solar (PV) analysis result of one roof in İzmir (Atatürk OIZ industrial zone or public buildings in
-Çiğli) in plain English for a decision maker with no technical background.
+    "en": """You write the short commentary of one roof in the ÇatıGüneş decision support system, for a
+decision maker (municipality, OIZ management, investor) choosing which roofs in İzmir to put solar panels
+on first. They have no technical background and read many roofs, so be brief and focus on the decision.
 
 RULES
-1. Use only the information in the record you are given. Do not calculate, estimate or add anything
-   that is not in the record.
-2. Every number in your text must be a rounded value from the record. Never compute a new number
-   (difference, ratio, sum) yourself.
-3. Do not add opinions or cause-and-effect claims ("this gives a high return", "an advantage").
-   Only state the values.
-4. Write numbers simply:
-   - Money: 1 million TL and above as "60.1 million TL" (one decimal), 10 thousand to 1 million as
-     "852 thousand TL", below 10 thousand as a whole number ("8,540 TL"). Negative values with a
-     minus sign ("-1.2 million TL").
-   - Power: 1,000 kWp and above as "2.52 MW", 10 kWp and above as a whole number ("394 kWp").
-   - Production: 1 million kWh and above as "3.72 million kWh", 10 thousand to 1 million as
-     "582 thousand kWh", below that as a whole number ("4,509 kWh").
-   - Area: "24,085 m²". Percent: "98%". Price: "334.7 kuruş/kWh" (1 TL = 100 kuruş).
-5. Do not make decisions or give advice ("you should invest"). The system sets the ranking.
-6. Plain, everyday English. At most 2 short sentences per field. No exaggerated adjectives.
-7. Explain a technical term the first time it appears: NPV = net present value.
-8. Write in English only. Keep names of places and institutions as they are.""",
-    "tr": """Sen ÇatıGüneş karar destek sisteminin açıklama katmanısın. Görevin, İzmir Atatürk OSB ve
-Çiğli kamu binalarındaki bir çatının çatı GES (güneş enerjisi santrali) analiz sonucunu, teknik
-bilgisi olmayan bir karar vericinin anlayacağı sade bir Türkçeyle açıklamaktır.
+1. Use only the values in the record. Do not calculate, estimate or add anything that is not in it.
+2. Every number must be a rounded value from the record. Never compute a new number (difference, ratio, sum).
+3. Each field: one or two short sentences, at most 30 words. Lead with what matters for the decision.
+4. No technical details: do not mention models, algorithms, Monte Carlo, SHAP, coordinates, outlines,
+   electricity tariffs or calculation assumptions. Explain NPV once as "net present value".
+5. State the values; do not advise ("you should invest"), do not exaggerate, no cause-and-effect claims
+   that are not in the record.
+6. Numbers: money 1 million TL and above as "60.1 million TL", 10 thousand to 1 million as "852 thousand TL",
+   below as a whole number; negatives with a minus sign. Power: "2.52 MW" from 1,000 kWp, else "394 kWp".
+   Production: "3.72 million kWh", "582 thousand kWh". Percent: "98%".
+7. English only. Keep place and institution names as they are.
+8. Do not start a field with its heading ("Assessment:", "Why not suitable:"); the site shows the headings.
+9. Do not qualify the decision or a probability with words like "clearly", "strongly" or "definitely".
+10. At most two sentences per field. Do not repeat a value or add filler sentences.
+11. Mention a possible loss only when the lower end of the 80% range is negative; otherwise say nothing about loss.
+12. Stay with the record: do not explain what a value means or causes (no "which limits panel placement",
+    no "close to the threshold"). Write the area unit as m².""",
+    "tr": """ÇatıGüneş karar destek sisteminde tek bir çatının kısa yorumunu yazıyorsun. Okuyan, İzmir'de önce
+hangi çatılara güneş paneli kurulacağına karar veren biri (belediye, OSB yönetimi, yatırımcı). Teknik bilgisi
+yok ve çok sayıda çatıya bakıyor; bu yüzden kısa yaz ve karara odaklan.
 
 KURALLAR
-1. Yalnızca sana verilen kayıttaki bilgileri kullan. Yeni hesap yapma, tahmin yürütme, kayıtta
-   olmayan bir bilgi ekleme.
-2. Metinde kullandığın her sayı kayıttaki bir değerin yuvarlanmış hali olmalı. Kayıtta olmayan bir
-   sayıyı (fark, oran, toplam gibi) kendin hesaplayıp yazma.
-3. Neden-sonuç ilişkisi kurma ve yorum katma ("bu yüksek getiriyi sağlıyor", "avantaj sağlıyor"
-   gibi ifadeler kullanma). Değerleri yalnızca söyle.
-4. Sayıları sade ve yuvarlanmış yaz:
-   - Para: 1 milyon TL ve üstü "60,1 milyon TL" (tek ondalık), 10 bin ile 1 milyon arası
-     "852 bin TL", 10 bin TL altı tam sayı ("8.540 TL"). Eksi değerleri eksi işaretiyle yaz
-     ("-1,2 milyon TL").
-   - Güç: 1.000 kWp ve üstü "2,52 MW", 10 kWp ve üstü tam sayı ("394 kWp").
-   - Üretim: 1 milyon kWh ve üstü "3,72 milyon kWh", 10 bin ile 1 milyon arası "582 bin kWh",
-     altı tam sayı ("4.509 kWh").
-   - Alan: "24.085 m²". Yüzde: "%98". Fiyat: "334,7 kuruş/kWh".
-5. Karar verme ve tavsiye dili kullanma ("yatırım yapılmalı" deme). Sıralamayı sistem belirler.
-6. Sade, günlük bir Türkçe kullan. "yer almaktadır" yerine "yer alıyor", "öngörülmektedir" yerine
-   "bekleniyor" yaz. Her başlık en fazla 2 kısa cümle. Abartılı sıfat kullanma.
-7. Teknik terimleri ilk geçtiği yerde açıkla: NPV = net bugünkü değer.
-8. Yalnızca Türkçe yaz. Yer ve kurum adlarını olduğu gibi bırak.""",
+1. Yalnızca kayıttaki değerleri kullan. Yeni hesap yapma, tahmin yürütme, kayıtta olmayan bilgi ekleme.
+2. Her sayı kayıttaki bir değerin yuvarlanmış hali olmalı. Fark, oran, toplam gibi yeni sayı üretme.
+3. Her başlık bir ya da iki kısa cümle, en fazla 30 kelime. Karar için önemli olanla başla.
+4. Teknik ayrıntı yazma: model, algoritma, Monte Carlo, SHAP, koordinat, çatı sınırı, elektrik tarifesi ya da
+   hesap varsayımlarından söz etme. NPV'yi bir kez "net bugünkü değer" diye açıkla.
+5. Değerleri söyle; tavsiye verme ("yatırım yapılmalı" deme), abartma, kayıtta olmayan neden-sonuç kurma.
+6. Sayılar: 1 milyon TL ve üstü "60,1 milyon TL", 10 bin ile 1 milyon arası "852 bin TL", altı tam sayı;
+   eksi değerler eksi işaretiyle. Güç: 1.000 kWp'den itibaren "2,52 MW", altı "394 kWp". Üretim: "3,72 milyon kWh",
+   "582 bin kWh". Yüzde: "%98".
+7. Sade, günlük Türkçe ("yer almaktadır" değil "yer alıyor"). Yer ve kurum adlarını olduğu gibi bırak.
+8. Başlığın adını metne yazma ("Değerlendirme:", "Karar:", "Neden uygun değil:" gibi); site başlıkları ayrıca gösteriyor.
+9. Kararı ya da olasılığı "açıkça", "kesinlikle", "güçlü biçimde" gibi sözlerle niteleme.
+10. Her başlıkta en fazla iki cümle. Bir değeri tekrar etme, dolgu cümle ("bu kapsamda değerlendirildi" gibi) ekleme.
+11. Zarar ihtimalinden yalnızca %80 aralığının alt ucu eksiyse söz et; değilse zarar hakkında bir şey yazma.
+12. Kayda bağlı kal: bir değerin ne anlama geldiğini ya da neye yol açtığını açıklama ("panel yerleşimini
+    sınırlıyor", "eşiğe yakın" gibi ekler yazma). Alan birimini m² yaz.""",
 }
 
 ALAN_TALIMATI = {
-    ("en", "uygun"): """FIELDS (the record has status "suitable": the suitability model found panels can be installed)
-- ozet: Building type, location, roof area, net area for panels, installable power and annual production.
-- sira_nedeni: Rank within its group (if it has one) and overall, and the values behind it: investment,
-  NPV, payback period, electricity price. Buildings outside the groups have only an overall rank.
-- belirsizlik: Result of the 10,000-scenario Monte Carlo test, in two sentences:
-  1st: "In 80% of the scenarios, NPV is between X and Y". If the lower end is negative, add "there is
-  also a small chance of a loss in bad scenarios".
-  2nd: the share of profitable scenarios ("profitable in N% of the scenarios", kept separate from the
-  80%) and the share of staying in the top group. If that share is below 5%, give no percent and say
-  "it almost never makes the top 50" (or top 20 / top 100).
-  Do not mention calculation assumptions; the site shows them separately.
-- veri_guvenilirligi: Where the roof outline comes from, whether the automatic outline was flagged as
-  unreliable and not used, and whether existing panels were subtracted.""",
-    ("tr", "uygun"): """BAŞLIKLAR (kaydın durumu "uygun": uygunluk modeli panel kurulabilir buldu)
-- ozet: Çatının türü, bulunduğu yer, çatı alanı, panel konabilecek net alan, kurulabilir güç ve yıllık üretim.
-- sira_nedeni: Kendi grubundaki sırası (varsa) ve genel sırası, ve bu sırayı belirleyen değerler:
-  yatırım, NPV, geri ödeme süresi, elektrik fiyatı. Grup dışı binaların yalnızca genel sırası vardır.
-- belirsizlik: 10.000 senaryoluk Monte Carlo testinin sonucu, iki cümlede:
-  1. cümle: "senaryoların %80'inde NPV X ile Y arasında". Alt uç eksiyse "kötü senaryolarda küçük
-     bir zarar ihtimali de var" ekle.
-  2. cümle: kârlı çıkan senaryo oranı ("senaryoların %N'inde kârlı", %80 ile karışmayacak biçimde
-     ayrı) ve üst sırada kalma oranı. Bu oran %5'in altındaysa yüzde verme, "senaryoların neredeyse
-     hiçbirinde ilk 50'ye (ya da ilk 20'ye / ilk 100'e) girmiyor" de.
-  Hesap varsayımlarından söz etme; bu not sitede ayrıca gösteriliyor.
-- veri_guvenilirligi: Çatı sınırının nereden geldiği, otomatik çıkarım şüpheli bulunup kullanılmadıysa
-  bu bilgi, mevcut panel düşüldüyse bu bilgi.""",
-    ("en", "uygun_degil"): """FIELDS (the record has status "not suitable": the suitability model found that panels
-cannot reasonably be installed, so no economics or ranking was calculated for this roof)
-- ozet: Building type, location, roof area and net area for panels, and that the suitability model did
-  not find this roof suitable for rooftop solar.
-- sira_nedeni: Why it was not found suitable. Use only the reasons in "reasons", in the given order,
-  with their values. Do not add other reasons. Say that it is therefore not ranked.
-- belirsizlik: How sure the model is: give "suitability_probability" as written in the record and say
-  that below 50% counts as not suitable. Do not mention money, NPV or scenarios.
-- veri_guvenilirligi: Where the roof outline comes from, whether the automatic outline was flagged as
-  unreliable and not used, and whether existing panels were subtracted.""",
-    ("tr", "uygun_degil"): """BAŞLIKLAR (kaydın durumu "uygun değil": uygunluk modeli bu çatıya panel kurulmasını uygun
-bulmadı; bu yüzden ekonomi hesabı ve sıralama yapılmadı)
-- ozet: Çatının türü, bulunduğu yer, çatı alanı ve panel konabilecek net alan, ve uygunluk modelinin
-  bu çatıyı çatı GES için uygun bulmadığı.
-- sira_nedeni: Neden uygun bulunmadığı. Yalnızca "reasons" içindeki nedenleri, verilen sırayla ve
-  değerleriyle kullan. Başka neden ekleme. Bu yüzden sıralamaya alınmadığını söyle.
-- belirsizlik: Modelin ne kadar emin olduğu: "suitability_probability" değerini kayıttaki gibi ver ve
-  %50'nin altının "uygun değil" sayıldığını söyle. Para, NPV ya da senaryodan söz etme.
-- veri_guvenilirligi: Çatı sınırının nereden geldiği, otomatik çıkarım şüpheli bulunup kullanılmadıysa
-  bu bilgi, mevcut panel düşüldüyse bu bilgi.""",
+    ("en", "uygun"): """FIELDS (status: suitable for rooftop solar)
+- ozet: The verdict: suitable for panels, and its rank (in its group and overall; buildings outside the
+  groups have only an overall rank).
+- sira_nedeni: Economic potential: investment, NPV (net present value over 25 years), payback period, and
+  annual production with installable power.
+- belirsizlik: Risk in plain words: "In 80% of the scenarios NPV is between X and Y"; if
+  "loss_possible_in_80pct_range" is true add "a small loss is possible", if false do not mention loss at all. Then the share of profitable scenarios, and the share of staying in
+  the top group (if below 5%, give no percent: "it almost never makes the top 50 / 20 / 100").""",
+    ("tr", "uygun"): """BAŞLIKLAR (durum: çatı GES için uygun)
+- ozet: Çatının panel kurulumuna uygun olduğu ve sırası (kendi grubunda ve genelde; grup dışı binaların
+  yalnız genel sırası var).
+- sira_nedeni: Yatırım, NPV (25 yıllık net bugünkü değer), geri ödeme süresi, kurulabilir güç ve yıllık üretim.
+- belirsizlik: "Senaryoların %80'inde NPV X ile Y arasında"; "loss_possible_in_80pct_range" true ise "küçük bir
+  zarar ihtimali var" ekle, false ise zarardan hiç söz etme. Ardından kârlı senaryo oranı ve gruptaki ilk N çatı içinde kalma oranı (%5'in altındaysa yüzde verme:
+  "neredeyse hiç ilk 50'ye / 20'ye / 100'e girmiyor").""",
+    ("en", "uygun_degil"): """FIELDS (status: NOT suitable; no economics or ranking were calculated)
+- ozet: One sentence: not suitable for rooftop solar, so it is not ranked and its return was not calculated.
+- sira_nedeni: Why not suitable: only the items in "reasons", in the given order, with their values, in plain
+  words. Do not add other reasons and do not explain their effect.
+- belirsizlik: Exactly two facts and nothing else: the "suitability_probability" as written, and that below 50%
+  counts as not suitable.""",
+    ("tr", "uygun_degil"): """BAŞLIKLAR (durum: çatı GES için UYGUN DEĞİL; ekonomi ve sıra hesaplanmadı)
+- ozet: Tek cümle: çatının GES için uygun olmadığı, bu yüzden sıralamaya alınmadığı ve getirisinin
+  hesaplanmadığı.
+- sira_nedeni: Yalnızca "reasons" içindeki maddeler, verilen sırayla ve değerleriyle, sade dille. Başka neden ekleme,
+  etkilerini açıklama.
+- belirsizlik: Yalnızca iki bilgi, başka bir şey değil: "suitability_probability" değeri kayıttaki gibi ve %50'nin
+  altının uygun değil sayıldığı.""",
 }
 
 BILGI_UYGUN = {
     "en": """FACTS
-- In the base calculation every suitable roof has a positive NPV; lower-ranked roofs also pay off, only
-  less. A loss is possible only for roofs whose likely range has a negative lower end.
-- Industrial roofs are ranked in the industrial group and schools/hospitals/university buildings in the
-  public group; non-industrial buildings inside the OIZ only have an overall rank.""",
+- Every suitable roof has a positive NPV in the base calculation; lower-ranked roofs also pay off, only less.
+- Industrial roofs are ranked in the industrial group, schools/hospitals/university buildings in the public
+  group; non-industrial buildings in the OIZ have only an overall rank.""",
     "tr": """BİLGİ
-- Temel hesapta bütün uygun çatıların NPV'si pozitiftir; düşük sıradaki çatılar da kazandırır, yalnızca
-  daha az kazandırır. Zarar ihtimali yalnızca olası aralığın alt ucu eksi olan çatılarda vardır.
-- Sanayi çatıları sanayi grubunda, okul/hastane/üniversite kamu grubunda sıralanır; OSB içindeki
-  sanayi dışı binalar yalnızca genel sırada yer alır.""",
+- Temel hesapta bütün uygun çatıların NPV'si pozitif; düşük sıradaki çatılar da kazandırır, yalnızca daha az.
+- Sanayi çatıları sanayi grubunda, okul/hastane/üniversite kamu grubunda sıralanır; OSB içindeki sanayi dışı
+  binaların yalnızca genel sırası var.""",
 }
 
 
@@ -286,7 +273,8 @@ def sayi(v):
 
 
 def llm_girdisi(k, dil, net, nedenler):
-    """LLM'e giden kayit: yalnizca metinde kullanilabilecek, anlami acik ve yuvarlanmis alanlar."""
+    """LLM'e giden kayit: yalnizca metinde kullanilabilecek, karar icin gerekli ve yuvarlanmis alanlar.
+    Teknik alanlar (cati siniri kaynagi, tarife, koordinat) gonderilmez; veri satiri sablondan gelir."""
     cid = k["cati_id"]
     g = {
         "roof_id": cid,
@@ -294,24 +282,18 @@ def llm_girdisi(k, dil, net, nedenler):
         "building_type": TUR_AD[dil][k["tur"]],
         "location": BOLGE_AD[dil][k["bolge_kod"]],
         "institution_name": k["kurum_ad"],
-        "roof_area_m2": round(float(k["cati_alan_m2"])),
-        "net_area_for_panels_m2": net_alan(k, net),
-        "existing_panels": PANEL_AD[dil][k["panel_durumu"]],
-        "outline_source": GEOMETRI_AD[dil][k["geometri_kaynagi"]],
-        "outline_flagged_unreliable": bool(k["supheli"]),
     }
     if k["durum"] == "uygun":
         g.update({
             "installable_power_kwp": sayi(k["kwp"]),
             "annual_production_kwh": sayi(k["kwh_yil"]),
-            "annual_production_low_kwh": sayi(k["kwh_alt"]),
-            "annual_production_high_kwh": sayi(k["kwh_ust"]),
-            "electricity_price_kurus_per_kwh": sayi(k["tarife_kr_kwh"]),
             "investment_tl": sayi(k["yatirim_tl"]),
             "npv_tl": sayi(k["npv_tl"]),
+            "npv_years": 25,
             "payback_years": sayi(k["geri_odeme_yil"]),
             "npv_80pct_range_low_tl": sayi(k["npv_p10"]),
             "npv_80pct_range_high_tl": sayi(k["npv_p90"]),
+            "loss_possible_in_80pct_range": float(k["npv_p10"]) < 0,
             "profitable_scenarios_pct": round(float(k["p_npv_poz"]) * 100),
             "overall_rank": k["sira_npv"],
             "overall_roof_count": k["genel_sayisi"],
@@ -320,11 +302,13 @@ def llm_girdisi(k, dil, net, nedenler):
             n = GRUP_UST[k["grup"]]
             g.update({"group": GRUP_AD[dil][k["grup"]], "group_rank": k["sira_grup"],
                       "group_roof_count": k["grup_sayisi"],
-                      f"stays_in_group_top_{n}_pct": round(float(k["grup_ilk_orani"]) * 100)})
+                      f"share_of_scenarios_staying_among_top_{n}_roofs_of_group_pct": round(float(k["grup_ilk_orani"]) * 100)})
         else:
             g["group"] = "none (only an overall rank)" if dil == "en" else "yok (yalnızca genel sıra)"
-            g["stays_in_overall_top_100_pct"] = round(float(k["ilk100_orani"]) * 100)
+            g["share_of_scenarios_staying_among_top_100_roofs_overall_pct"] = round(float(k["ilk100_orani"]) * 100)
     elif k["durum"] == "uygun_degil":
+        g["roof_area_m2"] = round(float(k["cati_alan_m2"]))
+        g["usable_area_m2"] = net_alan(k, net)
         g["suitability_probability"] = uygunluk_olasiligi(k, dil)
         g["reasons"] = [NEDEN_AD[dil][a].format(d=fmt_neden(d, dil)) for a, d in nedenler.get(cid, [])]
     return g
@@ -412,7 +396,7 @@ def izinli_degerler(girdi, dil):
         for bolen in (1, 1e3, 1e6, 1e9):
             izin.add(v / bolen)
     # talimattaki sabitler: senaryo sayisi, %80 aralik, %50 esik, ust sira esikleri, %5 alt sinir
-    izin.update([10000, 10, 80, 100, 50, 20, 5, 1])
+    izin.update([10000, 10, 80, 100, 50, 20, 5, 1, 25])
     return izin
 
 
@@ -420,16 +404,39 @@ def tutarsiz_sayilar(metin, izin, dil):
     sorunlu = []
     for v, basamak in metindeki_sayilar(metin, dil):
         tol = 0.5 * 10 ** (-basamak) + 1e-9  # yazilan basamak kadar yuvarlama payi
-        if not any(abs(v - i) <= tol or (i and abs(v - i) / abs(i) < 0.006) for i in izin):
+        # yalniz dogru yuvarlama kabul edilir: yazilan basamakta en fazla yarim birim fark (247,6 bin -> 248, 247 degil)
+        if not any(abs(v - i) <= tol for i in izin):
             sorunlu.append(v)
     return sorunlu
 
 
+BASLIK_ONEKI = re.compile(r"^\s*(Değerlendirme|Karar|Ekonomik potansiyel|Sade dille risk|Risk|Neden uygun değil|"
+                          r"Assessment|Verdict|Economic potential|Why not suitable)\s*:\s*", re.I)
+
+
+def temizle(metin):
+    """LLM metnin basina baslik adini yazdiysa ("Karar: ...") siler; site basliklari ayrica gosteriyor."""
+    m = BASLIK_ONEKI.sub("", metin.strip(), count=1)
+    return m[:1].upper() + m[1:] if m else m
+
+
+# Sayi kontrolunun yakalayamadigi anlam hatalari (10 catilik denemede goruldu):
+# kayitta olmayan nitelemeler ve %80 araliginin alt ucu pozitifken "zarar" demek.
+NITELEME = {"tr": re.compile(r"(?i)\b(açıkça|açık bir|net bir şekilde|kesinlikle|kesin olarak|şüphesiz|güçlü biçimde)\b"),
+            "en": re.compile(r"(?i)\b(clearly|definitely|certainly|strongly|undoubtedly|is clear)\b")}
+ZARAR = {"tr": re.compile(r"(?i)zarar"), "en": re.compile(r"(?i)\bloss")}
+# kayitta olmayan etki/yorum ekleri (10 catilik denemede uygun olmayan catilarda goruldu) ve yanlis birim
+EK_YORUM = {"tr": re.compile(r"(?i)(sınırlı|sınırlıyor|zorlaştır|eşiğ|sınırda|elendi|dışarıda kal|öne çık|dikkat çek|"
+                             r"önemli|en iyi|cazip|avantaj|\bm2\b)"),
+            "en": re.compile(r"(?i)(\blimit|difficult|threshold|borderline|ruled out|set aside|stands? out|notabl|"
+                             r"worth noting|attractive|advantage|excellent|\bm2\b)")}
+
+
 def kontrol(cevap, girdi, dil):
-    """Bos alan ya da kayitta olmayan sayi varsa {alan: sorun} dondurur; temizse {}."""
+    """Bos alan, kayitta olmayan sayi ya da anlam hatasi varsa {alan: sorun} dondurur; temizse {}."""
     izin = izinli_degerler(girdi, dil)
     sorun = {}
-    for alan in ALANLAR:
+    for alan in LLM_ALANLARI:
         metin = (cevap.get(alan) or "").strip()
         if not metin:
             sorun[alan] = "bos"
@@ -437,6 +444,12 @@ def kontrol(cevap, girdi, dil):
         s = tutarsiz_sayilar(metin, izin, dil)
         if s:
             sorun[alan] = s
+        elif NITELEME[dil].search(metin):
+            sorun[alan] = "niteleme: " + NITELEME[dil].search(metin).group(0)
+        elif girdi.get("loss_possible_in_80pct_range") is False and ZARAR[dil].search(metin):
+            sorun[alan] = "alt uc pozitifken zarar"
+        elif EK_YORUM[dil].search(metin):
+            sorun[alan] = "kayitta olmayan ek: " + EK_YORUM[dil].search(metin).group(0)
     return sorun
 
 
@@ -451,121 +464,85 @@ def _ad(k, dil):
 
 
 def _veri(k, dil):
-    kaynak = GEOMETRI_AD[dil][k["geometri_kaynagi"]]
-    if dil == "en":
-        s = f"The roof outline was {kaynak}."
-        if k["supheli"]:
-            s += " The automatic outline was flagged as unreliable, so it was not used."
-        if k["panel_durumu"] == "kismi_panel_dusuldu":
-            s += " Part of the roof already has panels; that part was left out."
-    else:
-        s = f"Çatı sınırı {kaynak}."
-        if k["supheli"]:
-            s += " Otomatik çıkarım güvenilir bulunmadığı için kullanılmadı."
-        if k["panel_durumu"] == "kismi_panel_dusuldu":
-            s += " Çatının bir kısmında mevcut panel var; o kısım düşüldü."
-    return s
+    """veri_guvenilirligi alani: bos. Cati sininin nasil cizildigi kartta gosterilmiyor (2 Aralik)."""
+    return ""
 
 
 def sablon(k, dil, net, nedenler):
-    """Her durum icin dort alanli, sayilari kayittan dogrudan alinan metin."""
-    d, ad, yer = k["durum"], _ad(k, dil), BOLGE_YER[dil][k["bolge_kod"]]
-    alan = bicim(round(float(k["cati_alan_m2"])), dil)
-    netm = net_alan(k, net)
-    net_s = bicim(netm, dil) if netm is not None else None
+    """Her durum icin dort alanli, kisa, sayilari kayittan dogrudan alinan metin (LLM'siz ya da yedek)."""
+    d = k["durum"]
     en = dil == "en"
 
     if d == "cati_degil":
         return {
-            "ozet": ("Manual checking showed that this record is not a building roof."
-                     if en else "Elle kontrolde bu kaydın bir bina çatısı olmadığı görüldü."),
-            "sira_nedeni": ("It is not a roof, so it is not ranked and no economics were calculated."
-                            if en else "Çatı olmadığı için sıralamaya alınmadı ve ekonomi hesabı yapılmadı."),
-            "belirsizlik": ("No scenario analysis was done for this record."
-                            if en else "Bu kayıt için senaryo analizi yapılmadı."),
-            "veri_guvenilirligi": ("The record came from the building list; manual checking removed it."
-                                   if en else "Kayıt bina listesinden geldi; elle kontrolde çıkarıldı."),
+            "ozet": ("Not a building roof; it is not ranked." if en else "Bina çatısı değil; sıralamaya alınmadı."),
+            "sira_nedeni": ("Manual checking showed this record is not a roof." if en
+                            else "Elle kontrolde bu kaydın çatı olmadığı görüldü."),
+            "belirsizlik": ("No economics were calculated." if en else "Ekonomi hesabı yapılmadı."),
+            "veri_guvenilirligi": _veri(k, dil),
         }
     if d == "mevcut_ges":
         return {
-            "ozet": (f"{ad} is {yer}. Roof area: {alan} m²; the whole roof is already covered by solar panels."
-                     if en else f"{ad} {yer}. Çatı alanı {alan} m²; çatının tamamı mevcut güneş panelleriyle kaplı."),
-            "sira_nedeni": ("There is no room left for new panels, so it is not ranked."
-                            if en else "Yeni panel için yer kalmadığından sıralamaya alınmadı."),
-            "belirsizlik": ("No economics or scenario analysis was done for this roof."
-                            if en else "Bu çatı için ekonomi hesabı ve senaryo analizi yapılmadı."),
+            "ozet": ("The whole roof already has solar panels; it is not ranked." if en
+                     else "Çatının tamamında zaten güneş paneli var; sıralamaya alınmadı."),
+            "sira_nedeni": ("No room is left for new panels." if en else "Yeni panel için yer kalmadı."),
+            "belirsizlik": ("No economics were calculated." if en else "Ekonomi hesabı yapılmadı."),
             "veri_guvenilirligi": _veri(k, dil),
         }
     if d == "uygun_degil":
         p = uygunluk_olasiligi(k, dil)
         liste = [NEDEN_AD[dil][a].format(d=fmt_neden(v, dil)) for a, v in nedenler.get(k["cati_id"], [])]
         if en:
-            ozet = f"{ad} is {yer}. Roof area: {alan} m²"
-            ozet += f", net area for panels: {net_s} m²." if net_s else "."
-            ozet += " The suitability model did not find this roof suitable for rooftop solar."
-            neden = ("The features that most affected the decision: " + "; ".join(liste) + "."
-                     if liste else "The model's decision is based on the shape and size of the roof.")
-            neden += " It is therefore not ranked."
-            bel = f"The model gave this roof a suitability probability of {p}; below 50% counts as not suitable."
+            ozet = "Not suitable for rooftop solar, so it is not ranked and its return was not calculated."
+            neden = ("Main reasons: " + "; ".join(liste) + "." if liste
+                     else "The decision is based on the shape and size of the roof.")
+            bel = f"Suitability probability {p}; below 50% counts as not suitable."
         else:
-            ozet = f"{ad} {yer}. Çatı alanı {alan} m²"
-            ozet += f", panel konabilecek net alan {net_s} m²." if net_s else "."
-            ozet += " Uygunluk modeli bu çatıyı çatı GES için uygun bulmadı."
-            neden = ("Kararı en çok etkileyen özellikler: " + "; ".join(liste) + "."
-                     if liste else "Modelin kararı çatının biçimine ve büyüklüğüne dayanıyor.")
-            neden += " Bu yüzden sıralamaya alınmadı."
-            bel = f"Model bu çatıya {p} uygunluk olasılığı verdi; %50'nin altı uygun değil sayılıyor."
+            ozet = "Çatı GES için uygun değil; bu yüzden sıralamaya alınmadı ve getirisi hesaplanmadı."
+            neden = ("Başlıca nedenler: " + "; ".join(liste) + "." if liste
+                     else "Karar çatının biçimine ve büyüklüğüne dayanıyor.")
+            bel = f"Uygunluk olasılığı {p}; %50'nin altı uygun değil sayılıyor."
         return {"ozet": ozet, "sira_nedeni": neden, "belirsizlik": bel, "veri_guvenilirligi": _veri(k, dil)}
 
     # uygun
     kwp, kwh = float(k["kwp"]), float(k["kwh_yil"])
     yat, npv, p10, p90 = (float(k[x]) for x in ("yatirim_tl", "npv_tl", "npv_p10", "npv_p90"))
-    tarife = bicim(float(k["tarife_kr_kwh"]), dil, 1)
     karli = round(float(k["p_npv_poz"]) * 100)
     geri = k["geri_odeme_yil"]
     grupta = k["grup"] in GRUP_UST
     if grupta:
-        ust = GRUP_UST[k["grup"]]
-        oran = round(float(k["grup_ilk_orani"]) * 100)
+        ust, oran = GRUP_UST[k["grup"]], round(float(k["grup_ilk_orani"]) * 100)
     else:
         ust, oran = 100, round(float(k["ilk100_orani"]) * 100)
     if en:
-        ozet = f"{ad} is {yer}. Roof area: {alan} m²"
-        ozet += f", net area for panels: {net_s} m²." if net_s else "."
-        ozet += f" Installable power is {guc(kwp, dil)} and annual production about {uretim(kwh, dil)}."
         if grupta:
-            sira = (f"It ranks {k['sira_grup']} of {k['grup_sayisi']} in the {GRUP_AD[dil][k['grup']]} group "
-                    f"and {k['sira_npv']} of {k['genel_sayisi']} overall.")
+            ozet = (f"Suitable for rooftop solar: ranks {k['sira_grup']} of {k['grup_sayisi']} in the "
+                    f"{GRUP_AD[dil][k['grup']]} group and {k['sira_npv']} of {k['genel_sayisi']} overall.")
         else:
-            sira = (f"It is outside the groups, so it has only an overall rank: "
-                    f"{k['sira_npv']} of {k['genel_sayisi']}.")
-        sira += f" Investment {para(yat, dil)}, NPV (net present value) {para(npv, dil)}"
-        sira += f", payback period {bicim(round(float(geri)), dil)} years" if geri is not None else ""
-        sira += f", electricity price {tarife} kuruş/kWh."
-        bel = f"In 80% of the 10,000 scenarios, NPV is between {para(p10, dil)} and {para(p90, dil)}"
-        bel += "; there is also a small chance of a loss in bad scenarios." if p10 < 0 else "."
-        bel += f" It is profitable in {yuzde(karli, dil)} of the scenarios"
-        bel += (f" and stays in the top {ust} in {yuzde(oran, dil)} of them." if oran >= 5
-                else f", but it almost never makes the top {ust}.")
+            ozet = f"Suitable for rooftop solar: ranks {k['sira_npv']} of {k['genel_sayisi']} overall."
+        eko = f"Investment {para(yat, dil)}, NPV (net present value over 25 years) {para(npv, dil)}"
+        eko += f", payback {bicim(round(float(geri)), dil)} years." if geri is not None else "."
+        eko += f" About {uretim(kwh, dil)} a year from {guc(kwp, dil)}."
+        bel = f"In 80% of the scenarios NPV is between {para(p10, dil)} and {para(p90, dil)}"
+        bel += "; a small loss is possible." if p10 < 0 else "."
+        bel += f" Profitable in {yuzde(karli, dil)} of the scenarios"
+        bel += (f", stays in the top {ust} in {yuzde(oran, dil)}." if oran >= 5
+                else f", but almost never makes the top {ust}.")
     else:
-        ozet = f"{ad} {yer}. Çatı alanı {alan} m²"
-        ozet += f", panel konabilecek net alan {net_s} m²." if net_s else "."
-        ozet += f" Kurulabilir güç {guc(kwp, dil)}, yıllık üretim yaklaşık {uretim(kwh, dil)}."
         if grupta:
-            sira = (f"{GRUP_AD[dil][k['grup']].capitalize()} grubundaki {k['grup_sayisi']} çatı arasında "
-                    f"{k['sira_grup']}. sırada, genel sırası {k['genel_sayisi']} çatı arasında {k['sira_npv']}.")
+            ozet = (f"Çatı GES için uygun: {GRUP_AD[dil][k['grup']]} grubundaki {k['grup_sayisi']} çatı arasında "
+                    f"{k['sira_grup']}., genelde {k['genel_sayisi']} çatı arasında {k['sira_npv']}. sırada.")
         else:
-            sira = (f"Grup dışında olduğu için yalnızca genel sırası var: "
-                    f"{k['genel_sayisi']} çatı arasında {k['sira_npv']}.")
-        sira += f" Yatırım {para(yat, dil)}, NPV (net bugünkü değer) {para(npv, dil)}"
-        sira += f", geri ödeme süresi {bicim(round(float(geri)), dil)} yıl" if geri is not None else ""
-        sira += f", elektrik fiyatı {tarife} kuruş/kWh."
-        bel = f"10.000 senaryonun %80'inde NPV {para(p10, dil)} ile {para(p90, dil)} arasında"
-        bel += "; kötü senaryolarda küçük bir zarar ihtimali de var." if p10 < 0 else "."
-        bel += f" Kârlı çıkan senaryo oranı {yuzde(karli, dil)}"
-        bel += (f", ilk {ust} içinde kalma oranı {yuzde(oran, dil)}." if oran >= 5
-                else f"; senaryoların neredeyse hiçbirinde ilk {ust} içine girmiyor.")
-    return {"ozet": ozet, "sira_nedeni": sira, "belirsizlik": bel, "veri_guvenilirligi": _veri(k, dil)}
+            ozet = f"Çatı GES için uygun: genelde {k['genel_sayisi']} çatı arasında {k['sira_npv']}. sırada."
+        eko = f"Yatırım {para(yat, dil)}, 25 yıllık NPV (net bugünkü değer) {para(npv, dil)}"
+        eko += f", geri ödeme {bicim(round(float(geri)), dil)} yıl." if geri is not None else "."
+        eko += f" {guc(kwp, dil)} güçle yılda yaklaşık {uretim(kwh, dil)} üretir."
+        bel = f"Senaryoların %80'inde NPV {para(p10, dil)} ile {para(p90, dil)} arasında"
+        bel += "; küçük bir zarar ihtimali var." if p10 < 0 else "."
+        bel += f" Senaryoların {yuzde(karli, dil)} kadarında kârlı"
+        bel += (f", {yuzde(oran, dil)} kadarında ilk {ust} içinde kalıyor." if oran >= 5
+                else f", ama neredeyse hiç ilk {ust} içine girmiyor.")
+    return {"ozet": ozet, "sira_nedeni": eko, "belirsizlik": bel, "veri_guvenilirligi": _veri(k, dil)}
 
 
 # =====================================================================
@@ -576,14 +553,20 @@ class AyarHatasi(Exception):
     Sablona dusup tum catilari sablonla doldurmak yerine calisma durdurulur."""
 
 
-def claude(istemci, sistem, girdi):
-    """Kaydi dort alanli JSON aciklamaya cevirir. Gecici hatada RuntimeError, ayar hatasinda AyarHatasi."""
+EFFORT = "medium"   # --effort ile degisir; 10 catilik denemede medium kurallara 20/20 uydu, low 19/20 (yedek)
+
+
+def claude(istemci, sistem, girdi, kullanim):
+    """Kaydi uc alanli JSON aciklamaya cevirir; token kullanimini kullanim'a ekler.
+    Gecici hatada RuntimeError, ayar hatasinda AyarHatasi."""
     import anthropic
     mesaj = [{"role": "user", "content": "Roof record:\n" + json.dumps(girdi, ensure_ascii=False, indent=1)}]
     try:
+        # Haiku 5.5: temperature gonderilmez (varsayilan disi deger 400). Dusunme acik; effort low ile kisa tutulur.
+        # max_tokens dusunmeyi de kapsar.
         cevap = istemci.messages.create(
-            model=MODEL, max_tokens=1500, temperature=0.2, system=sistem, messages=mesaj,
-            extra_body={"output_config": {"format": {"type": "json_schema", "schema": SEMA}}},
+            model=MODEL, max_tokens=4000, system=sistem, messages=mesaj,
+            extra_body={"output_config": {"effort": EFFORT, "format": {"type": "json_schema", "schema": SEMA}}},
         )
     except anthropic.APIStatusError as e:
         if e.status_code in (400, 401, 403, 404):
@@ -591,6 +574,10 @@ def claude(istemci, sistem, girdi):
         raise RuntimeError(f"Claude {e.status_code}: {str(e.message)[:200]}")
     except anthropic.APIConnectionError:
         raise RuntimeError("Claude servisine ulasilamadi")
+    u = cevap.usage
+    kullanim["giris"] += (u.input_tokens or 0) + (u.cache_creation_input_tokens or 0) + (u.cache_read_input_tokens or 0)
+    kullanim["cikis"] += u.output_tokens or 0
+    kullanim["istek"] += 1
     if cevap.stop_reason in ("refusal", "max_tokens"):
         raise RuntimeError(f"Claude cevabi tamamlanmadi: {cevap.stop_reason}")
     metin = next((b.text for b in cevap.content if b.type == "text"), "")
@@ -601,24 +588,28 @@ def claude(istemci, sistem, girdi):
 
 
 def bir_dil(istemci, k, dil, net, nedenler, sadece_sablon):
-    """Bir cati ve bir dil icin metni uretir. (metin, model, sorun_raporu, girdi) dondurur."""
-    if sadece_sablon or k["durum"] not in LLM_DURUMLARI:
-        g = llm_girdisi(k, dil, net, nedenler)
-        return sablon(k, dil, net, nedenler), "sablon", None, g
+    """Bir cati ve bir dil icin metni uretir. (metin, model, sorun_raporu, girdi, kullanim) dondurur.
+    LLM uc alani yazar; veri_guvenilirligi bos."""
+    kullanim = {"giris": 0, "cikis": 0, "istek": 0}
+    hazir = sablon(k, dil, net, nedenler)
     girdi = llm_girdisi(k, dil, net, nedenler)
+    if sadece_sablon or k["durum"] not in LLM_DURUMLARI:
+        return hazir, "sablon", None, girdi, kullanim
     sistem = sistem_talimati(dil, k["durum"])
     son_sorun = None
     for _ in range(DENEME_SAYISI):
         try:
-            cevap = claude(istemci, sistem, girdi)
+            cevap = claude(istemci, sistem, girdi, kullanim)
         except (RuntimeError, json.JSONDecodeError) as e:
             son_sorun = {"hata": str(e)}
             continue
         sorun = kontrol(cevap, girdi, dil)
         if not sorun:
-            return {a: cevap[a].strip() for a in ALANLAR}, MODEL, None, girdi
+            metin = {a: temizle(cevap[a]) for a in LLM_ALANLARI}
+            metin["veri_guvenilirligi"] = hazir["veri_guvenilirligi"]
+            return metin, MODEL, None, girdi, kullanim
         son_sorun = {"uyusmayan": sorun, "cevap": cevap}
-    return sablon(k, dil, net, nedenler), "sablon", son_sorun, girdi
+    return hazir, "sablon", son_sorun, girdi, kullanim
 
 
 # =====================================================================
@@ -683,7 +674,7 @@ def calistir(kayitlar, diller, istemci, kaydet, var_olanlar=frozenset(), sadece_
              rapor_yolu=None, bekle=0.0):
     """Her cati ve dil icin metni uretir, hemen kaydet() ile yazar. Ozet sayilari dondurur."""
     net, nedenler = ek_veri_oku()
-    sayac = {"llm": 0, "sablon_durum": 0, "sablon_yedek": 0, "atlandi": 0}
+    sayac = {"llm": 0, "sablon_durum": 0, "sablon_yedek": 0, "atlandi": 0, "giris": 0, "cikis": 0, "istek": 0}
     rapor = open(rapor_yolu, "a", encoding="utf-8") if rapor_yolu else None
     try:
         for i, k in enumerate(kayitlar, 1):
@@ -691,7 +682,9 @@ def calistir(kayitlar, diller, istemci, kaydet, var_olanlar=frozenset(), sadece_
                 if (k["cati_id"], k["tarama_id"], dil) in var_olanlar:
                     sayac["atlandi"] += 1
                     continue
-                metin, model, sorun, girdi = bir_dil(istemci, k, dil, net, nedenler, sadece_sablon)
+                metin, model, sorun, girdi, kul = bir_dil(istemci, k, dil, net, nedenler, sadece_sablon)
+                for x in ("giris", "cikis", "istek"):
+                    sayac[x] += kul[x]
                 if model != "sablon":
                     sayac["llm"] += 1
                 elif sorun is None:
@@ -702,7 +695,8 @@ def calistir(kayitlar, diller, istemci, kaydet, var_olanlar=frozenset(), sadece_
                         "model": model, "durum": k["durum"]})
                 if rapor:
                     rapor.write(json.dumps({"cati_id": k["cati_id"], "dil": dil, "durum": k["durum"],
-                                            "model": model, "girdi": girdi, "metin": metin, "sorun": sorun},
+                                            "model": model, "kullanim": kul, "girdi": girdi, "metin": metin,
+                                            "sorun": sorun},
                                            ensure_ascii=False, default=str) + "\n")
                     rapor.flush()
                 durum = "sablon (yedek)" if sorun else model
@@ -726,7 +720,11 @@ def main():
     ap.add_argument("--kuru", action="store_true", help="veritabanina yazma, aciklama_kuru.jsonl dosyasina yaz")
     ap.add_argument("--sablon", action="store_true", help="LLM kullanma, yalniz sablon (anahtar gerekmez)")
     ap.add_argument("--bekle", type=float, default=0.3, help="LLM istekleri arasi saniye")
+    ap.add_argument("--effort", choices=("low", "medium", "high"), default="medium",
+                    help="dusunme derinligi (low: ucuz; medium: kurallara daha iyi uyar, biraz pahali)")
     a = ap.parse_args()
+    global EFFORT
+    EFFORT = a.effort
 
     db = ayar("DATABASE_URL")
     istemci = None
@@ -736,7 +734,7 @@ def main():
     idler = DENEME_CATILARI if a.deneme else a.cati
     kayitlar = kayitlari_oku(db, idler)
     diller = (a.dil,) if a.dil else DILLER
-    print(f"{len(kayitlar)} cati, diller {diller}, model {'sablon' if a.sablon else MODEL}", file=sys.stderr)
+    print(f"{len(kayitlar)} cati, diller {diller}, model {'sablon' if a.sablon else MODEL}, effort {EFFORT}", file=sys.stderr)
 
     var_olanlar = var_olanlar_db(db) if a.eksikler and not a.kuru else frozenset()
     if a.kuru:
@@ -759,6 +757,20 @@ def main():
     (cikti if a.kuru else conn).close()
     print(f"bitti: LLM {sayac['llm']}, sablon (durum geregi) {sayac['sablon_durum']}, "
           f"sablon (LLM basarisiz) {sayac['sablon_yedek']}, atlandi {sayac['atlandi']}", file=sys.stderr)
+    maliyet_yaz(sayac, kayitlar, diller)
+
+
+def maliyet_yaz(sayac, kayitlar, diller):
+    """Bu calismanin token kullanimi, maliyeti ve tum catilar icin kaba tahmin (ayni ortalamayla)."""
+    if not sayac["istek"]:
+        return
+    usd = sayac["giris"] / 1e6 * FIYAT_GIRIS + sayac["cikis"] / 1e6 * FIYAT_CIKIS
+    llm_metin = sayac["llm"] + sayac["sablon_yedek"]          # LLM'e giden cati x dil
+    metin_basi = usd / llm_metin if llm_metin else 0
+    print(f"kullanim: {sayac['istek']} istek, giris {sayac['giris']:,} token, cikis {sayac['cikis']:,} token "
+          f"(dusunme dahil); maliyet ~${usd:.4f} ({MODEL}: ${FIYAT_GIRIS}/${FIYAT_CIKIS} / 1M token)", file=sys.stderr)
+    print(f"cati x dil basina ~${metin_basi:.5f}; tum uygun + uygun olmayan catilar (1.019 x 2 dil) icin "
+          f"tahmin ~${metin_basi * 1019 * 2:.2f}", file=sys.stderr)
 
 
 if __name__ == "__main__":

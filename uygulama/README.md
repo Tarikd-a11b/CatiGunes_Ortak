@@ -48,9 +48,10 @@ cd uygulama\veritabani
 ..\web\.venv\Scripts\python aciklama_uret.py --hepsi              # 1.085 çatı, iki dil
 ..\web\.venv\Scripts\python aciklama_uret.py --hepsi --eksikler   # yarıda kaldıysa kalan yerden
 ..\web\.venv\Scripts\python aciklama_uret.py --hepsi --sablon     # anahtarsız, LLM'siz şablon metin
+..\web\.venv\Scripts\python aciklama_uret.py --deneme --effort low # daha ucuz, kurallara daha az uyar (varsayılan medium)
 ```
 
-Uygun çatıya ekonomi ve sıra, uygun olmayana model nedenleri (SHAP) yazılır; mevcut GES ve çatı olmayan kayıtlar LLM'e gitmez. Metindeki her sayı veritabanındaki değerle karşılaştırılır; tutmazsa bir kez daha denenir, yine tutmazsa şablon yazılır (sitede "otomatik üretildi" diye görünür). Ücretlidir (Claude API hesabından). Veritabanı olmadan deneme: `python test_aciklama_csv.py ..\.. ..\..\model_verisi\uygunluk\uygunluk_nedenleri.csv` (pandas gerekir).
+Yorum kısa ve karar odaklıdır: uygun çatıda değerlendirme (sıra), ekonomik potansiyel ve risk; uygun olmayanda karar, model nedenleri (SHAP) ve uygunluk olasılığı. Mevcut GES ve çatı olmayan kayıtlar LLM'e gitmez. Tüm çatılar iki dilde yaklaşık 1,5 $ tutar; script sonunda gerçek maliyeti yazar. Metindeki her sayı veritabanındaki değerle karşılaştırılır; tutmazsa bir kez daha denenir, yine tutmazsa şablon yazılır (sitede "otomatik üretildi" diye görünür). Ücretlidir (Claude API hesabından). Veritabanı olmadan deneme: `python test_aciklama_csv.py ..\.. ..\..\model_verisi\uygunluk\uygunluk_nedenleri.csv` (pandas gerekir).
 
 ## Yeni veri yükleme
 

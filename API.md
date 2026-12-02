@@ -84,7 +84,7 @@ Kurulum ve çalıştırma `uygulama/README.md`'de. API veritabanındaki `v_cati`
 | `GET /api/ozet` | Bölge ve tür toplamları |
 | `GET /api/analiz` | Analiz panosu için sıralamaya giren (uygun) 848 çatının özet satırları |
 | `GET /api/bolgeler` | Bölge sınırları (GeoJSON) |
-| `POST /api/sohbet` | Asistan: soru Claude'a gider, Claude gerekirse salt okunur kullanıcıyla SQL çalıştırır. Gövde `{mesajlar, dil}`; `dil` `en` ya da `tr` (varsayılan `tr`), cevap ve hata metinleri bu dilde |
+| `POST /api/sohbet` | Asistan: soru Claude'a gider, Claude gerekirse salt okunur kullanıcıyla SQL çalıştırır. Gövde `{mesajlar, dil}`; `dil` `en` ya da `tr` (varsayılan `tr`), cevap ve hata metinleri bu dilde. Dönüş `{cevap, cati_idler, sorgu_sayisi, kullanim}`; `kullanim` = `{giris, cikis, usd}` (tüm turların token toplamı ve tahmini maliyet). Cevap kısa; 3+ çatı ya da karşılaştırmada markdown tablo (site tablo olarak çizer) |
 
 LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve metindeki sayılar kayıtla eşleşmelidir (`uygulama/veritabani/aciklama_uret.py` bunu denetler; uyuşmayan yorum gösterilmez).
 
@@ -93,6 +93,14 @@ LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve me
 - `aciklama_uret.py` (Haiku, EN + TR): uygun çatıya ekonomi ve sıra; uygun olmayana SHAP nedenleri (`uygunluk_nedenleri.csv`) ve model olasılığı; mevcut GES ve çatı olmayan kayda LLM'siz şablon. Sayı tutmazsa bir kez daha sorar, yine tutmazsa ya da servis hata verirse şablon yazar (`model` = `sablon`). Kullanılabilir alan olarak `net_alan_m2` kullanılır.
 - Uygun olmayan çatının olasılığı yuvarlanınca %50 çıkıyorsa (397, 648, 879, 1356, 1469; gerçek değer 0,5'in hemen altında) metin ve kart "%50'nin hemen altında / below 50%" yazar.
 - Eski kurulum: `uygulama/veritabani/guncelleme_aciklama_dil.sql` (net alan güncellemesinden sonra). Yeni kurulumda gerekmez.
+
+### LLM katmanı ayarları ve maliyet (2026-12-02, 10 çatılık deneme sonrası)
+- Model `claude-haiku-5-5` (asistan ve yorumlar). `temperature` gönderilmez (Haiku 5.5 varsayılan dışı değeri reddeder); Haiku'da sunucu tarafı yedek model (`fallbacks`) yok, güvenlik reddi ayrıca yakalanır.
+- Yorumlar kısa ve karar odaklı: uygun çatıda `ozet` = değerlendirme ve sıra, `sira_nedeni` = ekonomik potansiyel (yatırım, 25 yıllık NPV, geri ödeme, güç, üretim), `belirsizlik` = risk (%80 aralığı, kârlı senaryo, üst grupta kalma). Uygun olmayanda `ozet` = karar, `sira_nedeni` = SHAP nedenleri, `belirsizlik` = model olasılığı. `veri_guvenilirligi` boş yazılır (çatı sınırının nasıl çizildiği kartta gösterilmez; bilgi `v_cati.geometri_kaynagi`'nda, asistan sorulursa getirir).
+- LLM'e teknik alan gönderilmez (çatı sınırı kaynağı, tarife). Metin kodla denetlenir: kayıtta olmayan ya da yanlış yuvarlanmış sayı, "açıkça/clearly" gibi nitelemeler, alt uç pozitifken "zarar", kayıtta olmayan ek yorum ("öne çıkan", "eşiğe yakın", "m2"). Takılan metin bir kez yeniden istenir, yine olmazsa şablon yazılır.
+- `--effort medium` varsayılan (denemede 20/20 ilk seferde geçti; `low` 19/20 ve 7 tekrar).
+- Ölçülen maliyet (Claude Console ile tutarlı): yorum ~$0,0007 / çatı × dil; 1.019 çatı × 2 dil ~$1,4–1,7. Asistan ortalama ~$0,0015 / soru (21 soru; en düşük $0,0008, en yüksek $0,0023). Asistan her sorunun kullanımını `uygulama/web/kullanim_sohbet.jsonl`'a yazar (repoya girmez).
+- Asistan bütçe sorularında sitenin bütçe senaryosuyla aynı kuralı kullanır (sırayla gez, sığanı al, sığmayanı atla); talimattaki hazır SQL ile 50 milyon, 500 milyon ve 2 milyar TL'de sitenin seçtiği çatıların aynısı çıktı.
 
 ### `v_cati` hazır kopya (2026-12-02)
 `v_cati` artık hazır tutulan bir kopya (materialized view, `cati_id` indeksli); hesap `v_cati_hesap` görünümünde. Kolonlar ve satırlar aynı, API değişmedi. Haritada bir çatıya basınca (`GET /api/catilar/{id}`) veritabanı yalnız o çatının satırını okur; önceden sıraları her istekte 1.085 çatının hepsi için yeniden hesaplıyordu (yerel ölçüm, aynı sorgu: önce 43–174 ms, sonra 2,5–13 ms). Veri ya da yorum değişince `REFRESH MATERIALIZED VIEW v_cati;` gerekir; `yukle.py` ve `aciklama_uret.py` bunu yapar. Eski kurulum: `uygulama/veritabani/guncelleme_v_cati_hazir.sql`.

@@ -8,6 +8,7 @@ Calistirma (web klasorunde):
 Baglanti adresi .env dosyasindaki DATABASE_URL'den okunur.
 """
 import json
+import time
 import os
 from decimal import Decimal
 from pathlib import Path
@@ -205,6 +206,9 @@ def sql_calistir(sql):
 # ---- asistan (chatbot) -----------------------------------------------
 CLAUDE_KEY = baglanti_adresi("ANTHROPIC_API_KEY", zorunlu=False)
 CLAUDE_MODEL = "claude-haiku-5-5"
+# Claude Haiku 5.5 fiyati (USD / 1 milyon token; 100 bin token'a kadar istem). Maliyet kaydi icin.
+FIYAT_GIRIS, FIYAT_CIKIS = 0.10, 0.50
+KULLANIM_DOSYASI = KOK / "kullanim_sohbet.jsonl"  # her sorunun token kullanimi (repoya girmez)
 MODELE_SATIR = 60  # modele gonderilen en fazla satir (token tasarrufu)
 
 ASISTAN_SISTEM = """Sen ÇatıGüneş karar destek sisteminin asistanısın. Kullanıcı, İzmir Atatürk OSB ve Çiğli kamu
@@ -235,8 +239,8 @@ v_cati: her çatının güncel hali, bir satır = bir çatı.
 v_ozet: bolge_kod, tur, cati, uygun_cati, uygun_degil_cati, mevcut_ges_cati, cati_alan_m2, uygun_alan_m2, net_alan_m2, mwp,
   gwh_yil, yatirim_milyon_tl, npv_milyon_tl (alan, güç, üretim ve ekonomi yalnız uygun çatılardan).
 bolge: bolge_kod, ad, ozgul_uretim_kwh_kwp, sinir (PostGIS geometri).
-cati_aciklama: cati_id, tarama_id, dil ('en','tr'), ozet, sira_nedeni, belirsizlik, veri_guvenilirligi,
-  sayilar_tutarli, model (LLM adı ya da 'sablon'). Çatı başına her dilde bir yorum; v_cati ile
+cati_aciklama: cati_id, tarama_id, dil ('en','tr'), ozet, sira_nedeni, belirsizlik, sayilar_tutarli,
+  model (LLM adı ya da 'sablon'). (veri_guvenilirligi sütunu boş; kullanma.) Çatı başına her dilde bir yorum; v_cati ile
   cati_id VE tarama_id üzerinden birleştir, cevap dilindeki satırı al (dil = 'tr' ya da 'en'), yalnız
   sayilar_tutarli satırları kullan. uygun_degil çatılarda sira_nedeni, modelin kararını en çok etkileyen
   nedenleri (SHAP) yazar; "neden uygun değil" sorusunda bunu kullan, kendi neden uydurma. Yorum her çatıda
@@ -247,11 +251,25 @@ KURALLAR
 1. Sayısal bir cevap vermeden önce mutlaka sql_calistir ile veriyi sorgula. Sayı uydurma, tahmin yürütme.
 2. Çatıları listeleyen sorgularda SELECT'e her zaman cati_id koy; bu çatılar haritada gösterilir.
    Liste sorgularına makul bir LIMIT koy (en fazla 50). Toplam/ortalama sorularında cati_id gerekmez.
-3. Bütçe sorularında çatıları sira_npv sırasıyla ekleyip yatırımın birikimli toplamı bütçeyi aşmayana kadar
-   al (sum(yatirim_tl) OVER (ORDER BY sira_npv)).
-4. Cevabı Türkçe, kısa ve sade yaz (en fazla 4–5 cümle ya da kısa bir madde listesi). Sayıları Türkçe biçimde
-   yuvarla: 60,1 milyon TL; 852 bin TL; 2,52 MW; 394 kWp; 3,72 milyon kWh; %98. Markdown başlığı kullanma;
-   gerekirse kısa madde işareti (-) kullanabilirsin.
+3. Bütçe sorularında sitenin bütçe senaryosuyla aynı kuralı kullan: uygun çatılar sira_npv sırasıyla gezilir,
+   yatırımı kalan bütçeye sığan çatı eklenir, sığmayan atlanır ve sonrakine geçilir (ilk çatı sığmasa da durma).
+   Bunun için şu sorguyu kullan, yalnızca 50000000 yerine bütçeyi TL olarak yaz (iki yerde):
+   WITH RECURSIVE s AS (SELECT array_agg(cati_id ORDER BY sira_npv) AS ids, array_agg(yatirim_tl ORDER BY sira_npv) AS y
+     FROM v_cati WHERE durum = 'uygun'),
+   b AS (SELECT 1 AS n, 0::numeric AS harcanan, NULL::int AS cati_id, false AS secildi
+     UNION ALL SELECT b.n + 1, CASE WHEN b.harcanan + s.y[b.n] <= 50000000 THEN b.harcanan + s.y[b.n] ELSE b.harcanan END,
+     s.ids[b.n], b.harcanan + s.y[b.n] <= 50000000 FROM b, s WHERE b.n <= cardinality(s.ids))
+   SELECT v.cati_id, v.sira_npv, v.kurum_ad, v.yatirim_tl, v.npv_tl, b.harcanan AS birikimli_yatirim
+   FROM b JOIN v_cati v USING (cati_id) WHERE b.secildi ORDER BY b.n;
+   Cevapta seçilen çatı sayısını, toplam yatırımı ve toplam NPV'yi ver; 10'dan fazla çatı varsa ilk 10'u tabloda göster.
+4. Cevabı Türkçe ve kısa yaz: önce sorunun cevabı olan 1–2 cümle, gerekiyorsa en fazla bir cümle bağlam.
+   Sayıları Türkçe biçimde yuvarla: 60,1 milyon TL; 852 bin TL; 2,52 MW; 394 kWp; 3,72 milyon kWh; %98.
+   Markdown başlığı kullanma. SQL'i, sütun adlarını ve yöntemi cevapta anlatma.
+10. TABLO: 3 ya da daha fazla çatı listelerken ya da birden fazla grubu/bölgeyi karşılaştırırken cevabı
+   bir markdown tablosuyla ver (| Çatı | NPV | Geri ödeme | gibi; en fazla 10 satır, 2–5 sütun) ve tablonun
+   önüne tek cümlelik bir özet yaz. Tablodaki sayılar da 4. kuraldaki gibi yuvarlanır; birim başlıkta ya da
+   hücrede olsun. Tek bir sayı ya da tek çatı sorulursa tablo kullanma, kısa cümleyle cevap ver.
+   10'dan fazla satır varsa ilk 10'u göster ve toplam kaç tane olduğunu söyle.
 5. Çatılardan söz ederken "çatı 47" gibi numarasını yaz; kamu binalarında kurum adını da ver.
 6. Veritabanında olmayan bir bilgi sorulursa (firma adları, kurulum maliyeti varsayımları, hava durumu vb.)
    bunun veritabanında olmadığını söyle. Sorulmadıkça eksik bilgilerden (örneğin firma adı olmadığından) söz etme.
@@ -264,12 +282,17 @@ KURALLAR
 9. Öncelik, NPV, yatırım, bütçe, toplam güç ve üretim sorularında yalnız durum='uygun' çatıları kullan
    (WHERE durum = 'uygun'). "Kaç çatı var" gibi sorularda toplamı ve uygun olanların sayısını birlikte ver.
    Uygun bulunmayan bir çatı sorulursa uygunluk modelinin onu panel kurulumuna uygun bulmadığını ve bu yüzden
-   getirisinin hesaplanmadığını söyle."""
+   getirisinin hesaplanmadığını söyle; nedenini cati_aciklama.sira_nedeni'nden (cevap dilinde) al, en fazla 3 cümle.
+11. Çatı sınırının nasıl çizildiğinden (geometri_kaynagi: 'sam' uydu görüntüsünden otomatik, 'insan' elle,
+   'ayak_izi' kayıtlı bina sınırı) ya da supheli alanından kullanıcı sormadıkça söz etme ve bunlardan belirsizlik
+   yorumu çıkarma. Kullanıcı sorarsa v_cati'den sorgulayıp bu anlamlarıyla aktar.
+12. Uygunluk eşiği %50: durum='uygun_degil' olan bir çatının p_uygun değeri yuvarlanınca %50 çıkıyorsa (0,495–0,5)
+   "%50" yazma, "%50'nin hemen altında" yaz (İngilizcede "just under 50%")."""
 
 # Site dili Ingilizce secildiginde sistem talimatina eklenir (KARARLAR: site EN + TR, EN varsayilan)
 INGILIZCE_EK = """
 
-DİL: Kullanıcı sitenin İngilizce sürümünü kullanıyor. Cevabı İngilizce yaz (4. kuraldaki Türkçe biçim yerine).
+DİL: Kullanıcı sitenin İngilizce sürümünü kullanıyor. Cevabı ve tablo başlıklarını İngilizce yaz (4. kuraldaki Türkçe biçim yerine).
 Sayıları İngilizce biçimde yuvarla: 60.1 million TL; 852 thousand TL; 2.52 MW; 394 kWp; 3.72 million kWh; 98%.
 Çatılar için "roof 47" yaz. Kurum adlarını veritabanındaki Türkçe halleriyle bırak. Atatürk OSB'yi "Atatürk OIZ"
 (Organized Industrial Zone) olarak yazabilirsin."""
@@ -308,22 +331,43 @@ CLAUDE_ARACLAR = [{
 }]
 
 
+def kullanim_kaydet(dil, soru, kullanim, tur, sonuc):
+    """Sorunun toplam token kullanimini ve tahmini maliyetini dosyaya ekler (maliyet hesabi icin)."""
+    kullanim["usd"] = round(kullanim["giris"] / 1e6 * FIYAT_GIRIS + kullanim["cikis"] / 1e6 * FIYAT_CIKIS, 6)
+    try:
+        with open(KULLANIM_DOSYASI, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"zaman": time.strftime("%Y-%m-%d %H:%M:%S"), "model": CLAUDE_MODEL, "dil": dil,
+                                "soru": soru[:200], "tur": tur, "sonuc": sonuc, **kullanim}, ensure_ascii=False) + "\n")
+    except OSError:
+        pass  # kayit yazilamazsa cevap yine doner
+    return kullanim
+
+
 def claude_sohbet(gecmis, dil):
-    """Asistan: soruyu Claude'a iletir; Claude gerekirse sql_calistir aracini kullanir (en fazla 6 arac turu)."""
+    """Asistan: soruyu Claude'a iletir; Claude gerekirse sql_calistir aracini kullanir (en fazla 6 arac turu).
+    Donus {cevap, cati_idler, sorgu_sayisi, kullanim}; kullanim tum turlarin token toplami ve tahmini USD."""
     m = METIN[dil]
     istemci = anthropic.Anthropic(api_key=CLAUDE_KEY, max_retries=3, timeout=120)
+    soru = gecmis[-1].metin
+    kullanim = {"giris": 0, "cikis": 0}
+
+    def bitir(cevap_metni, tur, sonuc):
+        return {"cevap": cevap_metni, "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi,
+                "kullanim": kullanim_kaydet(dil, soru, kullanim, tur, sonuc)}
+
     mesajlar = [{"role": "user" if x.rol == "kullanici" else "assistant", "content": x.metin[:2000]} for x in gecmis]
     while mesajlar and mesajlar[0]["role"] != "user":  # konusma kullaniciyla baslamali
         mesajlar.pop(0)
     cati_idler, sorgu_sayisi = [], 0
-    for _ in range(6):  # en fazla 6 arac turu
+    for tur in range(1, 7):  # en fazla 6 arac turu
         try:
-            cevap = istemci.beta.messages.create(
+            # Haiku 5.5: temperature gonderilmez (varsayilan disi deger 400); dusunme acik, derinligi effort belirler.
+            # Haiku'da guvenlik reddi icin sunucu tarafi yedek model (fallbacks) yok; ret asagida yakalanir.
+            cevap = istemci.messages.create(
                 model=CLAUDE_MODEL, max_tokens=16000,
                 system=ASISTAN_SISTEM + (INGILIZCE_EK if dil == "en" else ""),
                 tools=CLAUDE_ARACLAR, messages=mesajlar,
                 output_config={"effort": "medium"},
-                betas=["server-side-fallback-2026-07-01"], fallbacks="default",  # guvenlik reddinde onerilen modele gecer
             )
         except anthropic.RateLimitError:
             raise HTTPException(429, m["sinir"])
@@ -331,12 +375,15 @@ def claude_sohbet(gecmis, dil):
             raise HTTPException(502, m["hata"].format(kod=e.status_code))
         except anthropic.APIConnectionError:
             raise HTTPException(502, m["ulasilamadi"])
+        u = cevap.usage
+        kullanim["giris"] += (u.input_tokens or 0) + (u.cache_creation_input_tokens or 0) + (u.cache_read_input_tokens or 0)
+        kullanim["cikis"] += u.output_tokens or 0
         if cevap.stop_reason == "refusal":
-            return {"cevap": m["cevapsiz"], "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi}
+            return bitir(m["cevapsiz"], tur, "ret")
         cagrilar = [b for b in cevap.content if b.type == "tool_use"]
         if cevap.stop_reason != "tool_use" or not cagrilar:
             metin = "".join(b.text for b in cevap.content if b.type == "text").strip()
-            return {"cevap": metin or m["cevapsiz"], "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi}
+            return bitir(metin or m["cevapsiz"], tur, "cevap" if metin else "bos")
         mesajlar.append({"role": "assistant", "content": cevap.content})  # dusunce bloklari dahil oldugu gibi geri gider
         yanitlar = []
         for c in cagrilar:
@@ -351,7 +398,7 @@ def claude_sohbet(gecmis, dil):
             yanitlar.append({"type": "tool_result", "tool_use_id": c.id, "is_error": "hata" in sonuc,
                              "content": json.dumps(modele, ensure_ascii=False, default=str)})
         mesajlar.append({"role": "user", "content": yanitlar})  # tum sonuclar tek mesajda
-    return {"cevap": m["uzun"], "cati_idler": cati_idler, "sorgu_sayisi": sorgu_sayisi}
+    return bitir(m["uzun"], 6, "uzun")
 
 
 class SohbetMesaji(BaseModel):
@@ -368,7 +415,7 @@ class SohbetIstegi(BaseModel):
 def sohbet(istek: SohbetIstegi):
     """Asistan: soruyu Claude'a iletir (claude_sohbet).
 
-    SQL, salt okunur kullaniciyla calisir. Donus: {cevap, cati_idler, sorgu_sayisi}.
+    SQL, salt okunur kullaniciyla calisir. Donus: {cevap, cati_idler, sorgu_sayisi, kullanim}.
     """
     dil = "en" if istek.dil == "en" else "tr"
     m = METIN[dil]

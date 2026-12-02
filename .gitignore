@@ -27,3 +27,6 @@ desktop.ini
 
 # aciklama_uret.py calisma ciktilari
 uygulama/veritabani/aciklama_*.jsonl
+
+# asistan token kullanim kaydi (maliyet)
+uygulama/web/kullanim_sohbet.jsonl

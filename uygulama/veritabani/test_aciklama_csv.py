@@ -90,13 +90,15 @@ class FakeLLM:
         if mode == "error":
             import anthropic
             raise anthropic.APIConnectionError(request=None)
-        dil = "en" if "plain English" in kw["system"] else "tr"
+        dil = "en" if "English only" in kw["system"] else "tr"
         k = ROWS[girdi["roof_id"]]
         text = au.sablon(k, dil, NET, NEDEN)                     # a correct answer
         if mode == "wrong":
             text = {**text, "ozet": text["ozet"] + (" It produces 987654 kWh." if dil == "en" else " 987.654 kWh üretiyor.")}
         block = type("B", (), {"type": "text", "text": json.dumps(text, ensure_ascii=False)})
-        return type("R", (), {"stop_reason": "end_turn", "content": [block]})
+        usage = type("U", (), {"input_tokens": 900, "output_tokens": 250,
+                               "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0})
+        return type("R", (), {"stop_reason": "end_turn", "content": [block], "usage": usage})
 
 
 def main():

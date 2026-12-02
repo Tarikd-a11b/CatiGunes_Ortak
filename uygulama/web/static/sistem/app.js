@@ -431,8 +431,8 @@ function kartHtml(c) {
         ${c.durum === "cati_degil" || c.net_alan_m2 == null ? "" : `<div><dt>${dl("Kullanılabilir alan", "Usable area")}</dt><dd>${tr(c.net_alan_m2)} m²<small>${dl(`Kenar boşluğu düşüldü · çatının %${Math.round(c.net_alan_m2 / c.cati_alan_m2 * 100)}'i`, `Edge setback deducted · ${Math.round(c.net_alan_m2 / c.cati_alan_m2 * 100)}% of the roof`)}</small></dd></div>`}
         ${c.durum === "cati_degil" || c.p_uygun == null ? "" : uygunlukSatiri(c)}
       </dl>`;
-    if (c.durum === "uygun_degil") h += yorumHtml(c, [["ozet", dl("Özet", "Summary")], ["sira_nedeni", dl("Neden uygun değil", "Why not suitable")],
-      ["belirsizlik", dl("Modelin uygunluk olasılığı", "Model's suitability probability")], ["veri_guvenilirligi", dl("Veri", "Data")]]);
+    if (c.durum === "uygun_degil") h += yorumHtml(c, [["ozet", dl("Değerlendirme", "Assessment")], ["sira_nedeni", dl("Neden uygun değil", "Why not suitable")],
+      ["belirsizlik", dl("Modelin uygunluk olasılığı", "Model's suitability probability")]]);
     return h + notlar(c);
   }
 
@@ -453,8 +453,8 @@ function kartHtml(c) {
       ${c.p_uygun != null ? uygunlukSatiri(c) : ""}
     </dl>`;
 
-  const yorum = yorumHtml(c, [["ozet", dl("Özet", "Summary")], ["sira_nedeni", dl("Sıradaki yeri", "Rank")],
-    ["belirsizlik", dl(`${ON_BIN} senaryo testi`, `${ON_BIN}-scenario test`)], ["veri_guvenilirligi", dl("Veri", "Data")]],
+  const yorum = yorumHtml(c, [["ozet", dl("Değerlendirme", "Assessment")], ["sira_nedeni", dl("Ekonomik potansiyel", "Economic potential")],
+    ["belirsizlik", dl("Risk", "Risk")]],
     dl("Hesap, üretilen elektriğin tamamının binada kullanıldığını varsayar; NPV bu yüzden bir üst değer olarak okunmalıdır.",
        "The calculation assumes all generated electricity is used in the building, so the NPV should be read as an upper bound."));
   if (yorum) return h + yorum; // veri ve fiyat bilgisi yorumda yer aliyor
@@ -475,7 +475,7 @@ function yorumHtml(c, basliklar, varsayim) {
   const oteki = dil === DIL ? "" : dl(" · şimdilik yalnız İngilizce", " · Turkish only for now");
   return `<div class="d-aciklama">
       <div class="d-aciklama-bas"><span>${dl("Yorum", "Commentary")}</span><small>${kaynak}${oteki}</small></div>
-      <div lang="${dil}">${basliklar.map(([k, ad]) => `<div class="d-yorum"><b lang="${DIL}">${ad}</b><p>${kacis(y[k])}</p></div>`).join("")}</div>
+      <div lang="${dil}">${basliklar.filter(([k]) => y[k]).map(([k, ad]) => `<div class="d-yorum"><b lang="${DIL}">${ad}</b><p>${kacis(y[k])}</p></div>`).join("")}</div>
       ${varsayim ? `<p class="d-varsayim">${varsayim}</p>` : ""}
     </div>`;
 }
@@ -1363,11 +1363,31 @@ document.getElementById("hazir-sorular").innerHTML = HAZIR_SORULAR
   .map((s) => `<button type="button" class="hazir-soru">${kacis(s)}</button>`).join("");
 document.querySelectorAll(".hazir-soru").forEach((b) => b.addEventListener("click", () => soruGonder(b.textContent)));
 
-// cevap metnini guvenli bicimde HTML'e cevirir: **kalin**, "- " maddeler, satir sonlari
+// cevap metnini guvenli bicimde HTML'e cevirir: **kalin**, "- " maddeler, markdown tablo (| a | b |), satir sonlari.
+// Metin once kacis() ile kacirilir; yalniz bu fonksiyonun urettigi etiketler HTML olur.
 function cevapHtml(metin) {
   const satirlar = kacis(metin).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").split(/\n+/);
+  const hucreler = (s) => s.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((x) => x.trim());
+  const ayirac = (s) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(s);
+  const sayiMi = (x) => /^[-−]?[%]?[\d.,]+/.test(x);
   let h = "", liste = false;
-  for (const s of satirlar) {
+  for (let i = 0; i < satirlar.length; i++) {
+    const s = satirlar[i];
+    // tablo: baslik satiri + ayirac satiri (|---|---|) + veri satirlari
+    if (s.includes("|") && i + 1 < satirlar.length && ayirac(satirlar[i + 1])) {
+      if (liste) { h += "</ul>"; liste = false; }
+      const bas = hucreler(s);
+      let govde = "";
+      i += 2;
+      while (i < satirlar.length && satirlar[i].includes("|") && !ayirac(satirlar[i])) {
+        const h2 = hucreler(satirlar[i]);
+        govde += `<tr>${bas.map((_, j) => `<td${sayiMi(h2[j] || "") ? ' class="sayi"' : ""}>${h2[j] ?? ""}</td>`).join("")}</tr>`;
+        i++;
+      }
+      i--;
+      h += `<div class="cevap-tablo"><table><thead><tr>${bas.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${govde}</tbody></table></div>`;
+      continue;
+    }
     const madde = s.match(/^\s*[-*•]\s+(.*)$/);
     if (madde) { if (!liste) { h += "<ul>"; liste = true; } h += `<li>${madde[1]}</li>`; }
     else { if (liste) { h += "</ul>"; liste = false; } if (s.trim()) h += `<p>${s}</p>`; }
