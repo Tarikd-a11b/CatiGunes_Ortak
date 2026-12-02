@@ -13,7 +13,8 @@ import numpy as np, pandas as pd, geopandas as gpd
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = os.path.join(KOK, 'veri', 'ham', 'pvgis')
-H = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
+# veri klasoru: CATIGUNES_VERI ortam degiskeni (Colab tam akis defteri, repodaki model_verisi); yoksa Bilal'in yerel klasoru
+H = os.environ.get('CATIGUNES_VERI') or os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 
 # ---- varsayimlar (defterle ayni; kaynak/ekip karari raporda yazilmali)
 PANEL_VERIM = 0.20             # kWp/m2 = 0,20 (200 W/m2 modul)

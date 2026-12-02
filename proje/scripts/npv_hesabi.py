@@ -14,7 +14,8 @@ Girdi: Model_Verisi/uretim/cati_uretim.csv (scripts/uretim_hesabi.py). Cikti: Mo
 import os
 import numpy as np, pandas as pd
 
-H = os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
+# veri klasoru: CATIGUNES_VERI ortam degiskeni (Colab tam akis defteri, repodaki model_verisi); yoksa Bilal'in yerel klasoru
+H = os.environ.get('CATIGUNES_VERI') or os.path.join(os.path.expanduser('~'), 'Desktop', 'Projeler', 'CatiGunes', 'CatiGunes_Model_Verisi')
 E = os.path.join(H, 'ekonomi')
 
 # ---- varsayimlar: (taban, MC alt, MC ust, birim, kaynak)
