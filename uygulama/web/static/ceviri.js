@@ -90,7 +90,7 @@ const CEVIRI = {
 "NPV, üretilen elektriğin tamamının binada kullanıldığı varsayımına dayanır; bu yüzden bir üst değer olarak okunmalıdır. Ekonomi ve sıralama yalnız uygunluk modelinin uygun bulduğu 848 çatıyı kapsar; modelin küçük bir hata payı vardır.": "NPV assumes that all the electricity generated is used in the building, so it should be read as an upper value. Economics and ranking cover only the 848 roofs the suitability model found suitable; the model has a small margin of error.",
 "06 · Katkı": "06 · Contribution",
 "Bu proje neyi farklı yapıyor?": "What does this project do differently?",
-"Sorun bölümündeki üç boşluğun her birine bir cevap.": "An answer to each of the three gaps in the Problem section.",
+"Sorun bölümündeki üç boşluğa dört cevap; üçüncü boşluk hem açık veri hem bina ölçeği yönünden karşılanıyor.": "Four answers to the three gaps in the Problem section; the third gap is addressed from both the open-data and the building-scale side.",
 "Boşluk 1'e cevap": "Answer to gap 1",
 "Tek veri hattı": "One data pipeline",
 "Çatı çıkarımı, üretim hesabı ve ekonomik sıralama birbirinden kopuk değil, tek bir veri hattında birleşiyor.": "Roof extraction, generation and economic ranking are not separate; they come together in one data pipeline.",
