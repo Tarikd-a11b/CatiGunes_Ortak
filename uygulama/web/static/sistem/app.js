@@ -182,6 +182,7 @@ let poligonKatmani = null;
 let noktaKatmani = null;
 let bolgeKatmani = null;
 let catiSiniri = null; // tum catilarin kapsadigi alan
+let acilisGorunumu = null; // kart kapaninca donulecek merkez + yakinlik
 const katmanlar = new Map(); // cati_id -> { poligon, nokta, p }
 
 // ---- cati stilleri --------------------------------------------------
@@ -371,20 +372,26 @@ async function catiSec(id, yaklas) {
   }
 }
 
-function detayKapat() {
+// geriDon: kullanici kapattiysa (X, Esc) harita acilis gorunumune doner
+function detayKapat(geriDon = false) {
+  const aciktiMi = seciliId !== null;
   detay.hidden = true;
   haritaKap.classList.remove("detay-acik");
   seciliId = null;
-  tamEkranKapat();
+  tamEkranKapat(); // once tam ekrandan cik: ucus normal harita boyutuna gore hesaplansin
   stilleriYenile();
+  if (geriDon === true && aciktiMi && acilisGorunumu) {
+    harita.invalidateSize();
+    harita.flyTo(acilisGorunumu.merkez, acilisGorunumu.zoom, { duration: 0.9 });
+  }
   document.querySelectorAll("#liste li[data-id]").forEach((li) => li.classList.remove("secili"));
 }
-document.getElementById("detay-kapat").addEventListener("click", detayKapat);
-document.getElementById("tam-ekran-cik").addEventListener("click", detayKapat);
+document.getElementById("detay-kapat").addEventListener("click", () => detayKapat(true));
+document.getElementById("tam-ekran-cik").addEventListener("click", () => detayKapat(true));
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  detayKapat();
-  if (typeof aDetayKapat === "function") aDetayKapat();
+  detayKapat(true);
+  if (typeof aDetayKapat === "function") aDetayKapat(true);
 });
 
 // sayfayi haritaya kaydirip sonra bir islem yapar
@@ -1319,13 +1326,16 @@ async function asistanCatiSec(id) {
   }
 }
 
-function aDetayKapat() {
+function aDetayKapat(geriDon = false) {
+  const aciktiMi = sSecili !== null;
   aDetay.hidden = true;
   sHaritaKap.classList.remove("detay-acik");
   if (sSecili !== null) { sSecili = null; sGorunum(); }
+  // asistan haritasi acilista gizli sekmede kuruluyor; donus gorunumu o anki boyuta gore hesaplanir
+  if (geriDon === true && aciktiMi) sHarita.flyToBounds(cekirdekSinir(), { padding: [10, 10], duration: 0.7 });
   document.querySelectorAll(".cevap-cati").forEach((b) => b.classList.remove("secili"));
 }
-document.getElementById("a-detay-kapat").addEventListener("click", aDetayKapat);
+document.getElementById("a-detay-kapat").addEventListener("click", () => aDetayKapat(true));
 
 // -- sohbet
 const sohbetKutu = document.getElementById("sohbet-mesajlar");
@@ -1513,6 +1523,9 @@ async function baslat() {
   catilariCiz();
   haritayiSinirla();
   sigdir(cekirdekSinir(), false, 16);
+  const gorunumuKaydet = () => { acilisGorunumu = { merkez: harita.getCenter(), zoom: harita.getZoom() }; };
+  gorunumuKaydet();
+  harita.once("moveend", gorunumuKaydet); // acilis yakinlasmasi animasyonlu: bitince kaydet
   girisGostergeleri();
   requestAnimationFrame(() => girisGorseli(true));
   aracOzeti();
