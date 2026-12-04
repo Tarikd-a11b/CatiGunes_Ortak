@@ -446,19 +446,20 @@ function kartHtml(c) {
   const [npvSayi, npvBirim] = para(c.npv_tl);
   h += `<div class="d-ana">
       <div class="d-ana-etiket">${t("h_npv")}</div>
-      <div class="d-ana-deger">${npvSayi}<small>${npvBirim}</small></div>
+      <div class="d-ana-deger"><span data-s="npv">${npvSayi}<small>${npvBirim}</small></span><span class="s-fark" data-s="fark" hidden></span></div>
       ${aralikHtml(c)}
     </div>
     <dl class="d-izgara">
-      <div><dt>${dl("Yatırım", "Investment")}</dt><dd>${tl(c.yatirim_tl)}</dd></div>
-      <div><dt>${dl("Geri ödeme", "Payback")}</dt><dd>${c.geri_odeme_yil} ${dl("yıl", "years")}</dd></div>
+      <div><dt>${dl("Yatırım", "Investment")}</dt><dd data-s="yatirim">${tl(c.yatirim_tl)}</dd></div>
+      <div><dt>${dl("Geri ödeme", "Payback")}</dt><dd data-s="geri">${c.geri_odeme_yil} ${dl("yıl", "years")}</dd></div>
       <div><dt>${t("h_guc")}</dt><dd>${guc(c.kwp)}</dd></div>
       <div><dt>${t("h_uretim")}</dt><dd>${enerji(c.kwh_yil)}<small>${enerji(c.kwh_alt)} – ${enerji(c.kwh_ust)}</small></dd></div>
       <div><dt>${dl("Kullanılabilir alan", "Usable area")}</dt><dd>${tr(c.net_alan_m2 ?? c.uygun_alan_m2)} m²<small>${
         c.panel_durumu === "kismi_panel_dusuldu" ? dl("Kenar boşluğu ve mevcut paneller düşüldü", "Edge setback and existing panels deducted") : dl("Kenar boşluğu düşüldü", "Edge setback deducted")}</small></dd></div>
       <div><dt>${dl("Kârlı senaryo", "Profitable scenarios")}</dt><dd>${dl(`100'de ${Math.round(c.p_npv_poz * 100)}`, `${Math.round(c.p_npv_poz * 100)} in 100`)}<small>${dl(`${ON_BIN} senaryodan`, `of ${ON_BIN} scenarios`)}</small></dd></div>
       ${c.p_uygun != null ? uygunlukSatiri(c) : ""}
-    </dl>`;
+    </dl>
+    ${senaryoHtml(c)}`;
 
   const yorum = yorumHtml(c, [["ozet", dl("Değerlendirme", "Assessment")], ["sira_nedeni", dl("Ekonomik potansiyel", "Economic potential")],
     ["belirsizlik", dl("Risk", "Risk")]],
@@ -501,10 +502,10 @@ function aralikHtml(c) {
   const m = Math.max(Math.abs(c.npv_p10), Math.abs(c.npv_p90));
   const [b, birim, d] = m >= 1e6 ? [1e6, BIRIM.milyon, 1] : [1e3, BIRIM.bin, 0];
   const fmt = (x) => { const y = Number((x / b).toFixed(d)); return tr(y === 0 ? 0 : y, d); };
-  return `<div class="aralik" title="${dl(`${ON_BIN} senaryonun %80'i bu aralıkta`, `80% of the ${ON_BIN} scenarios fall in this range`)}">
+  return `<div class="aralik" data-alt="${alt}" data-ust="${ust}" title="${dl(`${ON_BIN} senaryonun %80'i bu aralıkta`, `80% of the ${ON_BIN} scenarios fall in this range`)}">
       <div class="aralik-yol">
         <div class="aralik-bant" style="left:${yuzde(c.npv_p10)}%;width:${yuzde(c.npv_p90) - yuzde(c.npv_p10)}%;background:${renk(c)}"></div>
-        <div class="aralik-isaret" style="left:${yuzde(c.npv_tl)}%"></div>
+        <div class="aralik-isaret" data-s="isaret" style="left:${yuzde(c.npv_tl)}%"></div>
       </div>
       <div class="aralik-yazi">${dl("Olası aralık", "Likely range")} <b>${fmt(c.npv_p10)} – ${fmt(c.npv_p90)}</b> ${birim}</div>
       <div class="aralik-lejant">
@@ -513,6 +514,110 @@ function aralikHtml(c) {
       </div>
     </div>`;
 }
+
+// ---- senaryo testi: varsayimlar degisirse NPV ----------------------
+// proje/scripts/npv_hesabi.py ile ayni hesap (reel TL, 25 yil, bozunma %0,5/yil, isletme gideri yatirimin %1,5'i/yil,
+// 13. yil evirici yenileme %8). Taban varsayimlarla 848 catinin hepsinde sitedeki NPV ile tutuyor (en buyuk fark %0,003).
+// Kaydirici sinirlari Monte Carlo araliklari (model_verisi/ekonomi/npv_varsayimlar.csv).
+const NPV_SABIT = { omur: 25, bozunma: 0.005, om: 0.015, evirici_yil: 13, evirici: 0.08 };
+const KUR = { taban: 50.07, alt: 46, ust: 56 };
+const ISKONTO = { taban: 8, alt: 5, ust: 12 };
+function capexAralik(kwp) {
+  if (kwp < 100) return { taban: 550, alt: 450, ust: 850 };
+  if (kwp < 1000) return { taban: 500, alt: 400, ust: 750 };
+  return { taban: 450, alt: 380, ust: 650 };
+}
+function tarifeAralik(tarife) { // abone grubu catinin tarifesinden anlasilir
+  const gruplar = [{ taban: 334.7015, alt: 285, ust: 405 }, { taban: 369.9352, alt: 315, ust: 445 }, { taban: 493.0369, alt: 420, ust: 600 }];
+  const g = gruplar.reduce((a, b) => (Math.abs(b.taban - tarife) < Math.abs(a.taban - tarife) ? b : a));
+  return { ...g, taban: tarife };
+}
+function npvHesapla(kwp, kwhYil, p) {
+  const c0 = kwp * p.capex * p.kur, r = p.iskonto / 100, om = c0 * NPV_SABIT.om;
+  let npv = -c0, birikim = -c0, geri = null;
+  for (let yil = 1; yil <= NPV_SABIT.omur; yil++) {
+    let akis = kwhYil * Math.pow(1 - NPV_SABIT.bozunma, yil - 1) * (p.tarife / 100) - om;
+    if (yil === NPV_SABIT.evirici_yil) akis -= c0 * NPV_SABIT.evirici;
+    npv += akis / Math.pow(1 + r, yil);
+    birikim += akis;
+    if (geri === null && birikim >= 0) geri = yil;
+  }
+  return { npv, yatirim: c0, geri };
+}
+const SENARYO_ALAN = [
+  { k: "capex", ad: () => dl("Yatırım maliyeti", "Investment cost"), birim: "USD/kWp", adim: 5, d: 0, aralik: (c) => capexAralik(c.kwp) },
+  { k: "kur", ad: () => dl("Döviz kuru", "Exchange rate"), birim: "TL/USD", adim: 0.1, d: 2, aralik: () => KUR },
+  { k: "tarife", ad: () => dl("Elektrik tarifesi", "Electricity tariff"), birim: () => dl("kr/kWh", "kuruş/kWh"), adim: 0.5, d: 1, aralik: (c) => tarifeAralik(c.tarife_kr_kwh) },
+  { k: "iskonto", ad: () => dl("Reel iskonto", "Real discount rate"), birim: "%", adim: 0.5, d: 1, aralik: () => ISKONTO },
+];
+const senaryoYaz = (v, d, birim) => (birim === "%" ? yuzde(v, d) : `${tr(v, d)} ${birim}`);
+function senaryoHtml(c) {
+  if (c.kwh_yil == null || c.tarife_kr_kwh == null) return "";
+  const satirlar = SENARYO_ALAN.map((a) => {
+    const r = a.aralik(c), birim = typeof a.birim === "function" ? a.birim() : a.birim;
+    return `<label class="s-satir">
+        <span class="s-ad">${a.ad()}</span><output data-k="${a.k}">${senaryoYaz(r.taban, a.d, birim)}</output>
+        <input type="range" data-k="${a.k}" data-taban="${r.taban}" data-d="${a.d}" data-birim="${birim}"
+          min="${r.alt}" max="${r.ust}" step="${a.adim}" value="${r.taban}">
+        <span class="s-uc">${tr(r.alt, a.d)}</span><span class="s-uc">${tr(r.ust, a.d)}</span>
+      </label>`;
+  }).join("");
+  return `<details class="d-senaryo" data-kwp="${c.kwp}" data-kwh="${c.kwh_yil}" data-npv="${c.npv_tl}" data-geri="${c.geri_odeme_yil}" data-yatirim="${c.yatirim_tl}">
+      <summary><span>${dl("Varsayımlar değişirse?", "What if the assumptions change?")}</span><small>${dl("Senaryo testi", "Scenario test")}</small></summary>
+      <p class="s-acikla">${dl("Kaydırıcıyı oynatın: NPV, yatırım ve geri ödeme bu çatı için yeniden hesaplanır. Sınırlar Monte Carlo aralıklarıdır.",
+        "Move a slider: NPV, investment and payback are recalculated for this roof. The limits are the Monte Carlo ranges.")}</p>
+      ${satirlar}
+      <p class="s-acikla s-not">${dl(`Olası aralık, bütün girdilerin birlikte değiştiği ${ON_BIN} senaryodan gelir; burada yalnız seçtiğiniz değerler değişir, diğer varsayımlar tabanda kalır.`,
+        `The likely range comes from ${ON_BIN} scenarios in which all inputs vary together; here only the values you choose change and the other assumptions stay at base.`)}</p>
+      <button type="button" class="s-sifirla" hidden>${dl("Taban varsayımlara dön", "Back to base assumptions")}</button>
+    </details>`;
+}
+function senaryoGuncelle(kutu) {
+  const kart = kutu.parentElement;
+  const p = {};
+  let degisti = false;
+  kutu.querySelectorAll("input[type=range]").forEach((g) => {
+    const taban = Number(g.dataset.taban), adim = Number(g.step), v = Number(g.value);
+    // kaydirici adima yuvarlar; tabana en yakin konumdaysa tam taban degeri kullanilir (sitedeki NPV ile ayni cikar)
+    const tabanda = Math.abs(v - taban) < adim / 2 + 1e-9;
+    p[g.dataset.k] = tabanda ? taban : v;
+    if (!tabanda) degisti = true;
+    kutu.querySelector(`output[data-k="${g.dataset.k}"]`).textContent = senaryoYaz(p[g.dataset.k], Number(g.dataset.d), g.dataset.birim);
+    g.classList.toggle("degisti", !tabanda);
+  });
+  const taban = { npv: Number(kutu.dataset.npv), yatirim: Number(kutu.dataset.yatirim), geri: Number(kutu.dataset.geri) };
+  const h = degisti ? npvHesapla(Number(kutu.dataset.kwp), Number(kutu.dataset.kwh), p) : taban;
+  const [sayi, birim] = para(h.npv);
+  kart.querySelector('[data-s="npv"]').innerHTML = `${sayi}<small>${birim}</small>`;
+  const fark = kart.querySelector('[data-s="fark"]');
+  fark.hidden = !degisti;
+  if (degisti) {
+    const f = h.npv - taban.npv, [fs, fb] = para(Math.abs(f));
+    fark.textContent = `${f < 0 ? "−" : "+"}${fs} ${fb}`;
+    fark.classList.toggle("eksi", f < 0);
+  }
+  kart.querySelector('[data-s="yatirim"]').textContent = tl(h.yatirim);
+  kart.querySelector('[data-s="geri"]').textContent = h.geri == null
+    ? dl(`${NPV_SABIT.omur} yılda ödemiyor`, `not within ${NPV_SABIT.omur} years`) : `${h.geri} ${dl("yıl", "years")}`;
+  const ar = kart.querySelector(".aralik"), isaret = kart.querySelector('[data-s="isaret"]');
+  if (ar && isaret) {
+    const alt = Number(ar.dataset.alt), ust = Number(ar.dataset.ust);
+    isaret.style.left = Math.max(0, Math.min(100, ((h.npv - alt) / (ust - alt)) * 100)) + "%";
+    isaret.classList.toggle("senaryo", degisti);
+  }
+  kutu.querySelector(".s-sifirla").hidden = !degisti;
+}
+document.addEventListener("input", (e) => {
+  const kutu = e.target.closest?.(".d-senaryo");
+  if (kutu && e.target.type === "range") senaryoGuncelle(kutu);
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.(".s-sifirla");
+  if (!b) return;
+  const kutu = b.closest(".d-senaryo");
+  kutu.querySelectorAll("input[type=range]").forEach((g) => (g.value = g.dataset.taban));
+  senaryoGuncelle(kutu);
+});
 
 function notlar(c) {
   // cati siniri kaynagi (elle / SAM) kullaniciya gosterilmez (2026-12-01)

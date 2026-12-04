@@ -4,7 +4,21 @@
 
 *Rooftop solar suitability and prioritisation decision support system for İzmir Atatürk OIZ and public buildings in Çiğli: open data and satellite imagery → roof extraction with SAM → PVGIS yield → suitability model → NPV and Monte Carlo → web map with an LLM assistant.*
 
-- **Canlı site:** https://tarikd-a11b.github.io/catigunes/ (tanıtım + `/sistem/` harita ve analiz, EN | TR)
+<p align="center">
+  <a href="https://tarikd-a11b.github.io/catigunes/"><b>🌐 Siteyi aç: tarikd-a11b.github.io/catigunes</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://tarikd-a11b.github.io/catigunes/sistem/"><b>🗺️ Haritaya git</b></a>
+</p>
+
+<p align="center">
+  <a href="https://tarikd-a11b.github.io/catigunes/sistem/"><img src="uygulama/web/static/gorseller/harita_genel.jpg" alt="Atatürk OSB ve Çiğli kamu binalarının çatıları, NPV'ye göre renklendirilmiş harita" width="860"></a>
+</p>
+
+| Uydu görüntüsünden çatı sınırı (SAM) | Sanayi–kamu karşılaştırması ve öncelikli çatılar |
+|---|---|
+| <img src="uygulama/web/static/gorseller/yontem_2_sam.jpg" alt="SAM ile çıkarılan çatı sınırı" height="300"> | <img src="uygulama/web/static/gorseller/analiz.jpg" alt="Analiz ekranı" height="300"> |
+
+- **Canlı site:** https://tarikd-a11b.github.io/catigunes/ (tanıtım + `/sistem/` harita ve analiz, EN | TR, sitede soru sorulabilen asistan)
 - **Asistan sunucusu:** Render (`catigunes-api`); bu repodan `uygulama/yayin/` ile üretilir
 - **Ara rapor:** `raporlar/Bitirme_Interim_Report_EN.pdf`
 

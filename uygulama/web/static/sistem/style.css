@@ -353,6 +353,30 @@ code { background: var(--yuzey); padding: 1px 5px; border-radius: 4px; font-size
 .d-yorum b { display: block; font-size: 11px; font-weight: 600; color: var(--soluk); margin-bottom: 2px; }
 .d-yorum p { margin: 0; font-size: 12.5px; line-height: 1.55; color: #1e293b; }
 .d-varsayim { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: #fff7ed; font-size: 11px; line-height: 1.5; color: #7c2d12; }
+/* senaryo testi: varsayimlar degisirse */
+.d-senaryo { margin: 2px 18px 14px; padding-top: 12px; border-top: 1px solid var(--cizgi); }
+.d-senaryo summary { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; }
+.d-senaryo summary::-webkit-details-marker { display: none; }
+.d-senaryo summary span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #b45309; }
+.d-senaryo summary span::before { content: "▸"; display: inline-block; margin-right: 6px; transition: transform .15s; }
+.d-senaryo[open] summary span::before { transform: rotate(90deg); }
+.d-senaryo summary small { font-size: 11px; color: var(--soluk); }
+.d-senaryo summary:focus-visible { outline: 2px solid var(--gunes); outline-offset: 3px; border-radius: 4px; }
+.s-acikla { margin: 8px 0 4px; font-size: 11px; line-height: 1.5; color: var(--soluk); }
+.s-acikla.s-not { margin-top: 12px; }
+.s-satir { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; margin-top: 10px; font-size: 12px; }
+.s-ad { color: var(--metin); font-weight: 600; }
+.s-satir output { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--metin); }
+.s-satir input[type=range] { grid-column: 1 / -1; width: 100%; margin: 6px 0 2px; accent-color: var(--gunes); cursor: pointer; }
+.s-satir input[type=range].degisti { accent-color: #ea580c; }
+.s-uc { font-size: 10.5px; color: var(--cok-soluk); }
+.s-uc:last-child { text-align: right; }
+.s-sifirla { margin-top: 12px; padding: 6px 12px; border: 1px solid var(--cizgi); border-radius: 8px; background: #fff; font: inherit; font-size: 12px; font-weight: 600; color: var(--metin); cursor: pointer; }
+.s-sifirla:hover { background: var(--yuzey); }
+.s-fark { display: inline-block; margin-left: 10px; padding: 2px 8px; border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0; vertical-align: middle; background: #dcfce7; color: #15803d; }
+.s-fark[hidden], .s-sifirla[hidden] { display: none; }
+.s-fark.eksi { background: #fee2e2; color: #b91c1c; }
+.aralik-isaret.senaryo { background: #ea580c; }
 
 /* ---------------- analiz ---------------- */
 .a-bulgular { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
