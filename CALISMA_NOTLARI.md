@@ -41,4 +41,4 @@ Projenin geçmişinde öğrenilenler: yazılı karar listesinde olmayan çalış
 - Colab'da `/content` oturumla silinir. Sonuçları indirmeden oturumu kapatmayın (`INDIR=True` ya da Drive).
 
 ## Eski belgeler
-`proje/belgeler/eski/` içindeki sayılar o günün durumunu gösterir (ör. 112 şüpheli çatı; son değer 128). Güncel kaynak olarak kullanmayın.
+`arsiv/belgeler/eski/` içindeki sayılar o günün durumunu gösterir (ör. 112 şüpheli çatı; son değer 128). Güncel kaynak olarak kullanmayın.
