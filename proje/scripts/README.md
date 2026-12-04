@@ -1,6 +1,6 @@
 # Betikler
 
-Aşama numaraları kök `README.md`'deki aşama haritasıyla aynı. `kur.py` zinciri: `kamu_okul_hastane` → `cati_listesi` → `cati_kesit` → `model_verisi` → `cati_geometri` → `uretim_hesabi` → `npv_hesabi` → `monte_carlo` → `veri_dogrulama` → `kamu_klasoru`.
+Aşama numaraları kök `REPO_REHBERI.md`'deki aşama haritasıyla aynı. `kur.py` zinciri: `kamu_okul_hastane` → `cati_listesi` → `cati_kesit` → `model_verisi` → `cati_geometri` → `uretim_hesabi` → `npv_hesabi` → `monte_carlo` → `veri_dogrulama` → `kamu_klasoru`.
 
 Betikler başlangıçta Bilal'in bilgisayarındaki yolları (`Desktop/Projeler/CatiGunes/...`) ve repoda olmayan `proje/cache/` klasörünü varsayabilir. Çalıştırmadan önce yolları kontrol edin. Colab tam akış defteri 7–10. aşamalar için `CATIGUNES_VERI` ortam değişkeniyle repodaki `model_verisi/`'ni kullanır.
 
