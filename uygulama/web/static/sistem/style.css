@@ -1129,3 +1129,11 @@ body.tam-ekran-acik { overflow: hidden; }
   .harita-altlik .segment button { padding: 6px 10px; font-size: 12.5px; }
   .harita-kap .vurgu-cip { top: 58px; }
 }
+
+/* analiz: dagilim + geri odeme (2026-12-04, eski karsilastirma/saglamlik kartlarinin yerine) */
+.egri-etiket { font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.go-cubuk { transition: opacity .15s ease; }
+.go-cubuk:hover { opacity: .8; }
+#geri-odeme .karsi-not { margin-top: 10px; }
+.tornado-satir:hover rect:first-child { fill: #f8fafc; }
+#tornado .karsi-not { margin-top: 10px; }

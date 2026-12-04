@@ -980,8 +980,8 @@ function analiziCiz() {
   bulgulariCiz();
   butceAyarla();
   paretoCiz();
-  karsilastirmaCiz();
-  saglamlikCiz();
+  tornadoCiz();
+  geriOdemeCiz();
 }
 
 // -- bulgu kartlari: hepsi veriden hesaplanir
@@ -1206,96 +1206,117 @@ function paretoCiz() {
   kap.replaceChildren(svg);
 }
 
-// -- sanayi ve kamu karsilastirmasi (kucuk coklu grafikler, her olcu kendi ekseninde)
-function karsilastirmaCiz() {
-  const gr = { sanayi: analizVeri.filter((c) => c.grup === "sanayi"), kamu: analizVeri.filter((c) => c.grup === "kamu") };
-  const olculer = [
-    { ad: dl("Kurulan kWp başına NPV", "NPV per installed kWp"), not: dl("yüksek daha iyi", "higher is better"), f: (s) => ort(s, (c) => c.npv_tl / c.kwp), yaz: (v) => tr(v) + " TL" },
-    { ad: dl("Ortalama geri ödeme", "Average payback"), not: dl("düşük daha iyi", "lower is better"), f: (s) => ort(s, (c) => c.geri_odeme_yil), yaz: (v) => tr(v, 1) + dl(" yıl", " years") },
-    { ad: dl("Kârlı çıkan senaryo payı", "Share of profitable scenarios"), not: dl(`${ON_BIN} senaryo ortalaması`, `average over ${ON_BIN} scenarios`), f: (s) => ort(s, (c) => c.p_npv_poz) * 100, yaz: (v) => yuzde(v, 1) },
-  ];
-  const ad = { sanayi: t("sanayi"), kamu: t("kamu") };
-  let html = olculer.map((o) => {
-    const d = { sanayi: o.f(gr.sanayi), kamu: o.f(gr.kamu) };
-    const enB = Math.max(d.sanayi, d.kamu) * 1.25; // deger etiketine yer kalsin
-    return `<div class="karsi-blok"><div class="karsi-baslik">${o.ad}<span>${o.not}</span></div>
-      ${["sanayi", "kamu"].map((g) => `<div class="karsi-satir">${ad[g]}
-        <div class="karsi-yol"><i style="width:${(d[g] / enB) * 100}%;background:${GRUP_RENK[g]}"></i>
-        <b style="left:${(d[g] / enB) * 100}%">${o.yaz(d[g])}</b></div></div>`).join("")}</div>`;
-  }).join("");
-  // gruplarin toplam icindeki payi: cati sayisi, kurulu guc, toplam NPV (karttaki bos alani anlamli doldurur)
-  const gruplar = ["sanayi", "kamu", "diger"].filter((g) => analizVeri.some((c) => c.grup === g));
-  const grupAd = { sanayi: dl("Sanayi", "Industrial"), kamu: dl("Kamu", "Public"), diger: dl("Diğer", "Other") };
-  const paylar = [
-    { ad: dl("Çatı sayısı", "Number of roofs"), f: () => 1, yaz: (v) => tr(v) + dl(" çatı", " roofs") },
-    { ad: dl("Kurulu güç", "Installed capacity"), f: (c) => c.kwp, yaz: (v) => tr(v / 1000, 1) + " MW" },
-    { ad: dl("Toplam NPV", "Total NPV"), f: (c) => c.npv_tl, yaz: (v) => tl(v) },
-  ];
-  html += `<div class="karsi-pay"><div class="karsi-baslik">${dl("Toplam içindeki pay", "Share of total")}<span>${dl("tüm uygun çatılar", "all suitable roofs")}</span></div>
-    ${paylar.map((p) => {
-      const d = gruplar.map((g) => ({ g, v: toplam(analizVeri.filter((c) => c.grup === g), p.f) }));
-      const t = d.reduce((a, x) => a + x.v, 0) || 1;
-      return `<div class="pay-satir"><span class="pay-ad">${p.ad}</span><span class="pay-bar">${d.map((x) =>
-        `<i style="flex:${x.v};background:${GRUP_RENK[x.g]}" title="${grupAd[x.g]}: ${p.yaz(x.v)}">${x.v / t >= 0.12 ? yuzde((x.v / t) * 100) : ""}</i>`).join("")}</span></div>`;
-    }).join("")}</div>`;
-  const kat = olculer[0].f(gr.kamu) / olculer[0].f(gr.sanayi);
-  html += `<div class="karsi-not">${dl(`Kamu binaları kurulan her kWp başına sanayinin <b>${tr(kat, 1)} katı</b> getiri sağlıyor.
-    Kamu elektrik tarifesi daha yüksek olduğu için aynı üretim daha fazla tasarruf ediyor.`,
-    `Public buildings return <b>${tr(kat, 1)} times</b> as much per installed kWp as industrial roofs.
-    The public electricity tariff is higher, so the same generation saves more.`)}</div>`;
-  document.getElementById("karsilastirma").innerHTML = html;
-}
-
-// -- siralama saglamligi: ilk 15 catinin olasi NPV araligi + ust sirada kalma orani
-function saglamlikCiz() {
-  const kap = document.getElementById("saglamlik");
-  const siraAl = (c) => (analizGrup ? c.sira_grup : c.sira_npv);
-  const s = analizSatirlari().filter((c) => siraAl(c)).sort((a, b) => siraAl(a) - siraAl(b)).slice(0, 15);
-  const adlar = listeAdlari(s).map(kisaAd); // ayni kurumun catilari "(çatı 2)" ile ayrilir
-  document.getElementById("saglam-aciklama").textContent =
-    dl(`İlk 15 çatının olası NPV aralığı ve ${ON_BIN} senaryoda ${ORAN_KISA[analizGrup] || ORAN_KISA[""]} kalma oranı. Satıra tıklayınca çatı haritada açılır.`,
-       `Likely NPV range of the top 15 roofs and the share of the ${ON_BIN} scenarios in which they stay ${ORAN_KISA[analizGrup] || ORAN_KISA[""]}. Click a row to open the roof on the map.`);
-
-  const G = 520, satirY = 26, ust = 6, alt = 34, Y = ust + s.length * satirY + alt;
-  const sol = 188, sag = 48, xBas = sol, xSon = G - sag;
-  const enB = Math.max(...s.map((c) => Math.max(c.npv_p90, c.npv_tl))) * 1.05;
-  const enK = Math.min(0, ...s.map((c) => c.npv_p10));
-  const x = (v) => xBas + ((v - enK) / (enB - enK)) * (xSon - xBas);
-  const svg = el("svg", { viewBox: `0 0 ${G} ${Y}`, role: "img", "aria-label": t("sg_baslik") });
-
+// -- duyarlilik (tornado): tek varsayim uclara cekilince 848 uygun catinin toplam NPV'si (milyar TL)
+// kaynak: model_verisi/ekonomi/mc_tornado.csv ve mc_ozet.csv (proje/scripts/monte_carlo.py, 848 cati, 2026-11-30)
+// [TR ad, EN ad, alt deger, ust deger, NPV (alt), NPV (ust)]
+const TORNADO_TABAN = 4.097, MC_OZET = { p10: 0.689, p50: 2.423, p90: 4.407, poz: 96.6 };
+const TORNADO = [
+  ["Reel iskonto oranı", "Real discount rate", dl("%5", "5%"), dl("%12", "12%"), 6.697, 1.929],
+  ["Yatırım maliyeti", "Investment cost", dl("düşük", "low"), dl("yüksek", "high"), 5.065, 1.563],
+  ["Elektrik tarifesi", "Electricity tariff", "285 kr", "405 kr", 2.727, 6.043],
+  ["Reel fiyat artışı", "Real price growth", dl("−%2/yıl", "−2%/yr"), dl("+%2/yıl", "+2%/yr"), 2.784, 5.776],
+  ["Öz tüketim oranı", "Self-consumption", dl("%71", "71%"), dl("%100", "100%"), 1.457, 4.097],
+  ["Sistem ömrü", "System lifetime", dl("20 yıl", "20 yrs"), dl("30 yıl", "30 yrs"), 3.461, 4.518],
+  ["Döviz kuru", "Exchange rate", "46 TL/$", "56 TL/$", 4.514, 3.489],
+];
+function tornadoCiz() {
+  const kap = document.getElementById("tornado");
+  const G = 520, satirY = 34, ust = 8, alt = 30, sol = 150, sag = 16, Y = ust + TORNADO.length * satirY + alt;
+  const enK = 0, enB = 7;
+  const x = (v) => sol + ((v - enK) / (enB - enK)) * (G - sol - sag);
+  const svg = el("svg", { viewBox: `0 0 ${G} ${Y}`, role: "img", "aria-label": dl("Toplam NPV duyarlılığı", "Total NPV sensitivity") });
   const izgara = el("g", { class: "g-izgara" }), eksen = el("g", { class: "g-eksen" });
-  const adim = adimSec((enB - enK) / 1e6, 4);
-  for (let v = 0; v <= enB / 1e6; v += adim) {
-    izgara.append(el("line", { x1: x(v * 1e6), x2: x(v * 1e6), y1: ust, y2: Y - alt }));
-    eksen.append(el("text", { x: x(v * 1e6), y: Y - alt + 15, "text-anchor": "middle" }, tr(v)));
+  for (let v = enK; v <= enB; v++) {
+    izgara.append(el("line", { x1: x(v), x2: x(v), y1: ust, y2: Y - alt }));
+    eksen.append(el("text", { x: x(v), y: Y - alt + 15, "text-anchor": "middle" }, tr(v)));
   }
-  eksen.append(el("text", { x: (xBas + xSon) / 2, y: Y - 4, "text-anchor": "middle" }, `${t("h_npv")} (${BIRIM.milyon})`));
-  eksen.append(el("text", { x: G - 4, y: Y - 4, "text-anchor": "end" }, dl("kalma oranı", "share")));
+  eksen.append(el("text", { x: (sol + G - sag) / 2, y: Y - 2, "text-anchor": "middle" }, dl("Toplam NPV (milyar TL)", "Total NPV (billion TL)")));
   svg.append(izgara, eksen);
-
-  s.forEach((c, i) => {
-    const yy = ust + i * satirY + satirY / 2;
-    const oran = oranAl(c);
-    const g = el("g", { class: "saglam-satir" });
-    g.append(el("rect", { class: "saglam-zemin", x: 0, y: yy - satirY / 2, width: G, height: satirY, fill: "transparent" }));
-    const isim = adi(c), gorunen = adlar[i];
-    g.append(el("text", { x: 0, y: yy + 4, class: "g-etiket-soluk" }, `${siraAl(c)}.`));
-    g.append(el("rect", { x: 22, y: yy - 4, width: 8, height: 8, rx: 2, fill: GRUP_RENK[c.grup] || GRUP_RENK.diger }));
-    g.append(el("text", { x: 36, y: yy + 4, class: "g-etiket-metin", style: "font-weight:500" }, gorunen.length > 23 ? gorunen.slice(0, 22) + "…" : gorunen));
-    g.append(el("rect", { x: x(c.npv_p10), y: yy - 4, width: Math.max(2, x(c.npv_p90) - x(c.npv_p10)), height: 8, rx: 4, fill: "#fdba74" }));
-    g.append(el("circle", { cx: x(c.npv_tl), cy: yy, r: 4.5, fill: "#c2410c", stroke: "#fff", "stroke-width": 2 }));
-    // kalma orani: oncelik listesiyle ayni renkli yuzde
-    const sev = saglamNokta(oran), renkS = ["#94a3b8", "#d97706", "#65a30d", "#15803d"][sev];
-    g.append(el("text", { x: G - 4, y: yy + 4, "text-anchor": "end", class: "g-etiket-metin", style: `fill:${renkS};font-weight:600` }, yuzde(oran * 100)));
-    g.addEventListener("mousemove", (e) => ipucuGoster(e,
-      `<b>${kacis(isim)}</b><br>${dl("Hesaplanan NPV", "Calculated NPV")} ${tl(c.npv_tl)}<br>${dl("Olası aralık", "Likely range")} ${aralikYazi(c.npv_p10, c.npv_p90)}<br>` +
-      dl(`${ORAN_KISA[analizGrup] || ORAN_KISA[""]} kalma: %${Math.round(oran * 100)}`, `Share ${ORAN_KISA[analizGrup] || ORAN_KISA[""]}: ${Math.round(oran * 100)}%`) +
-      `<br><span style="opacity:.7">${dl("Tıklayınca haritada açılır", "Click to open on the map")}</span>`));
+  // kotu taraf (tabanin altinda) soluk gri, iyi taraf gunes turuncusu
+  TORNADO.forEach(([adTr, adEn, altD, ustD, nAlt, nUst], i) => {
+    const yy = ust + i * satirY + satirY / 2, h = 14;
+    const kotu = Math.min(nAlt, nUst), iyi = Math.max(nAlt, nUst);
+    const kotuD = nAlt < nUst ? altD : ustD, iyiD = nAlt < nUst ? ustD : altD;
+    const g = el("g", { class: "tornado-satir" });
+    g.append(el("rect", { x: 0, y: yy - satirY / 2, width: G, height: satirY, fill: "transparent" }));
+    g.append(el("text", { x: 0, y: yy + 4, class: "g-etiket-metin", style: "font-weight:500" }, EN ? adEn : adTr));
+    if (kotu < TORNADO_TABAN) g.append(el("rect", { x: x(kotu), y: yy - h / 2, width: x(TORNADO_TABAN) - x(kotu), height: h, rx: 3, fill: "#cbd5e1" }));
+    if (iyi > TORNADO_TABAN) g.append(el("rect", { x: x(TORNADO_TABAN), y: yy - h / 2, width: x(iyi) - x(TORNADO_TABAN), height: h, rx: 3, fill: "#fb923c" }));
+    if (kotu < TORNADO_TABAN - 0.05) g.append(el("text", { x: x(kotu) - 5, y: yy + 4, "text-anchor": "end", class: "g-etiket-soluk" }, kotuD));
+    if (iyi > TORNADO_TABAN + 0.05) g.append(el("text", { x: x(iyi) + 5, y: yy + 4, class: "g-etiket-soluk" }, iyiD));
+    g.addEventListener("mousemove", (e) => ipucuGoster(e, `<b>${EN ? adEn : adTr}</b><br>${kotuD}: ${tr(kotu, 2)} ${dl("milyar TL", "billion TL")}<br>${iyiD}: ${tr(iyi, 2)} ${dl("milyar TL", "billion TL")}`));
     g.addEventListener("mouseleave", ipucuGizle);
-    g.addEventListener("click", () => { ipucuGizle(); haritayaGit(() => catiSec(c.cati_id, true)); });
     svg.append(g);
   });
+  svg.append(el("line", { x1: x(TORNADO_TABAN), x2: x(TORNADO_TABAN), y1: ust - 4, y2: Y - alt, stroke: "#0f172a", "stroke-width": 1.5 }));
+  svg.append(el("text", { x: x(TORNADO_TABAN), y: ust - 1, "text-anchor": "middle", class: "g-etiket-metin egri-etiket", style: "font-size:10.5px" },
+    dl(`taban ${tr(TORNADO_TABAN, 2)}`, `base ${tr(TORNADO_TABAN, 2)}`)));
   kap.replaceChildren(svg);
+  const not = document.createElement("div");
+  not.className = "karsi-not";
+  not.innerHTML = dl(`Hiçbir varsayım tek başına toplam NPV'yi eksiye düşürmüyor. Hepsi birlikte değiştiğinde (${ON_BIN} senaryo) toplam NPV %80 olasılıkla <b>${tr(MC_OZET.p10, 2)}–${tr(MC_OZET.p90, 2)} milyar TL</b> arasında (ortanca ${tr(MC_OZET.p50, 2)}), senaryoların <b>%${tr(MC_OZET.poz, 1)}</b> kadarında pozitif. Diğer 6 varsayımın her biri 1 milyar TL'den az oynatıyor.${analizGrup ? " Tüm uygun çatılar için." : ""}`,
+    `No single assumption turns the total NPV negative. When all change together (${ON_BIN} scenarios), the total NPV lies between <b>${tr(MC_OZET.p10, 2)} and ${tr(MC_OZET.p90, 2)} billion TL</b> with 80% probability (median ${tr(MC_OZET.p50, 2)}) and is positive in <b>${tr(MC_OZET.poz, 1)}%</b> of the scenarios. Each of the other 6 assumptions moves it by less than 1 billion TL.${analizGrup ? " For all suitable roofs." : ""}`);
+  kap.append(not);
+}
+
+// -- geri odeme suresi dagilimi: yil basina cati sayisi, gruplara gore yigilmis
+function geriOdemeCiz() {
+  const kap = document.getElementById("geri-odeme");
+  const s = analizSatirlari().filter((c) => c.geri_odeme_yil != null);
+  if (!s.length) { kap.replaceChildren(); return; }
+  const gruplar = ["sanayi", "kamu", "diger"].filter((g) => s.some((c) => c.grup === g));
+  const ad = { sanayi: t("sanayi"), kamu: t("kamu"), diger: t("diger") };
+  const yMin = Math.min(...s.map((c) => c.geri_odeme_yil)), yMax = Math.max(...s.map((c) => c.geri_odeme_yil));
+  const yillar = []; for (let v = yMin; v <= yMax; v++) yillar.push(v);
+  const say = yillar.map((v) => Object.fromEntries(gruplar.map((g) => [g, s.filter((c) => c.geri_odeme_yil === v && c.grup === g).length])));
+  const enCok = Math.max(...say.map((o) => gruplar.reduce((t, g) => t + o[g], 0)));
+
+  const G = 520, Y = 250, sol = 40, sag = 8, ust = 22, alt = 38;
+  const bant = (G - sol - sag) / yillar.length, gen = Math.min(64, bant * 0.62);
+  const y = (n) => ust + (1 - n / (enCok * 1.04)) * (Y - ust - alt);
+  const svg = el("svg", { viewBox: `0 0 ${G} ${Y}`, role: "img", "aria-label": dl("Geri ödeme süresi dağılımı", "Payback period distribution") });
+  const izgara = el("g", { class: "g-izgara" }), eksen = el("g", { class: "g-eksen" });
+  const adim = adimSec(enCok, 4);
+  for (let n = 0; n <= enCok; n += adim) {
+    izgara.append(el("line", { x1: sol, x2: G - sag, y1: y(n), y2: y(n) }));
+    eksen.append(el("text", { x: sol - 8, y: y(n) + 3.5, "text-anchor": "end" }, tr(n)));
+  }
+  eksen.append(el("text", { x: (sol + G - sag) / 2, y: Y - 4, "text-anchor": "middle" }, dl("Geri ödeme süresi", "Payback period")));
+  svg.append(izgara, eksen);
+  yillar.forEach((v, i) => {
+    const cx = sol + bant * (i + 0.5);
+    let birikim = 0;
+    const tum = gruplar.reduce((t, g) => t + say[i][g], 0);
+    for (const g of gruplar) {
+      const n = say[i][g]; if (!n) continue;
+      const r = el("rect", { class: "go-cubuk", x: cx - gen / 2, y: y(birikim + n), width: gen, height: y(birikim) - y(birikim + n), fill: GRUP_RENK[g], rx: 3 });
+      r.addEventListener("mousemove", (e) => ipucuGoster(e, `<b>${tr(v)} ${dl("yıl", "years")}</b><br>${ad[g]}: ${tr(n)} ${dl("çatı", "roofs")}<br>${dl("Toplam", "Total")}: ${tr(tum)} ${dl("çatı", "roofs")}`));
+      r.addEventListener("mouseleave", ipucuGizle);
+      svg.append(r); birikim += n;
+    }
+    if (tum) svg.append(el("text", { x: cx, y: y(tum) - 6, "text-anchor": "middle", class: "g-etiket-metin", style: "font-weight:600" }, tr(tum)));
+    eksen.append(el("text", { x: cx, y: Y - alt + 15, "text-anchor": "middle" }, `${tr(v)} ${dl("yıl", "yrs")}`));
+  });
+  kap.replaceChildren(svg);
+  document.getElementById("go-lejant").innerHTML = gruplar.map((g) => `<span><i style="background:${GRUP_RENK[g]}"></i>${ad[g]}</span>`).join("");
+
+  // kisa yorum: en yaygin sure + (iki grup da varsa) kamu/sanayi farki
+  const modI = say.map((o) => gruplar.reduce((t, g) => t + o[g], 0)).reduce((m, n, i, a) => (n > a[m] ? i : m), 0);
+  const modPay = say[modI] ? gruplar.reduce((t, g) => t + say[modI][g], 0) / s.length * 100 : 0;
+  const ic = (g) => s.filter((c) => c.grup === g);
+  const hepsi = modPay >= 99.5;
+  let metin = hepsi
+    ? dl(`Tüm çatılar <b>${tr(yillar[modI])} yılda</b> kendini ödüyor; panel ömrü 25 yıl.`, `All roofs pay back in <b>${tr(yillar[modI])} years</b>; panels last 25 years.`)
+    : dl(`Çatıların %${tr(modPay, 0)} kadarı <b>${tr(yillar[modI])} yılda</b> kendini ödüyor; panel ömrü 25 yıl.`,
+      `<b>${tr(modPay, 0)}%</b> of the roofs pay back in <b>${tr(yillar[modI])} years</b>; panels last 25 years.`);
+  if (ic("sanayi").length && ic("kamu").length) {
+    const kat = ort(ic("kamu"), (c) => c.npv_tl / c.kwp) / ort(ic("sanayi"), (c) => c.npv_tl / c.kwp);
+    metin += " " + dl(`Kamu binaları ortalama <b>${tr(ort(ic("kamu"), (c) => c.geri_odeme_yil), 1)} yılda</b> (sanayi ${tr(ort(ic("sanayi"), (c) => c.geri_odeme_yil), 1)}) geri ödüyor ve kurulan her kWp başına sanayinin <b>${tr(kat, 1)} katı</b> getiri sağlıyor: kamu elektrik tarifesi daha yüksek.`,
+      `Public buildings pay back in <b>${tr(ort(ic("kamu"), (c) => c.geri_odeme_yil), 1)} years</b> on average (industrial ${tr(ort(ic("sanayi"), (c) => c.geri_odeme_yil), 1)}) and return <b>${tr(kat, 1)} times</b> as much per installed kWp: the public electricity tariff is higher.`);
+  }
+  const not = document.createElement("div");
+  not.className = "karsi-not"; not.innerHTML = metin;
+  kap.append(not);
 }
 
 // ---- asistan (chatbot) ---------------------------------------------
