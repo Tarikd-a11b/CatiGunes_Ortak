@@ -626,6 +626,8 @@ _SABIT = {
     "pasta": ("pasta", None, "İlk sütun dilim adı, ikinci sütun toplanabilir pozitif değer; 2–6 dilim."),
     "cubuk": ("cubuk_grafik", None, "İlk sütun etiket (çatı numarası ya da ad), ikinci sütun çizilecek değer; SQL'de sıralı."),
     "tablo": ("tablo", "satir", ""),
+    "butce": ("tablo", "satir", "Tabloda 4 sütun: cati_id, kurum_ad, yatirim_tl, npv_tl (toplanir true yatırım ve NPV'de); "
+                                "toplam true. Birikimli yatırım sütununu tabloya koyma."),
     "karsilastirma": ("tablo", "karsilastirma", "İlk sütun cati_id; özellikler: güç, üretim, yatırım, NPV, geri ödeme, kârlı senaryo payı."),
     "grup_karsilastirma": ("tablo", "karsilastirma", "Gruplar yan yana: ilk sütun grup (sanayi, kamu); özellikler yalnız "
                            "durum='uygun' çatılardan: uygun çatı sayısı, toplam güç (kWp), yıllık üretim (kWh), toplam yatırım, toplam NPV. "
@@ -649,8 +651,8 @@ GORSEL_TERCIHI = {
     "give me a summary of roof 1415": "kartlar",
     "çatı 47 ile çatı 1493ü karşılaştır": "karsilastirma",
     "compare roof 47 and roof 1493": "karsilastirma",
-    "100 milyon tl bütçeyle hangi çatılara öncelik verilmeli": "tablo",
-    "with a budget of 100 million tl which roofs should be prioritized": "tablo",
+    "100 milyon tl bütçeyle hangi çatılara öncelik verilmeli": "butce",
+    "with a budget of 100 million tl which roofs should be prioritized": "butce",
     # sitedeki hazir sorular
     "her koşulda öncelikli sanayi çatıları hangileri": "saglam",
     "which industrial roofs stay on top in every scenario": "saglam",
@@ -658,8 +660,8 @@ GORSEL_TERCIHI = {
     "which are the 10 toppriority industrial roofs": "cubuk",
     "kamu binalarında en öncelikli 10 çatı hangileri": "cubuk",
     "which are the 10 toppriority public buildings": "cubuk",
-    "500 milyon tl bütçeyle hangi çatılar yapılabilir": "tablo",
-    "which roofs can a 500 million tl budget cover": "tablo",
+    "500 milyon tl bütçeyle hangi çatılar yapılabilir": "butce",
+    "which roofs can a 500 million tl budget cover": "butce",
     "kurulan kwp başına en çok getiri sağlayan çatılar hangileri": "cubuk",
     "which roofs return the most per installed kwp": "cubuk",
     "atatürk osbnin toplam potansiyeli ne kadar": "kartlar",

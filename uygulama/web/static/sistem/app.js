@@ -1647,8 +1647,10 @@ function tabloHtml(t) {
           j === 0 ? dl("Toplam", "Total") : v === null ? "" : hucreBicimle(v, t.bicimler[j])}</td>`).join("")}</tr></tfoot>` : "";
     govde = `<thead>${bas}</thead><tbody>${satirlar}</tbody>${toplam}`;
   }
+  const toplamNotu = t.toplam && t.toplam.some((x) => x !== null)
+    ? dl(` Toplam, ${tr(t.kayit_sayisi)} satırın tamamını kapsıyor.`, ` The total covers all ${tr(t.kayit_sayisi)} rows.`) : "";
   const kalan = t.kayit_sayisi > t.satirlar.length
-    ? `<div class="sg-not">${dl(`İlk ${tr(t.satirlar.length)} satır gösteriliyor.`, `First ${tr(t.satirlar.length)} rows shown.`)}</div>` : "";
+    ? `<div class="sg-not">${dl(`İlk ${tr(t.satirlar.length)} satır gösteriliyor.`, `First ${tr(t.satirlar.length)} rows shown.`)}${toplamNotu}</div>` : "";
   return `<div class="cevap-tablo sohbet-tablo ${t.duzen}"><table>${govde}</table></div>${kalan}`;
 }
 

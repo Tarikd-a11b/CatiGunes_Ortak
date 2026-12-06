@@ -467,7 +467,7 @@ code { background: var(--yuzey); padding: 1px 5px; border-radius: 4px; font-size
 .sohbet-tablo table { width: 100%; font-size: 12px; border-collapse: collapse; }
 .sohbet-tablo th, .sohbet-tablo td { padding: 5px 8px; }
 .sohbet-tablo th.sayi, .sohbet-tablo td.sayi { text-align: right; font-variant-numeric: tabular-nums; }
-.sohbet-tablo td.sayi { white-space: nowrap; }
+.sohbet-tablo td.sayi { white-space: normal; overflow-wrap: normal; min-width: 64px; }
 .sohbet-tablo td:not(.sayi), .sohbet-tablo th:not(.sayi) { white-space: normal; }
 .sohbet-tablo td:first-child:not(.sayi) { min-width: 80px; }
 .sohbet-tablo tbody tr:nth-child(even) td { background: #f8fafc; }
