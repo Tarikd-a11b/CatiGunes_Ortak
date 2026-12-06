@@ -84,7 +84,7 @@ Kurulum ve çalıştırma `uygulama/README.md`'de. API veritabanındaki `v_cati`
 | `GET /api/ozet` | Bölge ve tür toplamları |
 | `GET /api/analiz` | Analiz panosu için sıralamaya giren (uygun) 848 çatının özet satırları |
 | `GET /api/bolgeler` | Bölge sınırları (GeoJSON) |
-| `POST /api/sohbet` | Asistan: soru Claude'a gider, Claude gerekirse salt okunur kullanıcıyla SQL çalıştırır. Gövde `{mesajlar, dil}`; `dil` `en` ya da `tr` (varsayılan `tr`), cevap ve hata metinleri bu dilde. Dönüş `{cevap, cati_idler, sorgu_sayisi, kullanim}`; `kullanim` = `{giris, cikis, usd}` (tüm turların token toplamı ve tahmini maliyet). Cevap kısa; 3+ çatı ya da karşılaştırmada markdown tablo (site tablo olarak çizer) |
+| `POST /api/sohbet` | Asistan: soru Claude'a gider, Claude gerekirse salt okunur kullanıcıyla SQL çalıştırır. Gövde `{mesajlar, dil}`; `dil` `en` ya da `tr` (varsayılan `tr`), cevap ve hata metinleri bu dilde. Dönüş `{cevap, gorseller, gecmis, cati_idler, sorgu_sayisi, kullanim}`. `gorseller`: 0–2 görsel (`kartlar`, `cubuk_grafik`, `pasta`, `tablo`), değerleri sorgu satırlarından sunucu kurar (aşağıda). `gecmis`: takip soruları için metin + tablo özeti (site sohbet geçmişine bunu koyar). `kullanim` = `{giris, onbellek_yaz, onbellek_oku, cikis, duzeltme, usd}` |
 
 LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve metindeki sayılar kayıtla eşleşmelidir (`uygulama/veritabani/aciklama_uret.py` bunu denetler; uyuşmayan yorum gösterilmez).
 
@@ -101,6 +101,25 @@ LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve me
 - `--effort medium` varsayılan (denemede 20/20 ilk seferde geçti; `low` 19/20 ve 7 tekrar).
 - Ölçülen maliyet (Claude Console ile tutarlı): yorum ~$0,0007 / çatı × dil; 1.019 çatı × 2 dil ~$1,4–1,7. Asistan ortalama ~$0,0015 / soru (21 soru; en düşük $0,0008, en yüksek $0,0023). Asistan her sorunun kullanımını `uygulama/web/kullanim_sohbet.jsonl`'a yazar (repoya girmez).
 - Asistan bütçe sorularında sitenin bütçe senaryosuyla aynı kuralı kullanır (sırayla gez, sığanı al, sığmayanı atla); talimattaki hazır SQL ile 50 milyon, 500 milyon ve 2 milyar TL'de sitenin seçtiği çatıların aynısı çıktı.
+
+### Asistan görselleri: değerler veritabanından, kodla (2026-12-06)
+Önceki sürümde LLM tabloları markdown olarak kendisi yazıyordu; 16 cevaplık denemede 4 yanlış ifade çıktı (geniş satırdan yanlış hücre: "1493 genel sıra 4"; ters karşılaştırma: "47 daha kısa geri ödemeli"; "kalan 1 milyondan az"). Yeni düzen:
+- Claude `sql_calistir` ile sorgular, `cevap_ver` aracıyla biter: kısa `metin` + en fazla iki görsel seçimi (hangi `sorgu_no`, hangi kolonlar, başlık, biçim). Görselin değerlerini LLM yazmaz; sunucu sorgu satırlarından kurar, site biçimlendirir (TR/EN, milyon TL, MW, %, yıl).
+- Görsel türleri: `kartlar` (tek satırlık özet, 1–6 gösterge), `cubuk_grafik` (etiket + değer, en fazla 10), `pasta` (2–6 dilim; yüzdeleri sunucu hesaplar), `tablo` (`satir` en fazla 5 sütun ya da `karsilastirma` 2–4 kayıt yan yana; isteğe bağlı satır içi çubuk ve toplam satırı; toplam yalnız `toplanir` işaretli sütunlarda ve kodla).
+- Metin denetimi (tutmazsa bir kez düzelttirilir, yine tutmazsa nötr cümle; görsel tutarsızsa gösterilmez): sorgu sonuçlarında olmayan ya da yanlış yuvarlanmış sayı; görsel varken karşılaştırma/sıralama yorumu ("daha", "en yüksek", "-den yüksektir", "öndedir", "more", "exceeds" …; soruda geçen ifade serbest); veritabanı adı (`sira_npv` gibi); kendi süreci hakkında yorum ("önceki cevabım doğrulanmadı", "sorgu"); başlık/metin ile çizilen kolonun ölçü uyumsuzluğu (metin "NPV" derken grafikte çatı sayısı gibi).
+- Sabit görseller: sunum soruları ve sitedeki hazır sorular (`api/main.py` `GORSEL_TERCIHI`, TR + EN; yazılsa da tıklansa da) her zaman belirlenen görseli döndürür; model başka görsel seçerse sunucu geri çevirir. Denemede 24/24 tuttu.
+  | Soru | Görsel |
+  |---|---|
+  | Sistemin genel durumu nedir? / Atatürk OSB'nin toplam potansiyeli ne kadar? / Çatı 1415'in özetini ver. | kartlar |
+  | Çatıların durumlara göre dağılımı nedir? / Çatı türlerine göre toplam NPV nasıl dağılıyor? | pasta |
+  | NPV'si en yüksek 8 sanayi çatısını grafikle göster. / Sanayide (kamuda) en öncelikli 10 çatı / kWp başına en çok getiri | cubuk_grafik |
+  | Her koşulda öncelikli sanayi çatıları hangileri? | cubuk_grafik: grubun ilk 50'sinde kalma payı (Monte Carlo) |
+  | Çatı 47 ile çatı 1493'ü karşılaştır. / Sanayi ve kamu binalarını karşılaştırır mısın? | tablo, karşılaştırma düzeni |
+  | 100 (500) milyon TL bütçe / mevcut GES'li en büyük çatılar / yorumu olan çatılar | tablo (bütçede toplam satırı) |
+- Talimat ve araç tanımları önbelleğe alınır (Haiku 5.5: önbellekten okuma $0,01, yazma $0,125, giriş $0,10, çıkış $0,50 / 1M token).
+- Ölçüm (aynı 8 soru): önceki sistem $0,00181 / soru, önbellekli $0,00140, yeni sistem $0,00103 (−%43). 24 soruluk son turda ortalama $0,00086. 1.000 soru ~$0,9–1,0; canlı sitede günde 100 soru sınırıyla en fazla ~$2,6–3 / ay.
+- Bilinen sınır: denetim sayıyı ve bilinen kalıpları yakalar; listede olmayan bir sözcükle kurulmuş yanlış yorumu yakalayamaz. Bu yüzden görsel varken metin tek, tanımlayıcı cümledir; bilgiyi görsel taşır.
+- Canlı yayın: cevap biçimi değişti (`gorseller`). Render (sunucu) ve Pages (site) birlikte güncellenmeli; yalnız biri güncellenirse eski site görselleri göstermez.
 
 ### `v_cati` hazır kopya (2026-12-02)
 `v_cati` artık hazır tutulan bir kopya (materialized view, `cati_id` indeksli); hesap `v_cati_hesap` görünümünde. Kolonlar ve satırlar aynı, API değişmedi. Haritada bir çatıya basınca (`GET /api/catilar/{id}`) veritabanı yalnız o çatının satırını okur; önceden sıraları her istekte 1.085 çatının hepsi için yeniden hesaplıyordu (yerel ölçüm, aynı sorgu: önce 43–174 ms, sonra 2,5–13 ms). Veri ya da yorum değişince `REFRESH MATERIALIZED VIEW v_cati;` gerekir; `yukle.py` ve `aciklama_uret.py` bunu yapar. Eski kurulum: `uygulama/veritabani/guncelleme_v_cati_hazir.sql`.

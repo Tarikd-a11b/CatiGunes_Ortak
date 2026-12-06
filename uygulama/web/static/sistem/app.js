@@ -1531,6 +1531,134 @@ function cevapHtml(metin) {
   return h + (liste ? "</ul>" : "");
 }
 
+// ---- asistan gorselleri: sunucu sorgu satirlarindan kurar, burada yalniz cizilir --------
+// Degerler ham gelir (TL, kWp, kWh, m², 0-1 oran); hicbir sayi LLM tarafindan yazilmaz.
+const SAYI_BICIMI = new Set(["tamsayi", "ondalik", "para", "guc", "enerji", "alan", "oran", "yil", "sira"]);
+// veritabani kodlari okunur adlarla gosterilir
+const KOD_AD = {
+  ...TUR_AD, ...BOLGE_AD, kamu: dl("Kamu", "Public"), diger: dl("Diğer", "Other"),
+  uygun: dl("Uygun", "Suitable"), uygun_degil: dl("Uygun değil", "Not suitable"), mevcut_ges: dl("Mevcut GES", "Existing PV"),
+  cati_degil: dl("Çatı değil", "Not a roof"), panel_yok: dl("Panel yok", "No panels"),
+  kismi_panel_dusuldu: dl("Kısmi panel", "Partly covered"), tam_dolu: dl("Tamamen panelli", "Fully covered"),
+};
+// halka grafikte bilinen kodlarin sitedeki renkleri; digerleri sirayla
+const KOD_RENK = { uygun: "#f59e0b", uygun_degil: "#64748b", mevcut_ges: "#8e24aa", cati_degil: "#cbd5e1",
+  ataturk_osb: "#0f766e", cigli_kamu: "#6366f1", sanayi: "#0f766e", kamu: "#6366f1" };
+const GORSEL_RENK = ["#f59e0b", "#0f766e", "#6366f1", "#e11d48", "#84cc16", "#64748b"];
+
+function hucreBicimle(v, b) {
+  if (v === null || v === undefined || v === "") return "–";
+  if (b === "metin" && typeof v === "string" && Object.prototype.hasOwnProperty.call(KOD_AD, v)) return kacis(KOD_AD[v]);
+  if (b === "cati") return `<button type="button" class="cevap-cati" data-id="${Number(v)}">${kacis(v)}</button>`;
+  if (!SAYI_BICIMI.has(b) || typeof v !== "number") return kacis(v);
+  switch (b) {
+    case "tamsayi": return tr(v, 0);
+    case "ondalik": return tr(v, Number.isInteger(v) ? 0 : Math.abs(v) < 10 ? 2 : 1);
+    case "para": return tl(v);
+    case "guc": return guc(v);
+    case "enerji": return enerji(v);
+    case "alan": return `${tr(v, 0)} m²`;
+    case "oran": { const y = Math.round(v * 1000) / 10; return yuzde(y, Number.isInteger(y) ? 0 : 1); }
+    case "yil": return `${tr(v, Number.isInteger(v) ? 0 : 1)} ${dl("yıl", v === 1 ? "year" : "years")}`;
+    case "sira": return EN ? `#${tr(v, 0)}` : `${tr(v, 0)}.`;
+  }
+  return kacis(v);
+}
+const sayiMi = (b) => SAYI_BICIMI.has(b);
+const etiketDuz = (v, b) => (b === "cati" ? `${dl("Çatı", "Roof")} ${v}` : (typeof v === "string" && KOD_AD[v]) || String(v ?? "–"));
+
+// gosterge kartlari: tek satirin her sutunu bir kutu
+function kartlarHtml(g) {
+  const r = g.satirlar[0];
+  return `<div class="sg-kartlar">${g.basliklar.map((b, j) =>
+    `<div class="sg-kart"><span>${kacis(b)}</span><b>${hucreBicimle(r[j], g.bicimler[j])}</b></div>`).join("")}</div>`;
+}
+
+// yatay cubuk grafik: etiket, cubuk, deger
+function cubukGrafikHtml(g) {
+  // yuzde (oran) degerleri %100'e gore, digerleri en buyuk degere gore cizilir
+  const enBuyuk = g.bicimler[1] === "oran" ? 1 : Math.max(...g.satirlar.map((r) => Math.abs(r[1]))) || 1;
+  return `<div class="sg-cubuklar"><div class="sg-baslik">${kacis(g.basliklar[1])}</div>${g.satirlar.map((r) => {
+    const w = Math.max(1.5, (Math.abs(r[1]) / enBuyuk) * 100);
+    const ek = g.bicimler.length > 2 ? `<small>${kacis(g.basliklar[2])}: ${hucreBicimle(r[2], g.bicimler[2])}</small>` : "";
+    return `<div class="sg-satir"><div class="sg-etiket">${hucreBicimle(r[0], g.bicimler[0])}${ek}</div>
+      <div class="sg-iz"><i style="width:${w.toFixed(1)}%"></i></div><div class="sg-deger">${hucreBicimle(r[1], g.bicimler[1])}</div></div>`;
+  }).join("")}</div>`;
+}
+
+// halkanin ortasi: sayi ustte, birim ve "toplam" altta (dar alana sigsin)
+function ortaYazi(v, b) {
+  let sayi, birim;
+  if (b === "para") [sayi, birim] = para(v);
+  else if (b === "guc") [sayi, birim] = v >= 1000 ? [tr(v / 1000, 1), "MW"] : [tr(v, 0), "kWp"];
+  else if (b === "enerji") [sayi, birim] = v >= 1e6 ? [tr(v / 1e6, 1), "GWh"] : [tr(v / 1e3, 0), "MWh"];
+  else [sayi, birim] = [hucreBicimle(v, b), ""];
+  const alt = [birim, dl("toplam", "total")].filter(Boolean).join(" · ");
+  return `<text x="70" y="68" text-anchor="middle" class="sg-orta-deger">${sayi}</text>
+      <text x="70" y="84" text-anchor="middle" class="sg-orta-etiket">${kacis(alt)}</text>`;
+}
+
+// halka grafik: dilimler sorgu satirlarindan, yuzdeler sunucudan
+function pastaHtml(g) {
+  const R = 52, C = 2 * Math.PI * R;
+  let bas = 0;
+  const kullanilan = new Set();
+  const renkler = g.satirlar.map((r) => {
+    let c = KOD_RENK[r[0]];
+    if (!c || kullanilan.has(c)) c = GORSEL_RENK.find((x) => !kullanilan.has(x)) || "#94a3b8";
+    kullanilan.add(c);
+    return c;
+  });
+  const dilimler = g.satirlar.map((r, i) => {
+    const uz = g.paylar[i] * C;
+    const d = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${renkler[i]}" stroke-width="22"
+      stroke-dasharray="${uz.toFixed(2)} ${(C - uz).toFixed(2)}" stroke-dashoffset="${(-bas).toFixed(2)}"><title>${kacis(etiketDuz(r[0], g.bicimler[0]))}</title></circle>`;
+    bas += uz;
+    return d;
+  }).join("");
+  const pay = (x) => { const y = Math.round(x * 1000) / 10; return yuzde(y, Number.isInteger(y) ? 0 : 1); };
+  return `<div class="sg-baslik">${kacis(g.basliklar[1])}</div><div class="sg-pasta"><svg viewBox="0 0 140 140" role="img" aria-label="${kacis(g.basliklar[1])}">
+      <g transform="rotate(-90 70 70)">${dilimler}</g>
+      ${ortaYazi(g.toplam_deger, g.bicimler[1])}</svg>
+    <ul>${g.satirlar.map((r, i) => `<li><i style="background:${renkler[i]}"></i><span>${hucreBicimle(r[0], g.bicimler[0])}</span>
+      <b>${pay(g.paylar[i])}</b><small>${hucreBicimle(r[1], g.bicimler[1])}</small></li>`).join("")}</ul></div>`;
+}
+
+// tablo: satir ya da karsilastirma duzeni; secilen sutunda deger altinda ince cubuk
+function tabloHtml(t) {
+  let govde = "";
+  if (t.duzen === "karsilastirma") {
+    const bas = `<tr><th></th>${t.satirlar.map((r) => `<th class="sayi">${hucreBicimle(r[0], t.bicimler[0])}</th>`).join("")}</tr>`;
+    const satirlar = t.basliklar.slice(1).map((ad, j) =>
+      `<tr><th scope="row">${kacis(ad)}</th>${t.satirlar.map((r) =>
+        `<td class="${sayiMi(t.bicimler[j + 1]) ? "sayi" : ""}">${hucreBicimle(r[j + 1], t.bicimler[j + 1])}</td>`).join("")}</tr>`).join("");
+    govde = `<thead>${bas}</thead><tbody>${satirlar}</tbody>`;
+  } else {
+    const enBuyuk = t.cubuk >= 0 ? Math.max(...t.satirlar.map((r) => Math.abs(Number(r[t.cubuk]) || 0))) || 1 : 1;
+    const bas = `<tr>${t.basliklar.map((b, j) => `<th class="${sayiMi(t.bicimler[j]) ? "sayi" : ""}">${kacis(b)}</th>`).join("")}</tr>`;
+    const satirlar = t.satirlar.map((r) => `<tr>${r.map((v, j) => {
+      const sinif = sayiMi(t.bicimler[j]) ? "sayi" : "";
+      const cubuk = j === t.cubuk && typeof v === "number"
+        ? `<span class="sg-mini"><i style="width:${Math.max(2, (Math.abs(v) / enBuyuk) * 100).toFixed(1)}%"></i></span>` : "";
+      return `<td class="${sinif}">${hucreBicimle(v, t.bicimler[j])}${cubuk}</td>`;
+    }).join("")}</tr>`).join("");
+    const toplam = t.toplam && t.toplam.some((x) => x !== null)
+      ? `<tfoot><tr>${t.toplam.map((v, j) => `<td class="${sayiMi(t.bicimler[j]) ? "sayi" : ""}">${
+          j === 0 ? dl("Toplam", "Total") : v === null ? "" : hucreBicimle(v, t.bicimler[j])}</td>`).join("")}</tr></tfoot>` : "";
+    govde = `<thead>${bas}</thead><tbody>${satirlar}</tbody>${toplam}`;
+  }
+  const kalan = t.kayit_sayisi > t.satirlar.length
+    ? `<div class="sg-not">${dl(`İlk ${tr(t.satirlar.length)} satır gösteriliyor.`, `First ${tr(t.satirlar.length)} rows shown.`)}</div>` : "";
+  return `<div class="cevap-tablo sohbet-tablo ${t.duzen}"><table>${govde}</table></div>${kalan}`;
+}
+
+function gorselHtml(g) {
+  if (g.gorunum === "kartlar") return kartlarHtml(g);
+  if (g.gorunum === "cubuk_grafik") return cubukGrafikHtml(g);
+  if (g.gorunum === "pasta") return pastaHtml(g);
+  return tabloHtml(g);
+}
+
 function mesajEkle(rol, html) {
   const el = document.createElement("div");
   el.className = "mesaj " + rol;
@@ -1557,9 +1685,12 @@ async function soruGonder(soru) {
     });
     const d = await r.json();
     if (!r.ok) throw new Error(d.detail || r.status);
-    sohbetGecmis.push({ rol: "asistan", metin: d.cevap });
+    sohbetGecmis.push({ rol: "asistan", metin: d.gecmis || d.cevap });
     let html = cevapHtml(d.cevap);
-    if (d.cati_idler.length) {
+    const gorseller = d.gorseller || [];
+    if (gorseller.length) html += `<div class="sohbet-gorseller">${gorseller.map(gorselHtml).join("")}</div>`;
+    // gorselde cati numaralari zaten tiklanabilir; yoksa harita dugmeleri ayrica gosterilir
+    if (d.cati_idler.length && !gorseller.some((g) => g.bicimler.includes("cati"))) {
       const gosterilen = d.cati_idler.slice(0, 30);
       html += `<div class="cevap-catilar"><span>${dl(`Haritada ${tr(d.cati_idler.length)} çatı:`, `${tr(d.cati_idler.length)} roofs on the map:`)}</span>${gosterilen
         .map((id) => `<button type="button" class="cevap-cati" data-id="${id}">${id}</button>`).join("")}${

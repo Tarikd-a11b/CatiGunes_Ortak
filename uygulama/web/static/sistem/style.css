@@ -460,6 +460,52 @@ code { background: var(--yuzey); padding: 1px 5px; border-radius: 4px; font-size
 .cevap-tablo td.sayi { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cevap-tablo td:first-child, .cevap-tablo th { white-space: nowrap; }
 .cevap-tablo tr:last-child td { border-bottom: 0; }
+/* asistan gorselleri (sunucu sorgudan kurar): kartlar, cubuk grafik, halka, tablo */
+.mesaj.asistan:has(.sohbet-gorseller) { width: 100%; max-width: 100%; box-sizing: border-box; }
+.sohbet-gorseller { display: grid; gap: 12px; margin-top: 8px; min-width: 0; }
+.sohbet-tablo { margin: 0; max-width: 100%; overflow-x: auto; }
+.sohbet-tablo table { width: 100%; font-size: 12px; border-collapse: collapse; }
+.sohbet-tablo th, .sohbet-tablo td { padding: 5px 8px; }
+.sohbet-tablo th.sayi, .sohbet-tablo td.sayi { text-align: right; font-variant-numeric: tabular-nums; }
+.sohbet-tablo td.sayi { white-space: nowrap; }
+.sohbet-tablo td:not(.sayi), .sohbet-tablo th:not(.sayi) { white-space: normal; }
+.sohbet-tablo td:first-child:not(.sayi) { min-width: 80px; }
+.sohbet-tablo tbody tr:nth-child(even) td { background: #f8fafc; }
+.sohbet-tablo tbody tr:hover td { background: #eef6ff; }
+.sohbet-tablo tfoot td { font-weight: 700; border-top: 2px solid #cbd5e1; border-bottom: 0; background: #f1f5f9; }
+.sohbet-tablo.karsilastirma tbody th { text-align: left; font-weight: 600; color: #475569; background: #f8fafc; white-space: nowrap; }
+.sohbet-tablo .cevap-cati { padding: 1px 7px; font-size: 12px; }
+.sg-mini { display: block; height: 4px; margin-top: 3px; background: #f1f5f9; border-radius: 2px; overflow: hidden; }
+.sg-mini i { display: block; height: 100%; margin-left: auto; background: #f59e0b; border-radius: 2px; }
+.sg-not { margin-top: 4px; font-size: 11px; color: #64748b; }
+/* gosterge kartlari */
+.sg-kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.sg-kart { padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: linear-gradient(180deg, #fff, #f8fafc); }
+.sg-kart span { display: block; font-size: 11px; color: #64748b; line-height: 1.3; }
+.sg-kart b { display: block; margin-top: 4px; font-size: 17px; font-weight: 700; white-space: nowrap; color: #0f172a; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.sg-kart:first-child { border-color: #fcd34d; background: linear-gradient(180deg, #fffbeb, #fff); }
+/* yatay cubuk grafik */
+.sg-cubuklar { display: grid; gap: 6px; }
+.sg-baslik { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+.sg-satir { display: grid; grid-template-columns: minmax(80px, 30%) 1fr 104px; align-items: center; gap: 8px; font-size: 12.5px; }
+.sg-etiket { min-width: 0; line-height: 1.3; }
+.sg-etiket small { display: block; font-size: 11px; color: #64748b; }
+.sg-iz { height: 12px; background: #f1f5f9; border-radius: 6px; overflow: hidden; }
+.sg-iz i { display: block; height: 100%; background: linear-gradient(90deg, #fbbf24, #f59e0b); border-radius: 6px; }
+.sg-deger { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; text-align: right; }
+.sg-satir .cevap-cati { padding: 1px 7px; font-size: 12px; }
+/* halka grafik */
+.sg-pasta { display: grid; grid-template-columns: 140px 1fr; gap: 14px; align-items: center; }
+.sg-pasta svg { width: 140px; height: 140px; }
+.sg-orta-deger { font-size: 15px; font-weight: 700; fill: #0f172a; }
+.sg-orta-etiket { font-size: 8.5px; fill: #64748b; }
+.sg-pasta ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sg-pasta li { display: grid; grid-template-columns: 10px 1fr auto; column-gap: 8px; align-items: center; font-size: 12.5px; }
+.sg-pasta li i { width: 10px; height: 10px; border-radius: 3px; }
+.sg-pasta li b { font-variant-numeric: tabular-nums; }
+.sg-pasta li small { grid-column: 2 / 4; font-size: 11px; color: #64748b; }
+@media (max-width: 520px) { .sg-pasta { grid-template-columns: 1fr; justify-items: center; } .sg-pasta ul { width: 100%; } }
+
 .mesaj.kullanici { align-self: flex-end; background: var(--lacivert); color: #fff; border-bottom-right-radius: 4px; }
 .mesaj.asistan { align-self: flex-start; background: #fff; border: 1px solid #cbd5e1; border-bottom-left-radius: 4px; box-shadow: 0 2px 6px rgba(15, 23, 42, .08); }
 .mesaj.asistan b { font-weight: 600; }
