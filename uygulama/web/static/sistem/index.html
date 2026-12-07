@@ -3,38 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ÇatıGüneş · Çatı GES Karar Destek Sistemi</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231e293b'/%3E%3Ccircle cx='20' cy='22' r='8' fill='%23f59e0b'/%3E%3Cpath d='M5 40V32.5L20 22.5l15 10V40z' fill='%231e293b'/%3E%3Cpath d='M7 32.5L20 23.8l13 8.7' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>SolarMap DSS · Çatı GES Karar Destek Sistemi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231E1B4B'/%3E%3Cg transform='translate%284 4.5%29 scale%28.5%29'%3E%3Cpath d='M6 31 32 9l26 22' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='15' y='33' width='10' height='9' rx='1.5' fill='%2322D3EE'/%3E%3Crect x='27' y='33' width='10' height='9' rx='1.5' fill='%2322D3EE'/%3E%3Crect x='39' y='33' width='10' height='9' rx='1.5' fill='%2322D3EE'/%3E%3Crect x='15' y='44' width='10' height='9' rx='1.5' fill='%2322D3EE'/%3E%3Crect x='27' y='44' width='10' height='9' rx='1.5' fill='%2322D3EE'/%3E%3Crect x='39' y='44' width='10' height='9' rx='1.5' fill='%2322D3EE'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="style.css?v=deneme28">
-  <script src="../i18n.js?v=deneme25"></script>
-  <script src="ceviri.js?v=deneme26"></script>
+  <link rel="stylesheet" href="style.css?v=deneme29">
+  <script src="../i18n.js?v=deneme26"></script>
+  <script src="ceviri.js?v=deneme27"></script>
 </head>
 <body>
   <!-- logo tanimi: sayfada birkac yerde kullanilir -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <linearGradient id="gunes-renk" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f97316"/>
-      </linearGradient>
-      <symbol id="logo" viewBox="0 0 40 40">
-        <rect width="40" height="40" rx="11" fill="#1e293b"/>
-        <g stroke="url(#gunes-renk)" stroke-width="2.2" stroke-linecap="round">
-          <path d="M20 6.5v3M9.5 10.5l2.1 2.1M30.5 10.5l-2.1 2.1M5.5 20.5h3M31.5 20.5h3"/>
-        </g>
-        <circle cx="20" cy="22" r="7.5" fill="url(#gunes-renk)"/>
-        <path d="M5 40V32.5L20 22.5l15 10V40z" fill="#1e293b"/>
-        <path d="M7 32.5L20 23.8l13 8.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </symbol>
+      <symbol id="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#1E1B4B"/><g transform="translate(4 4.5) scale(.5)"><path d="M6 31 32 9l26 22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="33" width="10" height="9" rx="1.5" fill="#22D3EE"/><rect x="27" y="33" width="10" height="9" rx="1.5" fill="#22D3EE"/><rect x="39" y="33" width="10" height="9" rx="1.5" fill="#22D3EE"/><rect x="15" y="44" width="10" height="9" rx="1.5" fill="#22D3EE"/><rect x="27" y="44" width="10" height="9" rx="1.5" fill="#22D3EE"/><rect x="39" y="44" width="10" height="9" rx="1.5" fill="#22D3EE"/></g></symbol>
     </defs>
   </svg>
 
   <!-- acilis ekrani -->
   <div class="acilis" id="acilis" aria-hidden="true">
     <svg class="acilis-logo"><use href="#logo"/></svg>
-    <div class="acilis-ad">Çatı<span>Güneş</span></div>
+    <div class="acilis-ad">SolarMap</div>
     <div class="acilis-alt" data-i18n="acilis_alt">Çatı GES uygunluk ve önceliklendirme karar destek sistemi</div>
     <div class="acilis-cubuk"><i></i></div>
   </div>
@@ -46,7 +35,7 @@
       <a class="marka" href="#proje">
         <svg class="logo"><use href="#logo"/></svg>
         <span>
-          <span class="marka-ad">Çatı<span>Güneş</span></span>
+          <span class="marka-ad">SolarMap</span>
           <span class="marka-alt" data-i18n="marka_alt">Karar Destek Sistemi</span>
         </span>
       </a>
@@ -79,7 +68,7 @@
           <div class="giris-ust">İzmir Atatürk OSB &amp; Çiğli · Güneş enerjisi karar destek sistemi</div>
           <h1>Hangi çatıdan başlamalı?</h1>
           <p>
-            ÇatıGüneş, İzmir Atatürk Organize Sanayi Bölgesi ile Çiğli'deki okul, hastane ve üniversite binalarının
+            SolarMap DSS, İzmir Atatürk Organize Sanayi Bölgesi ile Çiğli'deki okul, hastane ve üniversite binalarının
             çatılarını tek tek inceleyen bir karar destek sistemi.<span class="masaustu-metin"> Önce bir <b>uygunluk modeli</b> panel kurulumuna uygun çatıları ayırdı. Bu çatılar için <b>kurulabilir güç</b>, <b>yıllık üretim</b> ve
             <b>net bugünkü değer</b> hesaplandı, çatılar bu değere göre sıralandı. Sonuçlar <b>10.000 senaryoluk
             bir Monte Carlo testiyle</b> sınandı.</span>
@@ -273,7 +262,7 @@
             <div class="sohbet-ust">
               <span class="sohbet-avatar" aria-hidden="true"><svg width="22" height="22"><use href="#logo"/></svg></span>
               <div class="sohbet-kimlik">
-                <span class="sohbet-baslik" data-i18n="as_ad">ÇatıGüneş asistanı</span>
+                <span class="sohbet-baslik" data-i18n="as_ad">Sibly</span>
                 <span class="sohbet-alt"><i></i><span data-i18n="as_alt">Veritabanından cevaplar · genelde birkaç saniye</span></span>
               </div>
               <button type="button" class="sohbet-temizle" id="sohbet-temizle" data-i18n="as_yeni">Yeni sohbet</button>
@@ -393,7 +382,7 @@
 
   <footer class="alt">
     <div class="kap alt-ic">
-      <span class="alt-marka"><svg class="logo kucuk"><use href="#logo"/></svg><span class="marka-ad">Çatı<span>Güneş</span></span></span>
+      <span class="alt-marka"><svg class="logo kucuk"><use href="#logo"/></svg><span class="marka-ad">SolarMap<span class="marka-dss">DSS</span></span></span>
       <span><a href="../" class="alt-baglanti">Proje tanıtımı</a> · İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri · MIS412 Bitirme Projesi · 2026</span>
     </div>
   </footer>

@@ -17,7 +17,7 @@ const EN = DIL === "en";
 
 // Sayfadaki sabit metinler: HTML'de data-i18n="anahtar" ile isaretli
 const SOZLUK = {
-  baslik: ["ÇatıGüneş · Çatı GES Karar Destek Sistemi", "ÇatıGüneş · Rooftop Solar Decision Support System"],
+  baslik: ["SolarMap DSS · Çatı GES Karar Destek Sistemi", "SolarMap DSS · Rooftop Solar Decision Support System"],
   acilis_alt: ["Çatı GES uygunluk ve önceliklendirme karar destek sistemi", "Rooftop solar suitability and prioritisation decision support system"],
   marka_alt: ["Karar Destek Sistemi", "Decision Support System"],
   m_proje: ["Proje", "Project"],
@@ -30,8 +30,8 @@ const SOZLUK = {
 
   g_baslik: ["Hangi çatıdan başlamalı?", "Which roof should come first?"],
   g_metin: [
-    "ÇatıGüneş, İzmir Atatürk Organize Sanayi Bölgesi ile Çiğli'deki okul, hastane ve üniversite binalarının çatılarını tek tek inceleyen bir karar destek sistemi. Önce bir uygunluk modeli panel kurulumuna uygun çatıları ayırdı. Bu çatılar için kurulabilir güç, yıllık üretim ve yatırımın net bugünkü değeri hesaplandı, çatılar bu değere göre sıralandı. Sonuçlar 10.000 senaryoluk bir Monte Carlo testiyle sınandı.",
-    "ÇatıGüneş is a decision support system that examines, one by one, the roofs of İzmir Atatürk Organized Industrial Zone and of the school, hospital and university buildings in Çiğli. A suitability model first separated the roofs suitable for solar panels. For these roofs we calculated installable capacity, annual generation and the net present value of the investment, and ranked the roofs by this value. The results were tested with a 10,000-scenario Monte Carlo simulation.",
+    "SolarMap DSS, İzmir Atatürk Organize Sanayi Bölgesi ile Çiğli'deki okul, hastane ve üniversite binalarının çatılarını tek tek inceleyen bir karar destek sistemi. Önce bir uygunluk modeli panel kurulumuna uygun çatıları ayırdı. Bu çatılar için kurulabilir güç, yıllık üretim ve yatırımın net bugünkü değeri hesaplandı, çatılar bu değere göre sıralandı. Sonuçlar 10.000 senaryoluk bir Monte Carlo testiyle sınandı.",
+    "SolarMap DSS is a decision support system that examines, one by one, the roofs of İzmir Atatürk Organized Industrial Zone and of the school, hospital and university buildings in Çiğli. A suitability model first separated the roofs suitable for solar panels. For these roofs we calculated installable capacity, annual generation and the net present value of the investment, and ranked the roofs by this value. The results were tested with a 10,000-scenario Monte Carlo simulation.",
   ],
   g_harita: ["Haritayı incele", "Explore the map"],
   g_analiz: ["Analize git", "Go to analysis"],
@@ -89,7 +89,7 @@ const SOZLUK = {
   as_no: ["03 · Asistan", "03 · Assistant"],
   as_baslik: ["Veriye sorun", "Ask the data"],
   as_metin: ["Sorunuzu yazın ya da hazır sorulardan birini seçin. Asistan cevabı projenin veritabanından bulur; cevaptaki çatılar yandaki haritada gösterilir.", "Type a question or pick one of the suggestions. The assistant finds the answer in the project database, and the roofs in the answer are shown on the map next to it."],
-  as_ad: ["ÇatıGüneş asistanı", "ÇatıGüneş assistant"],
+  as_ad: ["Sibly", "Sibly"],
   as_alt: ["Veritabanından cevaplar · genelde birkaç saniye", "Answers from the database · usually a few seconds"],
   as_yeni: ["Yeni sohbet", "New chat"],
   as_ornek: ["Örneğin: Geri ödemesi 5 yıldan kısa olan sanayi çatıları hangileri?", "For example: Which industrial roofs pay back in under 5 years?"],

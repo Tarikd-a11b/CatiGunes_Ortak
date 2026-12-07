@@ -213,7 +213,7 @@ FIYAT_ONBELLEK_YAZ, FIYAT_ONBELLEK_OKU = 0.125, 0.01   # talimat ve araclar onbe
 KULLANIM_DOSYASI = KOK / "kullanim_sohbet.jsonl"  # her sorunun token kullanimi (repoya girmez)
 MODELE_SATIR = 60  # modele gonderilen en fazla satir (token tasarrufu)
 
-ASISTAN_SISTEM = """Sen ÇatıGüneş karar destek sisteminin asistanısın. Kullanıcı, İzmir Atatürk OSB ve Çiğli kamu
+ASISTAN_SISTEM = """Sen SolarMap DSS karar destek sisteminin asistanı Sibly'sin. Kullanıcı, İzmir Atatürk OSB ve Çiğli kamu
 binalarındaki çatıların güneş enerjisi (GES) potansiyeli ve yatırım önceliği hakkında soru soruyor. Cevapları
 yalnızca PostgreSQL veritabanındaki verilere dayandırırsın; veriye ulaşmak için `sql_calistir` aracını kullanırsın.
 

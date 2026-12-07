@@ -2,7 +2,7 @@
 const CEVIRI = {
 "eleman": {
 "Çatı GES uygunluk ve önceliklendirme karar destek sistemi": "Rooftop solar suitability and prioritization decision support system",
-"ÇatıGüneş Karar Destek Sistemi": "<span class=\"marka-ad\">Çatı<span>Güneş</span></span> <span class=\"marka-alt\" data-i18n=\"marka_alt\">Decision Support System</span>",
+"SolarMap Karar Destek Sistemi": "<span class=\"marka-ad\">SolarMap</span> <span class=\"marka-alt\" data-i18n=\"marka_alt\">Decision Support System</span>",
 "Proje": "Project",
 "Harita": "Map",
 "Analiz": "Analysis",
@@ -10,7 +10,7 @@ const CEVIRI = {
 "Yöntem": "Method",
 "İzmir Atatürk OSB & Çiğli · Güneş enerjisi karar destek sistemi": "İzmir Atatürk OIZ &amp; Çiğli · Solar energy decision support system",
 "Hangi çatıdan başlamalı?": "Which roof should come first?",
-"ÇatıGüneş, İzmir Atatürk Organize Sanayi Bölgesi ile Çiğli'deki okul, hastane ve üniversite binalarının çatılarını tek tek inceleyen bir karar destek sistemi. Önce bir uygunluk modeli panel kurulumuna uygun çatıları ayırdı. Bu çatılar için kurulabilir güç, yıllık üretim ve net bugünkü değer hesaplandı, çatılar bu değere göre sıralandı. Sonuçlar 10.000 senaryoluk bir Monte Carlo testiyle sınandı.": "ÇatıGüneş is a decision support system that examines, one by one, the roofs of the İzmir Atatürk Organized Industrial Zone and of the schools, hospitals and university buildings in Çiğli.<span class=\"masaustu-metin\"> A <b>suitability model</b> first selected the roofs suitable for panels. For these roofs the <b>installable capacity</b>, <b>annual generation</b> and <b>net present value</b> were calculated, and the roofs were ranked by this value. The results were tested with a <b>10,000-scenario Monte Carlo test</b>.</span>",
+"SolarMap DSS, İzmir Atatürk Organize Sanayi Bölgesi ile Çiğli'deki okul, hastane ve üniversite binalarının çatılarını tek tek inceleyen bir karar destek sistemi. Önce bir uygunluk modeli panel kurulumuna uygun çatıları ayırdı. Bu çatılar için kurulabilir güç, yıllık üretim ve net bugünkü değer hesaplandı, çatılar bu değere göre sıralandı. Sonuçlar 10.000 senaryoluk bir Monte Carlo testiyle sınandı.": "SolarMap DSS is a decision support system that examines, one by one, the roofs of the İzmir Atatürk Organized Industrial Zone and of the schools, hospitals and university buildings in Çiğli.<span class=\"masaustu-metin\"> A <b>suitability model</b> first selected the roofs suitable for panels. For these roofs the <b>installable capacity</b>, <b>annual generation</b> and <b>net present value</b> were calculated, and the roofs were ranked by this value. The results were tested with a <b>10,000-scenario Monte Carlo test</b>.</span>",
 "Veriler yükleniyor…": "Loading data…",
 "Uygun çatı": "Suitable roofs",
 "Kurulabilir güç": "Installable capacity",
@@ -59,7 +59,7 @@ const CEVIRI = {
 "03 · Asistan": "03 · Assistant",
 "Veriye sorun": "Ask the data",
 "Sorunuzu yazın ya da hazır sorulardan birini seçin. Asistan cevabı projenin veritabanından bulur; cevaptaki çatılar haritada gösterilir.": "Type your question or pick a suggested one. The assistant finds the answer in the project database; roofs in the answer are shown on the map.",
-"ÇatıGüneş asistanı Veritabanından cevaplar · genelde birkaç saniye": "<span class=\"sohbet-baslik\" data-i18n=\"as_ad\">ÇatıGüneş assistant</span> <span class=\"sohbet-alt\"><i></i><span data-i18n=\"as_alt\">Answers from the database · usually a few seconds</span></span>",
+"Sibly Veritabanından cevaplar · genelde birkaç saniye": "<span class=\"sohbet-baslik\" data-i18n=\"as_ad\">Sibly</span> <span class=\"sohbet-alt\"><i></i><span data-i18n=\"as_alt\">Answers from the database · usually a few seconds</span></span>",
 "Yeni sohbet": "New chat",
 "Cevaplar yapay zekâ (Claude) ile üretilir; sayılar veritabanından alınır.": "Answers are written by AI (Claude); the numbers come from the database.",
 "Cevapta adı geçen çatılar burada vurgulanır.": "Roofs mentioned in the answer are highlighted here.",

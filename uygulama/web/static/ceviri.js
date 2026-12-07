@@ -21,7 +21,7 @@ const CEVIRI = {
 "02 · Amaç": "02 · Aim",
 "Kararı veriye dayandırmak": "Basing the decision on data",
 "Karar vericilerin hangi çatıdan başlayacağına veriye dayanarak karar vermesini sağlayan bir karar destek sistemi kurmak.": "To build a decision support system that lets decision makers decide <em class=\"gunes-yazi\">which roof to start with</em> based on data.",
-"catigunes · karar destek sistemi": "<i></i><i></i><i></i><span>catigunes · decision support system</span>",
+"solarmap dss · karar destek sistemi": "<i></i><i></i><i></i><span>solarmap dss · decision support system</span>",
 "03 · Hedefler": "03 · Objectives",
 "Üç soruya cevap aradık": "We looked for answers to three questions",
 "Ana soru: Yalnızca ücretsiz veriyle OSB ve kamu binası çatılarının güneş enerjisine uygunluğu bina bazında belirlenebilir mi, ve bu çatılar ekonomik getiriye göre sıralanabilir mi?": "Main question: using only free data, can the solar suitability of industrial zone and public building roofs be determined building by building, and can these roofs be ranked by economic return?",
@@ -70,7 +70,7 @@ const CEVIRI = {
 "Sonuçlar PostgreSQL/PostGIS veritabanına, REST API'ye ve web haritasına taşındı. Karar verici bir çatıya tıklayınca NPV'yi, olası aralığı, geri ödemeyi ve yapay zekânın veritabanından ürettiği sade açıklamayı görüyor; bütçe senaryosu ve asistanla sorular sorabiliyor.": "The results were moved into a PostgreSQL/PostGIS database, a REST API and a web map. A decision maker clicks a roof to see its NPV, likely range, payback and a plain explanation that AI writes from the database; they can also run budget scenarios and ask the assistant questions.",
 "Harita+ öncelik listesiAsistanveriye soru sor": "<span><b>Map</b>+ priority list</span><span><b>Assistant</b>ask the data</span>",
 "05 · Sonuçlar": "05 · Results",
-"Rakamlarla ÇatıGüneş": "ÇatıGüneş in numbers",
+"Rakamlarla SolarMap DSS": "SolarMap DSS in numbers",
 "Uygunluk modelinin panel kurulabilir bulduğu çatılarda iki bölgenin toplamı.": "Totals for both areas, over the roofs the suitability model found suitable for panels.",
 "Toplam net bugünkü değer": "Total net present value",
 "Uygun bulunan 848 çatıya panel kurulursa 25 yılda elde edilecek tasarrufun, kurulum ve bakım maliyeti düşüldükten sonra bugünkü parayla değeri.": "The present value of 25 years of savings if panels are installed on the 848 suitable roofs, after installation and maintenance costs.",
@@ -121,7 +121,7 @@ const CEVIRI = {
 "Çatıları kendiniz inceleyin": "Explore the roofs yourself",
 "Haritada her çatının getirisini, olası aralığını ve öncelik sırasını görün.": "See each roof's return, likely range and priority rank on the map.",
 "Başa dön": "Back to top",
-"ÇatıGüneş · MIS412 Bitirme Projesi · 2026 Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft": "<span>ÇatıGüneş · MIS412 Capstone Project · 2026</span> <span>Imagery © Esri, Maxar · Building data © OpenStreetMap contributors, Microsoft</span>"
+"SolarMap DSS · MIS412 Bitirme Projesi · 2026 Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft": "<span>SolarMap DSS · MIS412 Capstone Project · 2026</span> <span>Imagery © Esri, Maxar · Building data © OpenStreetMap contributors, Microsoft</span>"
 },
 "dugum": {
 "0,878": "0.878",
@@ -140,7 +140,7 @@ const CEVIRI = {
 },
 "nitelik": {
 "Bölümler menüsü": "Sections menu",
-"ÇatıGüneş karar destek sisteminin giriş ekranı": "Home screen of the ÇatıGüneş decision support system",
+"SolarMap DSS karar destek sisteminin giriş ekranı": "Home screen of the SolarMap DSS decision support system",
 "Son çatı geometrisinin kaynağı": "Source of the final roof geometry",
 "Gruplara göre SAM doğruluğu": "SAM accuracy by group",
 "Mevcut GES durumu": "Existing PV status",
