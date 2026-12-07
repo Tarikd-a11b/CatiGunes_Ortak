@@ -99,7 +99,8 @@ LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve me
 - Yorumlar kısa ve karar odaklı: uygun çatıda `ozet` = değerlendirme ve sıra, `sira_nedeni` = ekonomik potansiyel (yatırım, 25 yıllık NPV, geri ödeme, güç, üretim), `belirsizlik` = risk (%80 aralığı, kârlı senaryo, üst grupta kalma). Uygun olmayanda `ozet` = karar, `sira_nedeni` = SHAP nedenleri, `belirsizlik` = model olasılığı. `veri_guvenilirligi` boş yazılır (çatı sınırının nasıl çizildiği kartta gösterilmez; bilgi `v_cati.geometri_kaynagi`'nda, asistan sorulursa getirir).
 - LLM'e teknik alan gönderilmez (çatı sınırı kaynağı, tarife). Metin kodla denetlenir: kayıtta olmayan ya da yanlış yuvarlanmış sayı, "açıkça/clearly" gibi nitelemeler, alt uç pozitifken "zarar", kayıtta olmayan ek yorum ("öne çıkan", "eşiğe yakın", "m2"). Takılan metin bir kez yeniden istenir, yine olmazsa şablon yazılır.
 - `--effort medium` varsayılan (denemede 20/20 ilk seferde geçti; `low` 19/20 ve 7 tekrar).
-- Ölçülen maliyet (Claude Console ile tutarlı): yorum ~$0,0007 / çatı × dil; 1.019 çatı × 2 dil ~$1,4–1,7. Asistan ortalama ~$0,0015 / soru (21 soru; en düşük $0,0008, en yüksek $0,0023). Asistan her sorunun kullanımını `uygulama/web/kullanim_sohbet.jsonl`'a yazar (repoya girmez).
+- Tüm çatıların yorumları üretildi (2026-12-07): 1.085 çatı × 2 dil; 1.019 uygun / uygun olmayan çatıda Haiku, 64 mevcut GES ve 2 "çatı değil" kaydında şablon. Denetimden geçemeyip şablona düşen 1 yorum yeniden üretildi; sonuçta tümü Haiku ya da durum gereği şablon. Toplam ~$1,65 (TR ~$0,85, EN ~$0,79). Kurulum dökümünde hepsi var; yeniden üretmek yalnız yeni analizde ya da kural değişince gerekir (`aciklama_uret.py --hepsi`, `--eksikler` yalnız eksikleri yazar).
+- Ölçülen maliyet (Claude Console ile tutarlı): yorum ~$0,0007–0,0009 / çatı × dil; 1.019 çatı × 2 dil ~$1,4–1,7. Asistan ortalama ~$0,0015 / soru (21 soru; en düşük $0,0008, en yüksek $0,0023). Asistan her sorunun kullanımını `uygulama/web/kullanim_sohbet.jsonl`'a yazar (repoya girmez).
 - Asistan bütçe sorularında sitenin bütçe senaryosuyla aynı kuralı kullanır (sırayla gez, sığanı al, sığmayanı atla); talimattaki hazır SQL ile 50 milyon, 500 milyon ve 2 milyar TL'de sitenin seçtiği çatıların aynısı çıktı.
 
 ### Asistan görselleri: değerler veritabanından, kodla (2026-12-06)
@@ -118,6 +119,7 @@ LLM katmanı yeni hesap yapmaz. Yalnız bu alanları okuyup metne çevirir ve me
   | 100 (500) milyon TL bütçe / mevcut GES'li en büyük çatılar / yorumu olan çatılar | tablo (bütçede toplam satırı) |
 - Talimat ve araç tanımları önbelleğe alınır (Haiku 5.5: önbellekten okuma $0,01, yazma $0,125, giriş $0,10, çıkış $0,50 / 1M token).
 - Ölçüm (aynı 8 soru): önceki sistem $0,00181 / soru, önbellekli $0,00140, yeni sistem $0,00103 (−%43). 24 soruluk son turda ortalama $0,00086. 1.000 soru ~$0,9–1,0; canlı sitede günde 100 soru sınırıyla en fazla ~$2,6–3 / ay.
+- Sitede sohbetin başındaki 8 kart bu tablodaki sunum sorularıdır (genel durum, dağılım, türlere göre NPV, en iyi 8, çatı 1415 özeti, 47–1493 karşılaştırması, 100 milyon TL bütçe, her koşulda öncelikli); alt şeritte önce bunlar, sonra diğer hazır sorular.
 - Bilinen sınır: denetim sayıyı ve bilinen kalıpları yakalar; listede olmayan bir sözcükle kurulmuş yanlış yorumu yakalayamaz. Bu yüzden görsel varken metin tek, tanımlayıcı cümledir; bilgiyi görsel taşır.
 - Canlı yayın: cevap biçimi değişti (`gorseller`). Render (sunucu) ve Pages (site) birlikte güncellenmeli; yalnız biri güncellenirse eski site görselleri göstermez.
 

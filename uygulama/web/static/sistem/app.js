@@ -428,17 +428,15 @@ function kartHtml(c) {
 
   if (uygunDegil) {
     const neden = c.durum === "cati_degil"
-      ? dl("Etiketleme sırasında bu kaydın bir çatı olmadığı görüldü. Bu yüzden getiri hesaplanmadı ve sıralamaya alınmadı.",
-           "During labelling this record turned out not to be a roof, so no return was calculated and it is not ranked.")
-      : dl("Uygunluk modeli (Extra Trees) bu çatıyı panel kurulumuna uygun bulmadı. Bu yüzden getiri hesaplanmadı ve sıralamaya alınmadı.",
-           "The suitability model (Extra Trees) did not find this roof suitable for panels, so no return was calculated and it is not ranked.");
+      ? dl("Bu kayıt bir çatı değil.", "This record is not a roof.")
+      : dl("Bu çatı panel kurulumuna uygun değil.", "This roof is not suitable for panel installation.");
     h += `<p class="d-uygun-degil">${neden}</p>
       <dl class="d-izgara">
         <div><dt>${dl("Çatı alanı", "Roof area")}</dt><dd>${tr(c.cati_alan_m2)} m²</dd></div>
         ${c.durum === "cati_degil" || c.net_alan_m2 == null ? "" : `<div><dt>${dl("Kullanılabilir alan", "Usable area")}</dt><dd>${tr(c.net_alan_m2)} m²<small>${dl(`Kenar boşluğu düşüldü · çatının %${Math.round(c.net_alan_m2 / c.cati_alan_m2 * 100)}'i`, `Edge setback deducted · ${Math.round(c.net_alan_m2 / c.cati_alan_m2 * 100)}% of the roof`)}</small></dd></div>`}
         ${c.durum === "cati_degil" || c.p_uygun == null ? "" : uygunlukSatiri(c)}
       </dl>`;
-    if (c.durum === "uygun_degil") h += yorumHtml(c, [["ozet", dl("Değerlendirme", "Assessment")], ["sira_nedeni", dl("Neden uygun değil", "Why not suitable")],
+    if (c.durum === "uygun_degil") h += yorumHtml(c, [["sira_nedeni", dl("Neden uygun değil", "Why not suitable")],
       ["belirsizlik", dl("Modelin uygunluk olasılığı", "Model's suitability probability")]]);
     return h + notlar(c);
   }
@@ -1322,6 +1320,26 @@ function geriOdemeCiz() {
 // ---- asistan (chatbot) ---------------------------------------------
 // Soru /api/sohbet'e gider; Claude gerekirse veritabanini salt okunur kullaniciyla sorgular.
 // Cevapta adi gecen catilar yandaki haritada vurgulanir.
+// Sunum sorulari: her biri sunucuda sabit bir gorsel turune bagli (api/main.py GORSEL_TERCIHI)
+const SUNUM_SORULARI = EN ? [
+  "What is the overall status of the system?",
+  "How are the roofs distributed by status?",
+  "How is total NPV distributed by roof type?",
+  "Show the 8 industrial roofs with the highest NPV in a chart.",
+  "Give me a summary of roof 1415.",
+  "Compare roof 47 and roof 1493.",
+  "With a budget of 100 million TL, which roofs should be prioritized?",
+  "Which industrial roofs stay on top in every scenario?",
+] : [
+  "Sistemin genel durumu nedir?",
+  "Çatıların durumlara göre dağılımı nedir?",
+  "Çatı türlerine göre toplam NPV nasıl dağılıyor?",
+  "NPV'si en yüksek 8 sanayi çatısını grafikle göster.",
+  "Çatı 1415'in özetini ver.",
+  "Çatı 47 ile çatı 1493'ü karşılaştır.",
+  "100 milyon TL bütçeyle hangi çatılara öncelik verilmeli?",
+  "Her koşulda öncelikli sanayi çatıları hangileri?",
+];
 const HAZIR_SORULAR = EN ? [
   "Which are the 10 top-priority industrial roofs?",
   "Which are the 10 top-priority public buildings?",
@@ -1472,13 +1490,16 @@ const sohbetGonder = document.getElementById("sohbet-gonder");
 const sohbetGecmis = []; // {rol, metin}
 
 const IK = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const KUTUCUK = `<span class="bk-on bk-kutucuk"><i></i><i></i><i></i></span>`;
 const BASLANGIC = [
-  { tur: "oncelik", sus: `<span class="bk-on bk-cubuklar"><i style="height:45%"></i><i style="height:70%"></i><i style="height:100%"></i></span>`, konu: dl("Öncelik", "Priority"), soru: HAZIR_SORULAR[0], ikon: IK('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') },
-  { tur: "kamu", sus: `<span class="bk-on bk-kareler"><i></i><i></i><i></i></span>`, konu: dl("Kamu", "Public"), soru: HAZIR_SORULAR[1], ikon: IK('<path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/>') },
-  { tur: "butce", sus: `<span class="bk-on bk-kaydirici"><i></i></span>`, konu: dl("Bütçe", "Budget"), soru: HAZIR_SORULAR[2], ikon: IK('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>') },
-  { tur: "saglam", sus: `<span class="bk-on bk-nokta">${dl("%90+", "90%+")}</span>`, konu: dl("Her koşulda", "Every scenario"), soru: HAZIR_SORULAR[3], ikon: IK('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>') },
-  { tur: "karsi", sus: `<span class="bk-on bk-ikili"><i></i><i></i></span>`, konu: dl("Karşılaştırma", "Comparison"), soru: HAZIR_SORULAR[6], ikon: IK('<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>') },
-  { tur: "ges", sus: `<span class="bk-on bk-panel"></span>`, konu: dl("Mevcut GES", "Existing PV"), soru: HAZIR_SORULAR[7], ikon: IK('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') },
+  { tur: "genel", sus: KUTUCUK, konu: dl("Genel durum", "Overview"), soru: SUNUM_SORULARI[0], ikon: IK('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>') },
+  { tur: "dagilim", sus: `<span class="bk-on bk-halka"></span>`, konu: dl("Dağılım", "Distribution"), soru: SUNUM_SORULARI[1], ikon: IK('<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>') },
+  { tur: "npvtur", sus: `<span class="bk-on bk-halka"></span>`, konu: dl("NPV dağılımı", "NPV by type"), soru: SUNUM_SORULARI[2], ikon: IK('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c0-1.4-1.3-2-3-2s-3 .7-3 2 1.3 1.8 3 2.2 3 .9 3 2.3-1.3 2-3 2-3-.6-3-2"/>') },
+  { tur: "oncelik", sus: `<span class="bk-on bk-cubuklar"><i style="height:45%"></i><i style="height:70%"></i><i style="height:100%"></i></span>`, konu: dl("En iyi 8", "Top 8"), soru: SUNUM_SORULARI[3], ikon: IK('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') },
+  { tur: "ozet", sus: KUTUCUK, konu: dl("Çatı özeti", "Summary"), soru: SUNUM_SORULARI[4], ikon: IK('<path d="M3 11l9-7 9 7M5 10v10h14V10"/><path d="M9 20v-5h6v5"/>') },
+  { tur: "karsi", sus: `<span class="bk-on bk-ikili"><i></i><i></i></span>`, konu: dl("Karşılaştırma", "Comparison"), soru: SUNUM_SORULARI[5], ikon: IK('<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>') },
+  { tur: "butce", sus: `<span class="bk-on bk-kaydirici"><i></i></span>`, konu: dl("Bütçe", "Budget"), soru: SUNUM_SORULARI[6], ikon: IK('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>') },
+  { tur: "saglam", sus: `<span class="bk-on bk-nokta">${dl("%90+", "90%+")}</span>`, konu: dl("Her koşulda", "Robustness"), soru: SUNUM_SORULARI[7], ikon: IK('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>') },
 ];
 const hazirSatir = document.getElementById("hazir-sorular");
 function baslangicKartlari() {
@@ -1495,7 +1516,7 @@ function baslangicKaldir() {
   hazirSatir.classList.remove("gizli");
 }
 
-document.getElementById("hazir-sorular").innerHTML = HAZIR_SORULAR
+document.getElementById("hazir-sorular").innerHTML = [...new Set([...SUNUM_SORULARI, ...HAZIR_SORULAR])]
   .map((s) => `<button type="button" class="hazir-soru">${kacis(s)}</button>`).join("");
 document.querySelectorAll(".hazir-soru").forEach((b) => b.addEventListener("click", () => soruGonder(b.textContent)));
 
