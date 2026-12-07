@@ -135,7 +135,7 @@ const CEVIRI = {
 "Proje ekibi": "Project team",
 "Danışman": "Advisor",
 "Doç. Dr. Emine Uçar": "Assoc. Prof. Dr. Emine Uçar",
-"Proje tanıtımı · İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri · MIS412 Bitirme Projesi · 2026": "<a class=\"alt-baglanti\" href=\"../\">Project overview</a> · İzmir Bakırçay University · Management Information Systems · MIS412 Capstone Project · 2026"
+"Proje tanıtımı · İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri · MIS412 Bitirme Projesi · 2026 · GitHub": "<a class=\"alt-baglanti\" href=\"../\">Project overview</a> · İzmir Bakırçay University · Management Information Systems · MIS412 Capstone Project · 2026 · <a class=\"alt-baglanti\" href=\"https://github.com/Tarikd-a11b/CatiGunes_Ortak\">GitHub</a>"
 },
 "dugum": {
 "Tanıtım": "Overview",

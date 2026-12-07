@@ -1,4 +1,6 @@
-<h1 align="center">☀️ ÇatıGüneş</h1>
+<p align="center"><img src="uygulama/web/static/gorseller/logo.svg" alt="SolarMap DSS logosu" width="88"></p>
+
+<h1 align="center">SolarMap DSS</h1>
 
 <p align="center"><b>Hangi çatıdan başlamalı?</b><br>
 OSB ve kamu binalarında çatı GES uygunluk ve önceliklendirme karar destek sistemi</p>
@@ -15,7 +17,7 @@ OSB ve kamu binalarında çatı GES uygunluk ve önceliklendirme karar destek si
 
 İzmir Atatürk OSB ve Çiğli'deki okul, hastane ve üniversite binalarının çatılarını tek tek ele alıp her biri için güneş paneli potansiyelini, yatırımın getirisini ve bu getirinin ne kadar güvenilir olduğunu hesaplayan; sonra yatırım önceliğini sıralayan bir sistem. Yalnız açık ve ücretsiz veriyle çalışır: LiDAR ya da ücretli yazılım gerekmez.
 
-*Rooftop solar suitability and prioritisation decision support system for İzmir Atatürk OIZ and public buildings in Çiğli. Open data and satellite imagery, roof extraction with SAM, PVGIS yield, a suitability model, NPV with Monte Carlo, and a web map with an AI assistant. The site is in English and Turkish.*
+*Rooftop solar suitability and prioritisation decision support system for İzmir Atatürk OIZ and public buildings in Çiğli. Open data and satellite imagery, roof extraction with SAM, PVGIS yield, a suitability model, NPV with Monte Carlo, and a web map with an AI assistant (Sibly). The site is in English and Turkish.*
 
 ## Sonuçlar
 
@@ -47,7 +49,7 @@ Ardından her çatı için:
 
 | | |
 |---|---|
-| <img src="uygulama/web/static/gorseller/analiz.jpg" alt="Analiz ekranı" width="420"> | **Harita:** her çatı NPV'ye göre renkli. Tıklayınca üretim, yatırım, geri ödeme ve olası aralık açılır.<br><br>**Varsayımlar değişirse?** Yatırım maliyeti, döviz kuru, elektrik tarifesi ve iskontoyu kaydırarak çatının getirisini yeniden hesaplayın.<br><br>**Analiz:** sanayi ve kamu karşılaştırması, her koşulda öncelikli çatılar, bütçeye göre hangi çatıların seçileceği.<br><br>**Asistan:** "Kamu binalarında en öncelikli 5 çatı hangisi?" gibi soruları veritabanından cevaplar (Claude). |
+| <img src="uygulama/web/static/gorseller/tam_ekran.jpg" alt="Çatıya tıklayınca açılan bilgi paneli" width="420"><br><br><img src="uygulama/web/static/gorseller/analiz.jpg" alt="Analiz ekranı: bütçe senaryosu ve NPV yoğunlaşması" width="420"> | **Harita:** her çatı NPV'ye göre renkli. Tıklayınca üretim, yatırım, geri ödeme, olası aralık ve çatıya özel yapay zekâ yorumu (Türkçe ve İngilizce, 1.085 çatının hepsi) açılır.<br><br>**Varsayımlar değişirse?** Yatırım maliyeti, döviz kuru, elektrik tarifesi ve iskontoyu kaydırarak çatının getirisini yeniden hesaplayın.<br><br>**Analiz:** bütçeye göre hangi çatıların seçileceği, NPV'nin kaç çatıda yoğunlaştığı, toplam NPV'nin en çok hangi varsayıma bağlı olduğu ve yatırımın kaç yılda geri döndüğü.<br><br>**Asistan Sibly:** "100 milyon TL bütçeyle hangi çatılara öncelik verilmeli?" gibi soruları veritabanından cevaplar; cevaptaki tablo ve grafikler sorgu sonuçlarından kodla çizilir, çatılar haritada gösterilir (Claude Haiku). |
 
 **Altyapı:** Python · PostgreSQL + PostGIS · FastAPI · Leaflet · Claude API · GitHub Pages + Render
 

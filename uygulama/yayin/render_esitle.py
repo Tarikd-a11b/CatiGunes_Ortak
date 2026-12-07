@@ -19,7 +19,7 @@ RENDER = REPO / "uygulama" / "yayin" / "render"
 API = REPO / "uygulama" / "web" / "api" / "main.py"
 BENIOKU = """# catigunes-api
 
-ÇatıGüneş asistan sunucusu (Render, ücretsiz). Site: https://tarikd-a11b.github.io/catigunes/
+SolarMap DSS asistanı Sibly için sunucu (Render, ücretsiz). Site: https://tarikd-a11b.github.io/catigunes/
 
 **Bu repo yayın kopyasıdır, elle değiştirilmez.** Kaynak ekip reposunda (Tarikd-a11b/CatiGunes_Ortak):
 `uygulama/yayin/render/` (sunucu, Blueprint, veri) ve `uygulama/web/api/main.py` (API).

@@ -330,6 +330,7 @@ a.cerceve:hover img { transform: scale(1.02); }
 .kapanis .giris-metni { margin: 0 auto; }
 .kapanis .dugmeler { justify-content: center; }
 .alt { background: #070c16; color: var(--cok-soluk); font-size: 13px; }
+.alt a { color: #fcd34d; text-decoration: none; font-weight: 600; } .alt a:hover { text-decoration: underline; }
 .alt-ic { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 24px; padding-bottom: 24px; }
 
 /* ---------- dar ekran ---------- */
@@ -411,7 +412,7 @@ a.cerceve:hover img { transform: scale(1.02); }
 .dil-sec button.secili { background: #fcd34d; color: #0f172a; }
 </style>
 <script src="i18n.js?v=deneme26"></script>
-<script src="ceviri.js?v=deneme11"></script>
+<script src="ceviri.js?v=deneme12"></script>
 </head>
 <body>
 <div class="ilerleme" id="ilerleme"></div>
@@ -692,7 +693,7 @@ a.cerceve:hover img { transform: scale(1.02); }
       <p class="varsayim-notu belir">NPV, üretilen elektriğin tamamının binada kullanıldığı varsayımına dayanır; bu yüzden bir üst değer olarak okunmalıdır. Ekonomi ve sıralama yalnız uygunluk modelinin uygun bulduğu 848 çatıyı kapsar; modelin küçük bir hata payı vardır.</p>
       <div class="arayuz-onizleme">
         <a class="cerceve belir" href="sistem/#harita-bolum" data-etiket="Haritayı aç →"><img src="gorseller/tam_ekran.jpg" alt="Çatıya tıklayınca açılan tam ekran bilgi paneli" loading="lazy"></a>
-        <a class="cerceve belir g2" href="sistem/#analiz" data-etiket="Analiz panosunu aç →"><img src="gorseller/analiz.jpg" alt="Analiz panosu: bütçe senaryosu ve sağlamlık grafikleri" loading="lazy"></a>
+        <a class="cerceve belir g2" href="sistem/#analiz" data-etiket="Analiz panosunu aç →"><img src="gorseller/analiz.jpg" alt="Analiz panosu: bütçe senaryosu ve NPV'nin çatılara göre yoğunlaşması" loading="lazy"></a>
       </div>
     </div>
   </section>
@@ -785,7 +786,7 @@ a.cerceve:hover img { transform: scale(1.02); }
 
 <footer class="alt">
   <div class="kap alt-ic">
-    <span>SolarMap DSS · MIS412 Bitirme Projesi · 2026</span>
+    <span>SolarMap DSS · MIS412 Bitirme Projesi · 2026 · <a href="https://github.com/Tarikd-a11b/CatiGunes_Ortak">GitHub'da kaynak kod</a></span>
     <span>Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft</span>
   </div>
 </footer>

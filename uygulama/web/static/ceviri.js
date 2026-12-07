@@ -121,7 +121,7 @@ const CEVIRI = {
 "Çatıları kendiniz inceleyin": "Explore the roofs yourself",
 "Haritada her çatının getirisini, olası aralığını ve öncelik sırasını görün.": "See each roof's return, likely range and priority rank on the map.",
 "Başa dön": "Back to top",
-"SolarMap DSS · MIS412 Bitirme Projesi · 2026 Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft": "<span>SolarMap DSS · MIS412 Capstone Project · 2026</span> <span>Imagery © Esri, Maxar · Building data © OpenStreetMap contributors, Microsoft</span>"
+"SolarMap DSS · MIS412 Bitirme Projesi · 2026 · GitHub'da kaynak kod Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft": "<span>SolarMap DSS · MIS412 Capstone Project · 2026 · <a href=\"https://github.com/Tarikd-a11b/CatiGunes_Ortak\">Source code on GitHub</a></span> <span>Imagery © Esri, Maxar · Building data © OpenStreetMap contributors, Microsoft</span>"
 },
 "dugum": {
 "0,878": "0.878",
@@ -147,6 +147,6 @@ const CEVIRI = {
 "NPV'ye göre renklendirilmiş çatılar": "Roofs coloured by NPV",
 "Karar destek arayüzü": "Decision support interface",
 "Çatıya tıklayınca açılan tam ekran bilgi paneli": "Full-screen information panel that opens when a roof is clicked",
-"Analiz panosu: bütçe senaryosu ve sağlamlık grafikleri": "Analysis board: budget scenario and robustness charts"
+"Analiz panosu: bütçe senaryosu ve NPV'nin çatılara göre yoğunlaşması": "Analysis dashboard: budget scenario and how NPV is concentrated across roofs"
 }
 };

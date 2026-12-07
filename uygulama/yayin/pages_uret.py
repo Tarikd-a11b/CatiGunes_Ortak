@@ -25,7 +25,7 @@ HEDEF = Path(_arg.hedef).resolve()
 assert (HEDEF / ".git").exists(), f"hedef bir git klonu degil: {HEDEF}"
 ASISTAN = "https://catigunes-api.onrender.com"  # Render adresi (catigunes-api reposu)
 KORU = {".git", ".nojekyll"}
-BENIOKU = """# ÇatıGüneş
+BENIOKU = """# SolarMap DSS
 
 Rooftop solar suitability and prioritization decision support system for İzmir Atatürk OIZ and public buildings in Çiğli (MIS412 capstone project, İzmir Bakırçay University).
 
