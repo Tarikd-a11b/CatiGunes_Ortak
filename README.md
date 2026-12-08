@@ -6,13 +6,13 @@
 OSB ve kamu binalarında çatı GES uygunluk ve önceliklendirme karar destek sistemi</p>
 
 <p align="center">
-  <a href="https://tarikd-a11b.github.io/catigunes/"><b>🌐 Siteyi aç</b></a>
+  <a href="https://tarikd-a11b.github.io/solarmap-dss/"><b>🌐 Siteyi aç</b></a>
   &nbsp;·&nbsp;
-  <a href="https://tarikd-a11b.github.io/catigunes/sistem/"><b>🗺️ Haritaya git</b></a>
+  <a href="https://tarikd-a11b.github.io/solarmap-dss/sistem/"><b>🗺️ Haritaya git</b></a>
 </p>
 
 <p align="center">
-  <a href="https://tarikd-a11b.github.io/catigunes/sistem/"><img src="uygulama/web/static/gorseller/harita_genel.jpg" alt="Atatürk OSB ve Çiğli kamu binalarının çatıları, NPV'ye göre renklendirilmiş harita" width="860"></a>
+  <a href="https://tarikd-a11b.github.io/solarmap-dss/sistem/"><img src="uygulama/web/static/gorseller/harita_genel.jpg" alt="Atatürk OSB ve Çiğli kamu binalarının çatıları, NPV'ye göre renklendirilmiş harita" width="860"></a>
 </p>
 
 İzmir Atatürk OSB ve Çiğli'deki okul, hastane ve üniversite binalarının çatılarını tek tek ele alıp her biri için güneş paneli potansiyelini, yatırımın getirisini ve bu getirinin ne kadar güvenilir olduğunu hesaplayan; sonra yatırım önceliğini sıralayan bir sistem. Yalnız açık ve ücretsiz veriyle çalışır: LiDAR ya da ücretli yazılım gerekmez.

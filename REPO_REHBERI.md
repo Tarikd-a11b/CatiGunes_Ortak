@@ -57,7 +57,7 @@ Ekip notları: `DURUM.md` (kim ne yaptı, sırada ne var), `KARARLAR.md` (kapanm
 - API anahtarları ve şifreler.
 
 ## Ekip üyesi için kurulum
-1. `git clone https://github.com/Tarikd-a11b/CatiGunes_Ortak.git` (repo yaklaşık 950 MB), sonra klasörde `claude`.
-2. Claude `CLAUDE.md`'yi kendisi okur. Kod başka klasördeyse `claude --add-dir ../CatiGunes_Ortak` ile başlatıp `DURUM.md`'yi okumasını söyleyin.
+1. `git clone https://github.com/Tarikd-a11b/SolarMapDSS.git` (repo yaklaşık 950 MB), sonra klasörde `claude`.
+2. Claude `CLAUDE.md`'yi kendisi okur. Kod başka klasördeyse `claude --add-dir ../SolarMapDSS` ile başlatıp `DURUM.md`'yi okumasını söyleyin.
 3. İş bitince: "Yaptığımızı DURUM.md'ye yaz ve pushla."
-4. Colab'da defter açmak: **Dosya > Not defteri aç > GitHub** → `Tarikd-a11b/CatiGunes_Ortak`. Yeniden koşmak için **Dosya > Drive'a kopya kaydet**.
+4. Colab'da defter açmak: **Dosya > Not defteri aç > GitHub** → `Tarikd-a11b/SolarMapDSS`. Yeniden koşmak için **Dosya > Drive'a kopya kaydet**.

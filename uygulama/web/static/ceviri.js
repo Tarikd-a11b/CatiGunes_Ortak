@@ -121,7 +121,7 @@ const CEVIRI = {
 "Çatıları kendiniz inceleyin": "Explore the roofs yourself",
 "Haritada her çatının getirisini, olası aralığını ve öncelik sırasını görün.": "See each roof's return, likely range and priority rank on the map.",
 "Başa dön": "Back to top",
-"SolarMap DSS · MIS412 Bitirme Projesi · 2026 · GitHub'da kaynak kod Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft": "<span>SolarMap DSS · MIS412 Capstone Project · 2026 · <a href=\"https://github.com/Tarikd-a11b/CatiGunes_Ortak\">Source code on GitHub</a></span> <span>Imagery © Esri, Maxar · Building data © OpenStreetMap contributors, Microsoft</span>"
+"SolarMap DSS · MIS412 Bitirme Projesi · 2026 · GitHub'da kaynak kod Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft": "<span>SolarMap DSS · MIS412 Capstone Project · 2026 · <a href=\"https://github.com/Tarikd-a11b/SolarMapDSS\">Source code on GitHub</a></span> <span>Imagery © Esri, Maxar · Building data © OpenStreetMap contributors, Microsoft</span>"
 },
 "dugum": {
 "0,878": "0.878",

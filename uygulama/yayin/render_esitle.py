@@ -19,9 +19,9 @@ RENDER = REPO / "uygulama" / "yayin" / "render"
 API = REPO / "uygulama" / "web" / "api" / "main.py"
 BENIOKU = """# catigunes-api
 
-SolarMap DSS asistanı Sibly için sunucu (Render, ücretsiz). Site: https://tarikd-a11b.github.io/catigunes/
+SolarMap DSS asistanı Sibly için sunucu (Render, ücretsiz). Site: https://tarikd-a11b.github.io/solarmap-dss/
 
-**Bu repo yayın kopyasıdır, elle değiştirilmez.** Kaynak ekip reposunda (Tarikd-a11b/CatiGunes_Ortak):
+**Bu repo yayın kopyasıdır, elle değiştirilmez.** Kaynak ekip reposunda (Tarikd-a11b/SolarMapDSS):
 `uygulama/yayin/render/` (sunucu, Blueprint, veri) ve `uygulama/web/api/main.py` (API).
 Güncellemek için ekip reposunda `python uygulama/yayin/render_esitle.py`, sonra burada commit + push.
 """
