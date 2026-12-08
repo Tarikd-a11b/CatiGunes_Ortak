@@ -1252,8 +1252,8 @@ function tornadoCiz() {
   kap.replaceChildren(svg);
   const not = document.createElement("div");
   not.className = "karsi-not";
-  not.innerHTML = dl(`Hiçbir varsayım tek başına toplam NPV'yi eksiye düşürmüyor. Hepsi birlikte değiştiğinde (${ON_BIN} senaryo) toplam NPV %80 olasılıkla <b>${tr(MC_OZET.p10, 2)}–${tr(MC_OZET.p90, 2)} milyar TL</b> arasında (ortanca ${tr(MC_OZET.p50, 2)}), senaryoların <b>%${tr(MC_OZET.poz, 1)}</b> kadarında pozitif. Diğer 6 varsayımın her biri 1 milyar TL'den az oynatıyor.${analizGrup ? " Tüm uygun çatılar için." : ""}`,
-    `No single assumption turns the total NPV negative. When all change together (${ON_BIN} scenarios), the total NPV lies between <b>${tr(MC_OZET.p10, 2)} and ${tr(MC_OZET.p90, 2)} billion TL</b> with 80% probability (median ${tr(MC_OZET.p50, 2)}) and is positive in <b>${tr(MC_OZET.poz, 1)}%</b> of the scenarios. Each of the other 6 assumptions moves it by less than 1 billion TL.${analizGrup ? " For all suitable roofs." : ""}`);
+  not.innerHTML = dl(`Hiçbir varsayım tek başına toplam NPV'yi eksiye düşürmüyor. Hepsi birlikte değiştiğinde (${ON_BIN} senaryo) toplam NPV %80 olasılıkla <b>${tr(MC_OZET.p10, 2)}–${tr(MC_OZET.p90, 2)} milyar TL</b> arasında (ortanca ${tr(MC_OZET.p50, 2)}), senaryoların <b>%${tr(MC_OZET.poz, 1)}</b> kadarında pozitif. Grafikte yer almayan 6 varsayım (engel payı, çatı yönü, bakım, verim kaybı, evirici yenileme oranı ve yılı) toplam NPV'yi 1 milyar TL'den az oynatıyor.${analizGrup ? " Tüm uygun çatılar için." : ""}`,
+    `No single assumption turns the total NPV negative. When all change together (${ON_BIN} scenarios), the total NPV lies between <b>${tr(MC_OZET.p10, 2)} and ${tr(MC_OZET.p90, 2)} billion TL</b> with 80% probability (median ${tr(MC_OZET.p50, 2)}) and is positive in <b>${tr(MC_OZET.poz, 1)}%</b> of the scenarios. The 6 assumptions not shown (obstruction allowance, roof orientation, maintenance, degradation, inverter replacement cost and year) each move the total NPV by less than 1 billion TL.${analizGrup ? " For all suitable roofs." : ""}`);
   kap.append(not);
 }
 
