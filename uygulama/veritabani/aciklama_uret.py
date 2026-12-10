@@ -137,7 +137,7 @@ RULES
 5. State the values; do not advise ("you should invest"), do not exaggerate, no cause-and-effect claims
    that are not in the record.
 6. Numbers: money 1 million TL and above as "60.1 million TL", 10 thousand to 1 million as "852 thousand TL",
-   below as a whole number; negatives with a minus sign. Power: "2.52 MW" from 1,000 kWp, else "394 kWp".
+   below as a whole number with a thousands comma ("4,638 TL"); negatives with a minus sign. Power: "2.52 MW" from 1,000 kWp, else "394 kWp".
    Production: "3.72 million kWh", "582 thousand kWh". Percent: "98%".
 7. English only. Keep place and institution names as they are.
 8. Do not start a field with its heading ("Assessment:", "Why not suitable:"); the site shows the headings.
@@ -145,7 +145,11 @@ RULES
 10. At most two sentences per field. Do not repeat a value or add filler sentences.
 11. Mention a possible loss only when the lower end of the 80% range is negative; otherwise say nothing about loss.
 12. Stay with the record: do not explain what a value means or causes (no "which limits panel placement",
-    no "close to the threshold"). Write the area unit as m².""",
+    no "close to the threshold"). Write the area unit as m².
+13. The overall rank is among the roofs of this study area, not all of İzmir: never write "across İzmir" or
+    "in all of İzmir".
+14. Write complete, natural sentences; give every share of scenarios as a percent or with the fixed phrase
+    in the field instructions (never "the share is high").""",
     "tr": """ÇatıGüneş karar destek sisteminde tek bir çatının kısa yorumunu yazıyorsun. Okuyan, İzmir'de önce
 hangi çatılara güneş paneli kurulacağına karar veren biri (belediye, OSB yönetimi, yatırımcı). Teknik bilgisi
 yok ve çok sayıda çatıya bakıyor; bu yüzden kısa yaz ve karara odaklan.
@@ -158,7 +162,7 @@ KURALLAR
    hesap varsayımlarından söz etme. NPV'yi bir kez "net bugünkü değer" diye açıkla.
 5. Değerleri söyle; tavsiye verme ("yatırım yapılmalı" deme), abartma, kayıtta olmayan neden-sonuç kurma.
 6. Sayılar: 1 milyon TL ve üstü "60,1 milyon TL", 10 bin ile 1 milyon arası "852 bin TL", altı tam sayı;
-   eksi değerler eksi işaretiyle. Güç: 1.000 kWp'den itibaren "2,52 MW", altı "394 kWp". Üretim: "3,72 milyon kWh",
+   binlik ayraçla ("4.638 TL"); eksi değerler eksi işaretiyle. Güç: 1.000 kWp'den itibaren "2,52 MW", altı "394 kWp". Üretim: "3,72 milyon kWh",
    "582 bin kWh". Yüzde: "%98".
 7. Sade, günlük Türkçe ("yer almaktadır" değil "yer alıyor"). Yer ve kurum adlarını olduğu gibi bırak.
 8. Başlığın adını metne yazma ("Değerlendirme:", "Karar:", "Neden uygun değil:" gibi); site başlıkları ayrıca gösteriyor.
@@ -166,7 +170,11 @@ KURALLAR
 10. Her başlıkta en fazla iki cümle. Bir değeri tekrar etme, dolgu cümle ("bu kapsamda değerlendirildi" gibi) ekleme.
 11. Zarar ihtimalinden yalnızca %80 aralığının alt ucu eksiyse söz et; değilse zarar hakkında bir şey yazma.
 12. Kayda bağlı kal: bir değerin ne anlama geldiğini ya da neye yol açtığını açıklama ("panel yerleşimini
-    sınırlıyor", "eşiğe yakın" gibi ekler yazma). Alan birimini m² yaz.""",
+    sınırlıyor", "eşiğe yakın" gibi ekler yazma). Alan birimini m² yaz.
+13. Genel sıra bu çalışma alanındaki çatılar arasındadır, İzmir'in tamamı değil: "İzmir genelinde", "İzmir'in
+    tamamında" gibi yazma.
+14. Cümleler tam ve doğal olsun. Senaryo oranlarını yüzdeyle ya da başlık talimatındaki kalıpla ver; "oranı yüksek",
+    "kalma oranı neredeyse hiç" gibi yüzdesiz ya da yarım ifadeler yazma.""",
 }
 
 ALAN_TALIMATI = {
@@ -177,14 +185,16 @@ ALAN_TALIMATI = {
   annual production with installable power.
 - belirsizlik: Risk in plain words: "In 80% of the scenarios NPV is between X and Y"; if
   "loss_possible_in_80pct_range" is true add "a small loss is possible", if false do not mention loss at all. Then the share of profitable scenarios, and the share of staying in
-  the top group (if below 5%, give no percent: "it almost never makes the top 50 / 20 / 100").""",
+  the top group written in full: "it stays in its group's top 50 in 23% of scenarios" (if below 5%, give no
+  percent and use only: "it almost never makes the top 50 / 20 / 100").""",
     ("tr", "uygun"): """BAŞLIKLAR (durum: çatı GES için uygun)
 - ozet: Çatının panel kurulumuna uygun olduğu ve sırası (kendi grubunda ve genelde; grup dışı binaların
   yalnız genel sırası var).
 - sira_nedeni: Yatırım, NPV (25 yıllık net bugünkü değer), geri ödeme süresi, kurulabilir güç ve yıllık üretim.
 - belirsizlik: "Senaryoların %80'inde NPV X ile Y arasında"; "loss_possible_in_80pct_range" true ise "küçük bir
-  zarar ihtimali var" ekle, false ise zarardan hiç söz etme. Ardından kârlı senaryo oranı ve gruptaki ilk N çatı içinde kalma oranı (%5'in altındaysa yüzde verme:
-  "neredeyse hiç ilk 50'ye / 20'ye / 100'e girmiyor").""",
+  zarar ihtimali var" ekle, false ise zarardan hiç söz etme. Ardından kârlı senaryo oranı yüzdeyle ("%91'i kârlı")
+  ve gruptaki ilk N çatı içinde kalma oranı yüzdeyle. Bu oran %5'in altındaysa yüzde verme ve "oran" sözcüğünü
+  kullanma, yalnız şu kalıbı yaz: "ilk 50'ye neredeyse hiç girmiyor" (20'ye / 100'e).""",
     ("en", "uygun_degil"): """FIELDS (status: NOT suitable; no economics or ranking were calculated)
 - ozet: One sentence: not suitable for rooftop solar, so it is not ranked and its return was not calculated.
 - sira_nedeni: Why not suitable: only the items in "reasons", in the given order, with their values, in plain
@@ -432,6 +442,51 @@ EK_YORUM = {"tr": re.compile(r"(?i)(sınırlı|sınırlıyor|zorlaştır|eşiğ|
                              r"worth noting|attractive|advantage|excellent|\bm2\b)")}
 
 
+# Ekip kontrolunde (Yigit, 2026-12-08) gorulen ifade hatalari: yanlis kapsam ("Izmir genelinde 848 cati"),
+# yarim ya da ters okunabilen "kalma orani neredeyse hic (degil)", yuzdesiz "orani yuksek", binlik ayraci olmayan sayi.
+IFADE = {"tr": [(re.compile(r"(?i)İzmir\w*\s+(genel\w*|çapında|bütün\w*|tamam\w*)"), "kapsam: İzmir geneli"),
+                (re.compile(r"(?i)\boran\w*\s+neredeyse\s+hiç(?!\s+yok\b)"), "yarım ifade: oranı neredeyse hiç"),
+                (re.compile(r"(?i)neredeyse\s+hiç\s+değil"), "ters okunabilir: neredeyse hiç değil"),
+                (re.compile(r"(?i)\boran\w*\s+(çok\s+)?(yüksek|düşük|fazla|az)\b(?![^.;]*%)"), "yüzdesiz oran"),
+                (re.compile(r"(?i)neredeyse\s+hiç\b.*neredeyse\s+hiç\b"), "tekrar: neredeyse hiç iki kez"),
+                (re.compile(r"(?i)\b\w+(ın|in|un|ün)\s+ilk\s+\d+'(ye|ya|e|a)\b"), "bozuk ek: grubunun ilk 50'ye"),
+                (re.compile(r"(?i)ilk\s+\d+[^.;]{0,40}neredeyse\s+hiç\s+ilk\s+\d+"), "tekrar: ilk 50 içinde ... ilk 50'ye"),
+                (re.compile(r"(?i)(içinde|arasında)\s+neredeyse\s+hiç\s+girmiyor"), "bozuk ek: içinde ... girmiyor"),
+                (re.compile(r"(?i)%5'in\s+altında"), "talimattaki eşik metne girmiş: %5'in altında"),
+                (re.compile(r"(?i)neredeyse\s+hiçinde|senaryoların\s+neredeyse\s+hiç\b(?!bir)"), "bozuk: neredeyse hiçinde"),
+                (re.compile(r"(?i)kârlı\s+senaryoların\s+%"), "ters anlam: kârlı senaryoların %X'i"),
+                (re.compile(r"(?i)çatının\s+\d+'s[ıi]\b"), "bozuk sıra: 848 çatının 426'sı"),
+                (re.compile(r"(?i)%50'nin\s+hemen\s+altında[^.]*%50'nin\s+altında"), "tekrar: %50'nin altında")],
+         "en": [(re.compile(r"(?i)\b(across|throughout|all of|the whole of|entire)\s+(İ|I)zmir|(İ|I)zmir[- ]wide"),
+                 "scope: all of Izmir"),
+                (re.compile(r"(?i)\b(share|rate|proportion|ratio)\b[^.;%]{0,40}\b(is|are)\s+(very\s+)?(high|low)\b(?![^.;]*%)"),
+                 "share without percent"),
+                (re.compile(r"(?i)\bnot\s+almost\s+never|almost\s+never\s+not\b"), "double negative"),
+                (re.compile(r"(?i)almost\s+never\b.*almost\s+never\b"), "repeat: almost never twice"),
+                (re.compile(r"(?i)below\s+5\s?%"), "instruction threshold leaked: below 5%"),
+                (re.compile(r"(?i)\btop\s+\d+[^.;]{0,40}\bin\s+\d+\s?%\s*([.;]|$)|;\s*\d+\s?%\s+keep"), "unclear share phrasing")]}
+# her iki dil: veritabani alan adi metne girmis ("suitability_probability")
+ALAN_ADI = re.compile(r"\b[a-z]+_[a-z_]+\b")
+_TAM = r"(?<![\d{a}])-?(\d{{2,3}}{a}\d{{3}}|\d{{1,3}}{a}\d{{3}}{a}\d{{3}})(?![\d{a}])(?=[^.;]{{0,20}}?\b(TL|kWh))"
+TAM_RAKAM = {"tr": re.compile(_TAM.format(a=r"\.")), "en": re.compile(_TAM.format(a=","))}
+AYRACSIZ = re.compile(r"(?<![\d.,])\d{4,}(?=\s?(TL|kWh|kWp|MW|m²))")
+
+
+def ifade_sorunu(metin, dil):
+    """Sayilar dogru olsa da bozuk ya da yaniltici ifade; varsa kisa aciklama, yoksa None."""
+    for kalip, ad in IFADE[dil]:
+        if kalip.search(metin):
+            return ad
+    if ALAN_ADI.search(metin):
+        return "alan adı: " + ALAN_ADI.search(metin).group(0)
+    # 10 binin ustu para / uretim "852 bin TL", "2,5 milyon TL" diye yazilir; "2.465.752 TL" gibi tam rakam degil
+    m = TAM_RAKAM[dil].search(metin)
+    if m:
+        return "yuvarlanmamış büyük sayı: " + m.group(0)
+    m = AYRACSIZ.search(metin)
+    return "binlik ayraçsız sayı: " + m.group(0) if m else None
+
+
 def kontrol(cevap, girdi, dil):
     """Bos alan, kayitta olmayan sayi ya da anlam hatasi varsa {alan: sorun} dondurur; temizse {}."""
     izin = izinli_degerler(girdi, dil)
@@ -450,6 +505,8 @@ def kontrol(cevap, girdi, dil):
             sorun[alan] = "alt uc pozitifken zarar"
         elif EK_YORUM[dil].search(metin):
             sorun[alan] = "kayitta olmayan ek: " + EK_YORUM[dil].search(metin).group(0)
+        elif ifade_sorunu(metin, dil):
+            sorun[alan] = ifade_sorunu(metin, dil)
     return sorun
 
 
@@ -526,7 +583,7 @@ def sablon(k, dil, net, nedenler):
         bel = f"In 80% of the scenarios NPV is between {para(p10, dil)} and {para(p90, dil)}"
         bel += "; a small loss is possible." if p10 < 0 else "."
         bel += f" Profitable in {yuzde(karli, dil)} of the scenarios"
-        bel += (f", stays in the top {ust} in {yuzde(oran, dil)}." if oran >= 5
+        bel += (f", stays in the top {ust} in {yuzde(oran, dil)} of the scenarios." if oran >= 5
                 else f", but almost never makes the top {ust}.")
     else:
         if grupta:
