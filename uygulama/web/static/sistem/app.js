@@ -1833,3 +1833,61 @@ baslat().catch((e) => {
   a.querySelector(".acilis-alt").textContent = t("veri_hata") + e.message;
   a.querySelector(".acilis-cubuk")?.remove();
 });
+
+// ---- analiz grafikleri: tiklayinca buyuk gorunum ---------------------
+{
+  const kartlar = [...document.querySelectorAll("#analiz .a-kart")].filter((k) => k.querySelector(".grafik"));
+  const kap = document.querySelector("#analiz > .kap");
+  const perde = document.createElement("div");
+  perde.className = "grafik-perde"; perde.hidden = true;
+  kap.appendChild(perde);
+  let acik = null, yer = null, onceki = null;
+  const IK_BUYUT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+  const IK_KAPAT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  function grafikKapat() {
+    if (!acik) return;
+    const k = acik; acik = null;
+    k.classList.remove("buyuk");
+    k.removeAttribute("role"); k.removeAttribute("aria-modal");
+    yer?.remove(); yer = null;
+    perde.hidden = true;
+    document.body.classList.remove("grafik-buyuk-acik");
+    ipucuGizle();
+    k.querySelector(".a-buyut").innerHTML = IK_BUYUT;
+    k.querySelector(".a-buyut").setAttribute("aria-label", dl("Grafiği büyüt", "Enlarge chart"));
+    onceki?.focus?.({ preventScroll: true });
+  }
+  function grafikAc(k) {
+    if (acik === k) return;
+    grafikKapat();
+    onceki = document.activeElement;
+    yer = document.createElement("div");
+    yer.className = "a-kart-yer";
+    yer.style.height = k.offsetHeight + "px";
+    k.before(yer);
+    acik = k;
+    k.classList.add("buyuk");
+    k.setAttribute("role", "dialog"); k.setAttribute("aria-modal", "true");
+    perde.hidden = false;
+    document.body.classList.add("grafik-buyuk-acik");
+    ipucuGizle();
+    const d = k.querySelector(".a-buyut");
+    d.innerHTML = IK_KAPAT;
+    d.setAttribute("aria-label", dl("Kapat", "Close"));
+    d.focus({ preventScroll: true });
+  }
+
+  kartlar.forEach((k) => {
+    const d = document.createElement("button");
+    d.type = "button"; d.className = "a-buyut";
+    d.innerHTML = IK_BUYUT;
+    d.setAttribute("aria-label", dl("Grafiği büyüt", "Enlarge chart"));
+    d.title = dl("Büyüt", "Enlarge");
+    k.appendChild(d);
+    d.addEventListener("click", (e) => { e.stopPropagation(); acik === k ? grafikKapat() : grafikAc(k); });
+    k.querySelector(".grafik").addEventListener("click", () => { if (acik !== k) grafikAc(k); });
+  });
+  perde.addEventListener("click", grafikKapat);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && acik) grafikKapat(); });
+}
