@@ -78,7 +78,7 @@ print("veri:", len(idler), "cati")
 
 # 3. sistem/app.js: /api yerine ../veri; asistan sorulari Render'daki sunucuya (ASISTAN)
 app = HEDEF / "sistem" / "app.js"
-degistir(app, 'async function getir(yol) {\n  const r = await fetch(yol);\n  if (!r.ok) throw new Error(yol + " → " + r.status);\n  return r.json();\n}',
+degistir(app, 'async function getir(yol) {\n  const r = await fetch(yol);\n  if (!r.ok) throw new Error(yol + " → " + r.status);\n  return kurumlariCevir(await r.json());\n}',
          """// GitHub Pages surumu: veri ../veri/*.json dosyalarindan, asistan Render'daki sunucudan (araclar/pages_uret.py)
 const STATIK = true;
 const ASISTAN = "%s";
@@ -91,7 +91,7 @@ async function getir(yol) {
   const r = await fetch(`../veri/${dosya}.json`);
   if (!r.ok) throw new Error(yol + " → " + r.status);
   const j = await r.json();
-  return ad === "siralama" ? j.slice(0, Number(u.searchParams.get("limit") || 10)) : j;
+  return kurumlariCevir(ad === "siralama" ? j.slice(0, Number(u.searchParams.get("limit") || 10)) : j);
 }""" % ASISTAN)
 degistir(app, 'fetch("/api/sohbet", {', 'fetch(ASISTAN + "/api/sohbet", {')
 degistir(app, "  sohbetGonder.disabled = true;\n  try {",

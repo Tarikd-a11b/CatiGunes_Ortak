@@ -186,3 +186,35 @@ function metinleriCevir(kok = document.body) {
     if (e.children.length === 0 && /^\d+,\d+$/.test(e.textContent.trim())) e.textContent = e.textContent.replace(",", ".");
   });
 }
+
+// Kamu binasi adlari veritabaninda Turkce. Ingilizce sitede gosterilirken cevrilir; ozel adlar (kisi/yer) aynen kalir.
+// Once tam adlar, sonra genel okul/kurum turleri (uzundan kisaya). Asistan cevabi ve catilarin yorumlari da bu yoldan gecer.
+const KURUM_EN = [
+  ["ortak kampus:", "shared campus:"], ["Çiğli kamu binaları", "Çiğli public buildings"], ["Atatürk OSB", "Atatürk OIZ"],
+  ["Yuvamız İzmir", "Yuvamız İzmir Nursery"], ["80.Yıl", "80th Anniversary"], ["75. Yıl", "75th Anniversary"],
+  ["İzmir Kâtip Çelebi Üniversitesi", "İzmir Kâtip Çelebi University"],
+  ["Diş Hekimliği Fakültesi Hastanesi", "Faculty of Dentistry Hospital"],
+  ["Eğitim ve Araştırma Hastanesi", "Training and Research Hospital"],
+  ["Bilim ve Sanat Merkezi", "Science and Art Centre"],
+  ["Anaokulu ve Gündüz Bakımevi", "Kindergarten and Day Care Centre"],
+  ["Anadolu Lisesi ve Mesleki ve Teknik Anadolu Lisesi", "Anatolian High School and Vocational and Technical Anatolian High School"],
+  ["Ticaret Mesleki ve Teknik Anadolu Lisesi", "Commercial Vocational and Technical Anatolian High School"],
+  ["Mesleki ve Teknik Anadolu Lisesi", "Vocational and Technical Anatolian High School"],
+  ["Anadolu İmam Hatip Lisesi", "Anatolian Imam Hatip High School"],
+  ["Anadolu Lisesi", "Anatolian High School"], ["Fen Lisesi", "Science High School"],
+  ["İlkokulu ve Ortaokulu", "Primary and Middle School"], ["İlkokulu-Ortaokulu", "Primary and Middle School"],
+  ["İlkokulu", "Primary School"], ["Ortaokulu", "Middle School"],
+];
+function kurumMetni(s) {
+  if (!EN || typeof s !== "string") return s;
+  for (const [tr, en] of KURUM_EN) if (s.includes(tr)) s = s.split(tr).join(en);
+  return s;
+}
+// API / statik JSON cevabindaki butun metinleri (yerinde) cevirir; Turkce sitede dokunmaz
+function kurumlariCevir(o) {
+  if (!EN) return o;
+  if (typeof o === "string") return kurumMetni(o);
+  if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) o[i] = kurumlariCevir(o[i]); }
+  else if (o && typeof o === "object") { for (const k of Object.keys(o)) o[k] = kurumlariCevir(o[k]); }
+  return o;
+}
