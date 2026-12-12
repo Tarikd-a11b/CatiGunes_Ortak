@@ -2,7 +2,7 @@
 const CEVIRI = {
 "eleman": {
 "SorunAmaçHedeflerYöntem SonuçlarKatkıVizyonEkip": "<a href=\"#sorun\">Problem</a><a href=\"#amac\">Aim</a><a href=\"#hedefler\">Objectives</a><a href=\"#yontem\">Method</a> <a href=\"#sonuclar\">Results</a><a href=\"#katki\">Contribution</a><a href=\"#vizyon\">Vision</a><a href=\"#ekip\">Team</a>",
-"MIS412 Bitirme Projesi · İzmir Bakırçay Üniversitesi": "<i></i>MIS412 Graduation Project · İzmir Bakırçay University",
+"MIS411 Bitirme Projesi · İzmir Bakırçay Üniversitesi": "<i></i>MIS411 Graduation Project · İzmir Bakırçay University",
 "Hangi çatıdan başlamalı?": "Which roof should <span class=\"gunes-yazi\">come first?</span>",
 "İzmir Atatürk OSB ve Çiğli'deki kamu binalarının 1.085 çatısını uydu görüntüsünden tek tek çıkardık, her birinin güneş enerjisi getirisini hesapladık ve yatırım önceliğine göre sıraladık. Yalnız ücretsiz veriyle.": "We extracted 1,085 roofs in İzmir Atatürk OIZ and on public buildings in Çiğli one by one from satellite imagery, calculated the solar return of each and ranked them by investment priority. Using only free data.",
 "OSB ve Kamu Binalarında Çatı GES Uygunluk ve Önceliklendirme Karar Destek Sistemi": "Rooftop Solar Suitability and Prioritization Decision Support System for Industrial Zones and Public Buildings",
@@ -121,7 +121,7 @@ const CEVIRI = {
 "Çatıları kendiniz inceleyin": "Explore the roofs yourself",
 "Haritada her çatının getirisini, olası aralığını ve öncelik sırasını görün.": "See each roof's return, likely range and priority rank on the map.",
 "Başa dön": "Back to top",
-"SolarMap DSS · MIS412 Bitirme Projesi · 2026 · GitHub'da kaynak kod Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft": "<span>SolarMap DSS · MIS412 Graduation Project · 2026 · <a href=\"https://github.com/Tarikd-a11b/SolarMapDSS\">Source code on GitHub</a></span> <span>Imagery © Esri, Maxar · Building data © OpenStreetMap contributors, Microsoft</span>"
+"SolarMap DSS · MIS411 Bitirme Projesi · 2026 · GitHub'da kaynak kod Görüntü © Esri, Maxar · Bina verisi © OpenStreetMap katkıcıları, Microsoft": "<span>SolarMap DSS · MIS411 Graduation Project · 2026 · <a href=\"https://github.com/Tarikd-a11b/SolarMapDSS\">Source code on GitHub</a></span> <span>Imagery © Esri, Maxar · Building data © OpenStreetMap contributors, Microsoft</span>"
 },
 "dugum": {
 "0,878": "0.878",

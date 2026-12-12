@@ -55,7 +55,7 @@ Ardından her çatı için:
 
 ## Ekip
 
-MIS412 Bitirme Projesi · İzmir Bakırçay Üniversitesi, Yönetim Bilişim Sistemleri · 2026
+MIS411 Bitirme Projesi · İzmir Bakırçay Üniversitesi, Yönetim Bilişim Sistemleri · 2026
 
 | Üye | Sorumluluk |
 |---|---|

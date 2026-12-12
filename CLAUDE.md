@@ -1,6 +1,6 @@
 # Çatı GES bitirme projesi: ortak ekip notları
 
-OSB ve kamu binalarında çatı GES uygunluğu ve önceliklendirme karar destek sistemi (MIS412, İzmir Bakırçay Üniversitesi YBS). Bu repo ekipteki herkesin Claude'unun aynı bilgiyle çalışması için var.
+OSB ve kamu binalarında çatı GES uygunluğu ve önceliklendirme karar destek sistemi (MIS411, İzmir Bakırçay Üniversitesi YBS). Bu repo ekipteki herkesin Claude'unun aynı bilgiyle çalışması için var.
 
 ## Oturum başında
 1. `DURUM.md`, `KARARLAR.md` ve `CALISMA_NOTLARI.md` dosyalarını oku. `CALISMA_NOTLARI.md`'de denenip bırakılan yöntemleri yeniden önerme.
