@@ -120,7 +120,7 @@ const SOZLUK = {
   yt_tanitim: ["Adım adım anlatım tanıtım sayfasında →", "Step-by-step walkthrough on the overview page →"],
   yt_danisman: ["Danışman", "Advisor"],
   yt_unvan: ["Doç. Dr. Emine Uçar", "Assoc. Prof. Emine Uçar"],
-  alt_bilgi: ["İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri · MIS412 Bitirme Projesi · 2026", "İzmir Bakırçay University · Management Information Systems · MIS412 Capstone Project · 2026"],
+  alt_bilgi: ["İzmir Bakırçay Üniversitesi · Yönetim Bilişim Sistemleri · MIS412 Bitirme Projesi · 2026", "İzmir Bakırçay University · Management Information Systems · MIS412 Graduation Project · 2026"],
 
   // dinamik metinler (app.js)
   yukleniyor: ["Yükleniyor…", "Loading…"],
